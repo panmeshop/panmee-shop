@@ -245,27 +245,23 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     } finally { setLoading(false); }
   };
 
-  const verifyOtpStep = async () => {
+  const verifyAndLogin = async () => {
     setError(null);
     const code = otp.join("");
     if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
     setLoading(true);
     try {
       await verifyOtpFn({ data: { email, code, purpose: "login" } });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!keep) window.addEventListener("beforeunload", () => supabase.auth.signOut(), { once: true });
       setOtpVerified(true);
-      setInfo("Code verified. Click Login to continue.");
+      await swalSuccess("Login successful! Welcome back.");
+      onSuccess();
     } catch (err: any) {
       setError(err?.message || "Invalid code");
+      swalError(err?.message || "Invalid code");
     } finally { setLoading(false); }
-  };
-
-  const finalLogin = async () => {
-    setError(null); setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return setError(error.message);
-    if (!keep) window.addEventListener("beforeunload", () => supabase.auth.signOut(), { once: true });
-    onSuccess();
   };
 
   const resend = async () => {
