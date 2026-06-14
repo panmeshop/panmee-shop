@@ -386,12 +386,10 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
     if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
     setLoading(true);
     try {
-      // Just verify - don't consume - we re-send code with resetPassword call
-      // Re-issue strategy: keep code valid by NOT consuming on verify; resetPassword will consume.
-      // To make this safe we instead validate by attempting resetPassword in next step.
-      // Here we just move forward optimistically after a quick verify call (re-uses code without consuming would need backend change).
-      // Simpler: skip standalone verify and require user to enter both code + new password in next step.
+      await verifyOtpFn({ data: { email, code, purpose: "reset" } });
       setStep("newpw");
+    } catch (err: any) {
+      setError(err?.message || "Invalid code");
     } finally { setLoading(false); }
   };
 
