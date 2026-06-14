@@ -139,14 +139,17 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     if (password.length < 6) return setError("Password must be at least 6 characters.");
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email, password,
       options: { data: { full_name: name, mobile }, emailRedirectTo: `${window.location.origin}/` },
     });
+    // Always sign out — never auto-login after registration
+    await supabase.auth.signOut().catch(() => {});
     setLoading(false);
     if (error) return setError(error.message);
-    if (data.session) window.location.href = "/dashboard";
-    else setOk("Account created. Please login.");
+    setOk("Account created successfully. Please login to continue.");
+    setName(""); setMobile(""); setPassword("");
+    setTimeout(() => onSwitch(), 1200);
   };
 
   return (
