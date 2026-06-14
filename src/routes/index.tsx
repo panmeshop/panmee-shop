@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
+import { swalSuccess, swalError } from "@/lib/swal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
