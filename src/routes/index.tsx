@@ -62,7 +62,7 @@ function AuthPage() {
 
       {/* RIGHT PANEL */}
       <div className="flex-1 h-full flex items-center justify-center px-6 md:px-14 overflow-y-auto">
-        <div className={mode === "register" ? "w-full max-w-lg" : "w-full max-w-md"}>
+        <div className={mode === "register" ? "w-full max-w-md md:translate-x-8" : "w-full max-w-md"}>
           {mode === "register" && <RegisterForm onSwitch={() => setMode("login")} />}
           {mode === "login" && (
             <LoginForm
@@ -88,11 +88,11 @@ function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: stri
   );
 }
 
-function Field({ label, children, right }: { label: string; children: React.ReactNode; right?: React.ReactNode }) {
+function Field({ label, children, right, compact }: { label: string; children: React.ReactNode; right?: React.ReactNode; compact?: boolean }) {
   return (
-    <div className="mb-4">
+    <div className={compact ? "mb-3" : "mb-4"}>
       <div className="flex justify-between items-center mb-1.5">
-        <label className="text-sm font-medium text-slate-800">{label}</label>
+        <label className={compact ? "text-xs font-semibold text-slate-800" : "text-sm font-medium text-slate-800"}>{label}</label>
         {right}
       </div>
       {children}
@@ -102,13 +102,15 @@ function Field({ label, children, right }: { label: string; children: React.Reac
 
 const inputCls =
   "w-full h-11 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition";
+const compactInputCls =
+  "w-full h-10 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition text-sm";
 
-function PrimaryBtn({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { compact?: boolean }) {
   return (
     <button
       {...p}
       className={
-        "w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed " +
+        `w-full ${compact ? "h-11 text-sm" : "h-12"} rounded-md font-bold tracking-wide text-white disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed ` +
         (p.className ?? "")
       }
       style={{ backgroundColor: BRAND, ...(p.style ?? {}) }}
