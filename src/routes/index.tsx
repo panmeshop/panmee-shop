@@ -149,10 +149,10 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
     setLoading(false);
-    if (error) return setError(error.message);
-    setOk("Account created successfully. Please login to continue.");
+    if (error) { swalError(error.message); return setError(error.message); }
     setName(""); setMobile(""); setPassword("");
-    setTimeout(() => onSwitch(), 1200);
+    await swalSuccess("Account created successfully! Please login to continue.");
+    onSwitch();
   };
 
   return (
