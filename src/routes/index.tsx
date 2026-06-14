@@ -115,11 +115,12 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     setOk(null);
     if (!agree) return setError("Please accept T&C and Privacy Policy.");
     if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit mobile number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
-      email: email || mobileToEmail(mobile),
+      email,
       password,
       options: {
         data: { full_name: name, mobile },
