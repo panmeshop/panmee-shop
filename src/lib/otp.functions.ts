@@ -76,20 +76,22 @@ export const sendOtp = createServerFn({ method: "POST" })
     const pass = process.env.GMAIL_APP_PASSWORD;
     if (!pass) throw new Error("Email service not configured");
 
-    const nodemailer = (await import("nodemailer")).default;
-    const transporter = nodemailer.createTransport({
+    const { WorkerMailer } = await import("worker-mailer");
+    const mailer = await WorkerMailer.connect({
+      credentials: { username: FROM_EMAIL, password: pass },
+      authType: "plain",
       host: "smtp.gmail.com",
       port: 465,
       secure: true,
-      auth: { user: FROM_EMAIL, pass },
     });
-    await transporter.sendMail({
-      from: `"${APP_NAME}" <${FROM_EMAIL}>`,
-      to: data.email,
+    await mailer.send({
+      from: { name: APP_NAME, email: FROM_EMAIL },
+      to: { email: data.email },
       subject: `${code} is your ${APP_NAME} verification code`,
       html: otpEmailHtml(code, data.purpose),
       text: `Your ${APP_NAME} ${data.purpose} code is ${code}. It expires in 10 minutes.`,
     });
+
 
     return { ok: true };
   });
