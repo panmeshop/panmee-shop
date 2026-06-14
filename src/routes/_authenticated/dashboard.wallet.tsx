@@ -38,7 +38,8 @@ function WalletPage() {
         <div className="mt-2 flex items-center gap-2">
           <IndianRupee className="w-8 h-8" />
           <span className="text-5xl font-extrabold">{balance.toFixed(2)}</span>
-        </div>
+      </div>
+      )}
         <button onClick={() => setOpen(true)} className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer" style={{ color: BRAND }}>
           <Plus className="w-4 h-4" /> Add Money
         </button>
