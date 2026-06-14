@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import panLogo from "@/assets/pan-logo.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -91,10 +92,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0e56e629-5d62-460b-a507-ccc159e764ce/id-preview-51c66429--8d64e235-3585-4cc6-9351-c0da356183ff.lovable.app-1781417888882.png" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/jpeg", href: panLogo.url },
+      { rel: "shortcut icon", type: "image/jpeg", href: panLogo.url },
+      { rel: "apple-touch-icon", href: panLogo.url },
     ],
   }),
   shellComponent: RootShell,
