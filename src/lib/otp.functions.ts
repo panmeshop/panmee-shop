@@ -1,0 +1,159 @@
+import { createServerFn } from "@tanstack/react-start";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FROM_EMAIL = "shop.panme@gmail.com";
+const APP_NAME = "PAN Finder";
+
+async function sha256(s: string) {
+  const data = new TextEncoder().encode(s);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function genCode() {
+  // cryptographically random 6-digit code
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return (buf[0] % 1_000_000).toString().padStart(6, "0");
+}
+
+function otpEmailHtml(code: string, purpose: "login" | "reset") {
+  const title = purpose === "login" ? "Your login verification code" : "Your password reset code";
+  const sub = purpose === "login"
+    ? "Use this code to complete your sign-in."
+    : "Use this code to reset your password.";
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6f5;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;">
+  <div style="max-width:520px;margin:32px auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3ebe8;">
+    <div style="background:linear-gradient(135deg,#0d4a3c,#0f5d4a 60%,#126a54);padding:22px 28px;color:#fff;">
+      <div style="font-size:13px;letter-spacing:.14em;opacity:.85;">${APP_NAME.toUpperCase()}</div>
+      <div style="font-size:20px;font-weight:800;margin-top:4px;">${title}</div>
+    </div>
+    <div style="padding:28px;">
+      <p style="color:#334155;font-size:15px;margin:0 0 14px;">${sub}</p>
+      <div style="text-align:center;margin:22px 0 18px;">
+        <div style="display:inline-block;letter-spacing:14px;font-size:34px;font-weight:800;color:#0f5d4a;background:#e8f4ef;border:1px solid #c7e3d6;border-radius:12px;padding:16px 22px;">${code}</div>
+      </div>
+      <p style="color:#475569;font-size:13px;margin:0;">This code expires in <b>10 minutes</b>. If you didn't request it, you can safely ignore this email.</p>
+    </div>
+    <div style="padding:14px 28px;background:#f8faf9;color:#64748b;font-size:12px;border-top:1px solid #eef2f0;">© ${new Date().getFullYear()} ${APP_NAME}</div>
+  </div></body></html>`;
+}
+
+export const sendOtp = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; purpose: "login" | "reset" }) => {
+    if (!d || typeof d.email !== "string" || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
+    if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
+    return { email: d.email.toLowerCase().trim(), purpose: d.purpose };
+  })
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // For reset: verify the user actually exists before sending
+    if (data.purpose === "reset") {
+      const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (error) throw new Error("Unable to verify email");
+      const exists = list.users.some((u) => (u.email ?? "").toLowerCase() === data.email);
+      if (!exists) throw new Error("No account found with this email.");
+    }
+
+    const code = genCode();
+    const code_hash = await sha256(code);
+    const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+    // Invalidate any previous unconsumed OTPs (so old codes stop working)
+    await supabaseAdmin
+      .from("otp_codes")
+      .update({ consumed: true })
+      .eq("email", data.email)
+      .eq("purpose", data.purpose)
+      .eq("consumed", false);
+
+    const { error: insErr } = await supabaseAdmin
+      .from("otp_codes")
+      .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
+    if (insErr) throw new Error("Failed to issue code");
+
+    const pass = process.env.GMAIL_APP_PASSWORD;
+    if (!pass) throw new Error("Email service not configured");
+
+    const nodemailer = (await import("nodemailer")).default;
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: FROM_EMAIL, pass },
+    });
+    await transporter.sendMail({
+      from: `"${APP_NAME}" <${FROM_EMAIL}>`,
+      to: data.email,
+      subject: `${code} is your ${APP_NAME} verification code`,
+      html: otpEmailHtml(code, data.purpose),
+      text: `Your ${APP_NAME} ${data.purpose} code is ${code}. It expires in 10 minutes.`,
+    });
+
+    return { ok: true };
+  });
+
+export const verifyOtp = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; code: string; purpose: "login" | "reset" }) => {
+    if (!d || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
+    if (!/^\d{6}$/.test(d.code)) throw new Error("Enter the 6-digit code");
+    if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
+    return { email: d.email.toLowerCase().trim(), code: d.code, purpose: d.purpose };
+  })
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const code_hash = await sha256(data.code);
+    const { data: row, error } = await supabaseAdmin
+      .from("otp_codes")
+      .select("id, expires_at, consumed")
+      .eq("email", data.email)
+      .eq("purpose", data.purpose)
+      .eq("code_hash", code_hash)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !row) throw new Error("Invalid code");
+    if (row.consumed) throw new Error("This code has already been used");
+    if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
+
+    await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
+    return { ok: true };
+  });
+
+export const resetPassword = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; code: string; newPassword: string }) => {
+    if (!d || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
+    if (!/^\d{6}$/.test(d.code)) throw new Error("Enter the 6-digit code");
+    if (typeof d.newPassword !== "string" || d.newPassword.length < 6)
+      throw new Error("Password must be at least 6 characters");
+    return { email: d.email.toLowerCase().trim(), code: d.code, newPassword: d.newPassword };
+  })
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const code_hash = await sha256(data.code);
+    const { data: row, error } = await supabaseAdmin
+      .from("otp_codes")
+      .select("id, expires_at, consumed")
+      .eq("email", data.email)
+      .eq("purpose", "reset")
+      .eq("code_hash", code_hash)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !row) throw new Error("Invalid code");
+    if (row.consumed) throw new Error("This code has already been used");
+    if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
+
+    // Find user by email
+    const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listErr) throw new Error("Unable to update password");
+    const user = list.users.find((u) => (u.email ?? "").toLowerCase() === data.email);
+    if (!user) throw new Error("Account not found");
+
+    const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password: data.newPassword });
+    if (updErr) throw new Error(updErr.message);
+
+    await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
+    return { ok: true };
+  });
