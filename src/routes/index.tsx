@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
+import { swalSuccess, swalError } from "@/lib/swal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -148,10 +149,10 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
     setLoading(false);
-    if (error) return setError(error.message);
-    setOk("Account created successfully. Please login to continue.");
+    if (error) { swalError(error.message); return setError(error.message); }
     setName(""); setMobile(""); setPassword("");
-    setTimeout(() => onSwitch(), 1200);
+    await swalSuccess("Account created successfully! Please login to continue.");
+    onSwitch();
   };
 
   return (
@@ -244,27 +245,23 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     } finally { setLoading(false); }
   };
 
-  const verifyOtpStep = async () => {
+  const verifyAndLogin = async () => {
     setError(null);
     const code = otp.join("");
     if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
     setLoading(true);
     try {
       await verifyOtpFn({ data: { email, code, purpose: "login" } });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!keep) window.addEventListener("beforeunload", () => supabase.auth.signOut(), { once: true });
       setOtpVerified(true);
-      setInfo("Code verified. Click Login to continue.");
+      await swalSuccess("Login successful! Welcome back.");
+      onSuccess();
     } catch (err: any) {
       setError(err?.message || "Invalid code");
+      swalError(err?.message || "Invalid code");
     } finally { setLoading(false); }
-  };
-
-  const finalLogin = async () => {
-    setError(null); setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return setError(error.message);
-    if (!keep) window.addEventListener("beforeunload", () => supabase.auth.signOut(), { once: true });
-    onSuccess();
   };
 
   const resend = async () => {
@@ -332,15 +329,9 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
           {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
 
           <div className="mt-5 space-y-3">
-            {!otpVerified ? (
-              <PrimaryBtn type="button" onClick={verifyOtpStep} disabled={loading || otp.join("").length !== 6}>
-                {loading ? "VERIFYING…" : "VERIFY"}
-              </PrimaryBtn>
-            ) : (
-              <PrimaryBtn type="button" onClick={finalLogin} disabled={loading}>
-                {loading ? "LOGGING IN…" : "LOGIN"}
-              </PrimaryBtn>
-            )}
+            <PrimaryBtn type="button" onClick={verifyAndLogin} disabled={loading || otp.join("").length !== 6}>
+              {loading ? "LOGGING IN…" : "VERIFY & LOGIN"}
+            </PrimaryBtn>
 
             <button type="button" onClick={resend} disabled={resending}
               className="w-full h-11 rounded-md font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
