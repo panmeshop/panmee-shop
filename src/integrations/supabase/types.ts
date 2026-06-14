@@ -44,6 +44,87 @@ export type Database = {
         }
         Relationships: []
       }
+      pan_searches: {
+        Row: {
+          aadhaar_last4: string
+          amount: number | null
+          client_txn_id: string | null
+          created_at: string
+          customer_name: string | null
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          aadhaar_last4: string
+          amount?: number | null
+          client_txn_id?: string | null
+          created_at?: string
+          customer_name?: string | null
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          aadhaar_last4?: string
+          amount?: number | null
+          client_txn_id?: string | null
+          created_at?: string
+          customer_name?: string | null
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          note: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
