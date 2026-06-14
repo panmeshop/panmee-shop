@@ -156,26 +156,26 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
   return (
     <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
-      <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Register new account</h2>
+      <h2 className="text-xl font-extrabold text-slate-900 mb-4">Register new account</h2>
 
-      <Field label="Name">
-        <input className={inputCls} placeholder="Enter Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
+      <Field label="Name" compact>
+        <input className={compactInputCls} placeholder="Enter Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
       </Field>
-      <Field label="Mobile No.">
+      <Field label="Mobile No." compact>
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-700 font-medium pointer-events-none select-none">+91</span>
-          <input className={inputCls + " pl-12"} inputMode="numeric" maxLength={10}
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-700 font-medium pointer-events-none select-none">+91</span>
+          <input className={compactInputCls + " pl-12"} inputMode="numeric" maxLength={10}
             placeholder="10-digit mobile number" value={mobile}
             onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
             pattern="\d{10}" required />
         </div>
       </Field>
-      <Field label="Email">
-        <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <Field label="Email" compact>
+        <input type="email" className={compactInputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
-      <Field label="Password">
+      <Field label="Password" compact>
         <div className="relative">
-          <input type={showPw ? "text" : "password"} className={inputCls + " pr-10"}
+          <input type={showPw ? "text" : "password"} className={compactInputCls + " pr-10"}
             placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -183,7 +183,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-slate-800 mb-4 select-none cursor-pointer">
+      <label className="flex items-center gap-2 text-xs text-slate-800 mb-3 select-none cursor-pointer">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
           I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
@@ -194,9 +194,9 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
       {ok && <div className="text-sm text-green-700 mb-3">{ok}</div>}
 
-      <PrimaryBtn type="submit" disabled={loading}>{loading ? "PLEASE WAIT…" : "REGISTER"}</PrimaryBtn>
+      <PrimaryBtn type="submit" disabled={loading} compact>{loading ? "PLEASE WAIT…" : "REGISTER"}</PrimaryBtn>
 
-      <div className="text-center text-sm mt-5 text-slate-700">
+      <div className="text-center text-sm mt-4 text-slate-700">
         Have an account?{" "}
         <button type="button" onClick={onSwitch} className="font-bold underline cursor-pointer" style={{ color: BRAND }}>Login</button>
       </div>
