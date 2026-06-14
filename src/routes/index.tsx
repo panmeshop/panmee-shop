@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Shield, Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
+import { Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
 
 export const Route = createFileRoute("/")({
