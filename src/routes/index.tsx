@@ -159,7 +159,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
       </Field>
       <Field label="Email">
-        <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
       <Field label="Password">
         <div className="relative">
