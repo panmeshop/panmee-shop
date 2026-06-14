@@ -329,15 +329,9 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
           {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
 
           <div className="mt-5 space-y-3">
-            {!otpVerified ? (
-              <PrimaryBtn type="button" onClick={verifyOtpStep} disabled={loading || otp.join("").length !== 6}>
-                {loading ? "VERIFYING…" : "VERIFY"}
-              </PrimaryBtn>
-            ) : (
-              <PrimaryBtn type="button" onClick={finalLogin} disabled={loading}>
-                {loading ? "LOGGING IN…" : "LOGIN"}
-              </PrimaryBtn>
-            )}
+            <PrimaryBtn type="button" onClick={verifyAndLogin} disabled={loading || otp.join("").length !== 6}>
+              {loading ? "LOGGING IN…" : "VERIFY & LOGIN"}
+            </PrimaryBtn>
 
             <button type="button" onClick={resend} disabled={resending}
               className="w-full h-11 rounded-md font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
