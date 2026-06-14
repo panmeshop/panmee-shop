@@ -116,8 +116,7 @@ export const verifyOtp = createServerFn({ method: "POST" })
     if (error || !row) throw new Error("Invalid code");
     if (row.consumed) throw new Error("This code has already been used");
     if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
-
-    await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
+    // Note: we do NOT consume on verify; final action (login completion / password reset) finalizes it.
     return { ok: true };
   });
 
