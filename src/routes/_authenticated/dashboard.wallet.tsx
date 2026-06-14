@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, X, IndianRupee } from "lucide-react";
 import { swalSuccess, swalError } from "@/lib/swal";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/dashboard/wallet")({
   component: WalletPage,
@@ -12,6 +13,7 @@ const BRAND = "#0f5d4a";
 
 function WalletPage() {
   const [balance, setBalance] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
 
   const load = async () => {
@@ -19,28 +21,34 @@ function WalletPage() {
     if (!u.user) return;
     const { data } = await supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle();
     setBalance(Number(data?.balance ?? 0));
+    setLoading(false);
   };
   useEffect(() => { load(); }, []);
 
   return (
-    <div className="p-6 md:p-8 max-w-5xl mx-auto">
+    <div className="p-6 md:p-8 max-w-5xl mx-auto animate-in fade-in duration-500">
       <h1 className="text-2xl font-extrabold text-slate-900 mb-6">Wallet</h1>
 
-      <div className="rounded-2xl p-7 text-white shadow-lg relative overflow-hidden" style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}>
-        <div className="text-sm uppercase tracking-wider opacity-80">Available Balance</div>
-        <div className="mt-2 flex items-center gap-2">
-          <IndianRupee className="w-8 h-8" />
-          <span className="text-5xl font-extrabold">{balance.toFixed(2)}</span>
+      {loading ? (
+        <Skeleton className="h-48 rounded-2xl" />
+      ) : (
+        <div className="rounded-2xl p-7 text-white shadow-lg relative overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-500" style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}>
+          <div className="text-sm uppercase tracking-wider opacity-80">Available Balance</div>
+          <div className="mt-2 flex items-center gap-2">
+            <IndianRupee className="w-8 h-8" />
+            <span className="text-5xl font-extrabold">{balance.toFixed(2)}</span>
+          </div>
+          <button onClick={() => setOpen(true)} className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer transition-transform hover:scale-105" style={{ color: BRAND }}>
+            <Plus className="w-4 h-4" /> Add Money
+          </button>
         </div>
-        <button onClick={() => setOpen(true)} className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer" style={{ color: BRAND }}>
-          <Plus className="w-4 h-4" /> Add Money
-        </button>
-      </div>
+      )}
 
       {open && <AddMoneyModal onClose={() => setOpen(false)} onAdded={() => { setOpen(false); load(); }} />}
     </div>
   );
 }
+
 
 function AddMoneyModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const [amount, setAmount] = useState<string>("");

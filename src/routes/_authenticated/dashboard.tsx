@@ -1,7 +1,8 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, ShieldCheck } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
+import panLogo from "@/assets/pan-logo.asset.json";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
@@ -31,12 +32,13 @@ function DashboardLayout() {
 
   return (
     <div className="h-screen w-screen flex bg-[#f4f8f6] overflow-hidden">
-      {/* SIDEBAR (fixed, no scroll) */}
       <aside className="w-64 shrink-0 h-full bg-white border-r border-slate-200 flex flex-col">
-        <div className="px-5 py-5 flex items-center gap-2.5 border-b border-slate-100">
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: SOFT, color: BRAND }}>
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+        <div className="px-5 py-5 flex items-center gap-3 border-b border-slate-100">
+          <img
+            src={panLogo.url}
+            alt="PAN Finder"
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-[#d6ece4] transition-transform duration-300 hover:scale-110 hover:rotate-6"
+          />
           <span className="text-lg font-extrabold text-slate-900">PAN Finder</span>
         </div>
 
@@ -48,15 +50,20 @@ function DashboardLayout() {
               <Link
                 key={n.to}
                 to={n.to}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition"
-                style={
-                  active
-                    ? { background: SOFT, color: BRAND }
-                    : { color: "#334155" }
-                }
+                className="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold overflow-hidden transition-all duration-300 hover:translate-x-1"
+                style={active ? { background: SOFT, color: BRAND } : { color: "#334155" }}
               >
-                <Icon className="w-5 h-5" />
-                {n.label}
+                <span
+                  className="absolute inset-y-0 left-0 w-1 rounded-r-full transition-all duration-300 group-hover:w-1.5"
+                  style={{ background: active ? BRAND : "transparent" }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out"
+                  style={{ background: SOFT, opacity: active ? 0 : 0.6 }}
+                />
+                <Icon className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
+                <span className="relative z-10">{n.label}</span>
               </Link>
             );
           })}
@@ -65,15 +72,14 @@ function DashboardLayout() {
         <div className="p-3 border-t border-slate-100">
           <button
             onClick={logout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+            className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer transition-all duration-300 hover:translate-x-1"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
             Logout
           </button>
         </div>
       </aside>
 
-      {/* MAIN */}
       <main className="flex-1 h-full overflow-y-auto">
         <Outlet />
       </main>
