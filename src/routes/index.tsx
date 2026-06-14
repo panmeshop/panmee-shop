@@ -62,7 +62,7 @@ function AuthPage() {
 
       {/* RIGHT PANEL */}
       <div className="flex-1 h-full flex items-center justify-center px-6 md:px-14 overflow-y-auto">
-        <div className="w-full max-w-md">
+        <div className={mode === "register" ? "w-full max-w-lg" : "w-full max-w-md"}>
           {mode === "register" && <RegisterForm onSwitch={() => setMode("login")} />}
           {mode === "login" && (
             <LoginForm
