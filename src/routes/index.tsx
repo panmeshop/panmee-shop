@@ -171,17 +171,17 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-slate-800 mb-4 select-none">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)]" />
+      <label className="flex items-center gap-2 text-sm text-slate-800 mb-4 select-none cursor-pointer">
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
-          I agree to the following: <a className="font-semibold" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
-          <a className="font-semibold" style={{ color: BRAND }} href="#">Privacy Policy</a>
+          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
+          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">Privacy Policy</a>
         </span>
       </label>
 
@@ -191,7 +191,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60"
+        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
         style={{ backgroundColor: BRAND }}
       >
         {loading ? "PLEASE WAIT…" : "REGISTER"}
@@ -199,7 +199,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
       <div className="text-center text-sm mt-5 text-slate-700">
         Have an account?{" "}
-        <button type="button" onClick={onSwitch} className="font-bold underline" style={{ color: BRAND }}>
+        <button type="button" onClick={onSwitch} className="font-bold underline cursor-pointer" style={{ color: BRAND }}>
           Login
         </button>
       </div>
