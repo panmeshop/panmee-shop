@@ -115,11 +115,12 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     setOk(null);
     if (!agree) return setError("Please accept T&C and Privacy Policy.");
     if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit mobile number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
-      email: email || mobileToEmail(mobile),
+      email,
       password,
       options: {
         data: { full_name: name, mobile },
@@ -158,7 +159,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
       </Field>
       <Field label="Email">
-        <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
       <Field label="Password">
         <div className="relative">
@@ -170,17 +171,17 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-slate-800 mb-4 select-none">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)]" />
+      <label className="flex items-center gap-2 text-sm text-slate-800 mb-4 select-none cursor-pointer">
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
-          I agree to the following: <a className="font-semibold" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
-          <a className="font-semibold" style={{ color: BRAND }} href="#">Privacy Policy</a>
+          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
+          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">Privacy Policy</a>
         </span>
       </label>
 
@@ -190,7 +191,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60"
+        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
         style={{ backgroundColor: BRAND }}
       >
         {loading ? "PLEASE WAIT…" : "REGISTER"}
@@ -198,7 +199,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
       <div className="text-center text-sm mt-5 text-slate-700">
         Have an account?{" "}
-        <button type="button" onClick={onSwitch} className="font-bold underline" style={{ color: BRAND }}>
+        <button type="button" onClick={onSwitch} className="font-bold underline cursor-pointer" style={{ color: BRAND }}>
           Login
         </button>
       </div>
@@ -207,7 +208,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 }
 
 function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: () => void }) {
-  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [keep, setKeep] = useState(true);
@@ -217,16 +218,12 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit mobile number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
+    if (password.length < 6) return setError("Enter a valid password.");
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: mobileToEmail(mobile),
-      password,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) return setError(error.message);
-    // "Keep me logged in" — Supabase JS persists session in localStorage by default.
-    // When unchecked, downgrade to sessionStorage-style behavior by clearing on unload.
     if (!keep) {
       const clear = () => supabase.auth.signOut();
       window.addEventListener("beforeunload", clear, { once: true });
@@ -238,26 +235,21 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
     <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
       <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Sign in to Account</h2>
 
-      <Field label="Mobile No.">
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-700 font-medium pointer-events-none select-none">+91</span>
-          <input
-            className={inputCls + " pl-12"}
-            inputMode="numeric"
-            maxLength={10}
-            placeholder="10-digit mobile number"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-            pattern="\d{10}"
-            required
-          />
-        </div>
+      <Field label="Email">
+        <input
+          type="email"
+          className={inputCls}
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </Field>
 
       <Field
         label="Password"
         right={
-          <a href="#" className="text-sm font-semibold" style={{ color: BRAND }}>
+          <a href="#" className="text-sm font-semibold cursor-pointer" style={{ color: BRAND }}>
             Forgot Password ?
           </a>
         }
@@ -271,14 +263,14 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+          <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
       </Field>
 
-      <label className="flex items-center justify-center gap-2 text-sm text-slate-800 mb-4 select-none">
-        <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="w-4 h-4 accent-[var(--brand)]" />
+      <label className="flex items-center justify-center gap-2 text-sm text-slate-800 mb-4 select-none cursor-pointer">
+        <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         Keep me logged in
       </label>
 
@@ -287,7 +279,7 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60"
+        className="w-full h-12 rounded-md font-bold tracking-wide text-white disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
         style={{ backgroundColor: BRAND }}
       >
         {loading ? "PLEASE WAIT…" : "LOGIN"}
@@ -297,7 +289,7 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
       <button
         type="button"
         onClick={onSwitch}
-        className="mt-3 w-full h-12 rounded-md font-bold tracking-wide"
+        className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
         style={{ backgroundColor: "#d6ece4", color: BRAND }}
       >
         CREATE NEW ACCOUNT
