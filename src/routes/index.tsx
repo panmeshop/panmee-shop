@@ -143,7 +143,19 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         <input className={inputCls} placeholder="Enter Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
       </Field>
       <Field label="Mobile No.">
-        <input className={inputCls} inputMode="numeric" maxLength={10} placeholder="Enter Mobile number" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} required />
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-700 font-medium pointer-events-none select-none">+91</span>
+          <input
+            className={inputCls + " pl-12"}
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="10-digit mobile number"
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            pattern="\d{10}"
+            required
+          />
+        </div>
       </Field>
       <Field label="Email">
         <input type="email" className={inputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
