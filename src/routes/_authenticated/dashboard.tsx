@@ -31,7 +31,7 @@ function DashboardLayout() {
   const isActive = (to: string, exact?: boolean) => (exact ? path === to : path.startsWith(to));
 
   return (
-    <div className="h-screen w-screen flex bg-[#f4f8f6] overflow-hidden">
+    <div className="h-screen w-screen flex bg-[#e3f1ea] overflow-hidden">
       <aside className="w-64 shrink-0 h-full bg-white border-r border-slate-200 flex flex-col">
         <div className="px-5 py-5 flex items-center gap-3 border-b border-slate-100">
           <img
