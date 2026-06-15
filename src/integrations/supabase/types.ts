@@ -49,30 +49,54 @@ export type Database = {
           aadhaar_last4: string
           amount: number | null
           client_txn_id: string | null
+          completed_at: string | null
           created_at: string
           customer_name: string | null
           id: string
+          pan_number: string | null
+          refund_reason: string | null
+          refund_status: string
+          refunded_at: string | null
+          response_data: Json | null
           status: string
+          tracking_id: string | null
+          txn_ref: string | null
           user_id: string
         }
         Insert: {
           aadhaar_last4: string
           amount?: number | null
           client_txn_id?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_name?: string | null
           id?: string
+          pan_number?: string | null
+          refund_reason?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          response_data?: Json | null
           status?: string
+          tracking_id?: string | null
+          txn_ref?: string | null
           user_id: string
         }
         Update: {
           aadhaar_last4?: string
           amount?: number | null
           client_txn_id?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_name?: string | null
           id?: string
+          pan_number?: string | null
+          refund_reason?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          response_data?: Json | null
           status?: string
+          tracking_id?: string | null
+          txn_ref?: string | null
           user_id?: string
         }
         Relationships: []
@@ -83,6 +107,9 @@ export type Database = {
           created_at: string
           id: string
           note: string | null
+          ref_txn_id: string | null
+          search_id: string | null
+          status: string
           type: string
           user_id: string
         }
@@ -91,6 +118,9 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          ref_txn_id?: string | null
+          search_id?: string | null
+          status?: string
           type: string
           user_id: string
         }
@@ -99,6 +129,9 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          ref_txn_id?: string | null
+          search_id?: string | null
+          status?: string
           type?: string
           user_id?: string
         }
@@ -130,7 +163,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      pan_search_complete: {
+        Args: {
+          p_pan: string
+          p_response: Json
+          p_search_id: string
+          p_tracking: string
+        }
+        Returns: undefined
+      }
+      pan_search_debit: {
+        Args: {
+          p_aadhaar: string
+          p_amount: number
+          p_client_txn_id: string
+          p_txn_ref: string
+        }
+        Returns: {
+          balance: number
+          reused: boolean
+          search_id: string
+          txn_ref: string
+        }[]
+      }
+      pan_search_refund: {
+        Args: { p_reason: string; p_search_id: string }
+        Returns: {
+          already_refunded: boolean
+          balance: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
