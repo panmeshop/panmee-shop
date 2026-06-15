@@ -300,10 +300,6 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
             </div>
           </Field>
 
-          <label className="flex items-center justify-center gap-2 text-sm text-slate-800 mb-4 select-none cursor-pointer">
-            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
-            Keep me logged in
-          </label>
 
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
