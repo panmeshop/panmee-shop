@@ -429,14 +429,11 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
 
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-          <PrimaryBtn type="submit" disabled={checking}>SEND OTP</PrimaryBtn>
-
-          {checking && (
-            <div className="mt-4 flex items-center justify-center gap-2 text-sm text-slate-600">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Checking the database for this email…
-            </div>
-          )}
+          <PrimaryBtn type="submit" disabled={checking}>
+            {checking ? (
+              <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> SENDING…</span>
+            ) : "SEND OTP"}
+          </PrimaryBtn>
         </form>
       )}
 
