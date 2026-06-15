@@ -37,12 +37,12 @@ function AuthPage() {
     <div className="h-screen w-screen overflow-hidden flex bg-white">
       {/* LEFT PANEL — compact */}
       <div
-        className="hidden md:flex md:w-[44%] h-full flex-col px-10 py-8 text-white"
+        className="hidden md:flex md:w-[60%] h-full flex-col px-10 py-8 text-white"
         style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden ring-2 ring-white/30">
+            <img src={panLogo.url} alt="PANME.SHOP" className="w-full h-full object-cover" />
           </div>
           <span className="text-xl font-bold">PAN Finder</span>
         </div>
