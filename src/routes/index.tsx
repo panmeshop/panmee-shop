@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
+import panLogo from "@/assets/pan-logo.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
