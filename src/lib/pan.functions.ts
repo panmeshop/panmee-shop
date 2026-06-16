@@ -41,13 +41,17 @@ export const panSearch = createServerFn({ method: "POST" })
       p_txn_ref: txnRef,
     });
 
-    if (debitErr) {
-      const msg = debitErr.message || "";
+    if (debitErr || !debit) {
+      const msg = (debitErr?.message || "") + " " + (debitErr?.details || "") + " " + (debitErr?.hint || "");
+      console.error("pan_search_debit error", { debitErr });
       if (msg.includes("insufficient_balance"))
         throw new Error("Insufficient wallet balance. Please recharge your wallet and try again.");
       if (msg.includes("invalid_aadhaar")) throw new Error("Enter a valid 12-digit Aadhaar number");
+      if (msg.includes("invalid_amount")) throw new Error("Invalid charge configuration. Contact support.");
+      if (msg.includes("invalid_client_txn_id")) throw new Error("Invalid request token. Please retry.");
       if (msg.includes("unauthenticated")) throw new Error("Please sign in again");
-      throw new Error("Unable to process request. Please try again.");
+      // Surface the actual DB message so users / logs can see the real cause
+      throw new Error((debitErr?.message || "Wallet debit failed").slice(0, 200));
     }
 
     const row = Array.isArray(debit) ? debit[0] : debit;
