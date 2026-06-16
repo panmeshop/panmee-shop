@@ -1,21 +1,129 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-list")({
   component: PanList,
 });
 
+type Row = {
+  id: string;
+  aadhaar_last4: string;
+  pan_number: string | null;
+  tracking_id: string | null;
+  status: string;
+  refund_status: string;
+  amount: number;
+  txn_ref: string | null;
+  client_txn_id: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
 function PanList() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const { data } = await supabase
+      .from("pan_searches")
+      .select("id, aadhaar_last4, pan_number, tracking_id, status, refund_status, amount, txn_ref, client_txn_id, created_at, completed_at")
+      .eq("user_id", u.user.id)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    setRows((data as Row[]) ?? []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+    let channel: any;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      channel = supabase
+        .channel("pan-searches-" + u.user.id)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "pan_searches", filter: `user_id=eq.${u.user.id}` },
+          () => load(),
+        )
+        .subscribe();
+    })();
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, []);
+
   return (
-    <div className="p-6 md:p-8 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-extrabold text-slate-900 mb-6">PAN List</h1>
-      <div className="bg-white rounded-2xl border border-slate-200 p-16 text-center">
-        <div className="w-16 h-16 rounded-full bg-[#d6ece4] flex items-center justify-center mx-auto mb-4">
-          <Clock className="w-8 h-8" style={{ color: "#0f5d4a" }} />
+    <div className="p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-extrabold text-slate-900">PAN List</h1>
+        <button
+          onClick={() => { setLoading(true); load(); }}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+        >
+          <RefreshCw className="w-4 h-4" /> Refresh
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr className="text-left">
+                <th className="py-3 px-4 font-semibold">#</th>
+                <th className="py-3 px-4 font-semibold">Tracking ID</th>
+                <th className="py-3 px-4 font-semibold">Aadhaar</th>
+                <th className="py-3 px-4 font-semibold">PAN</th>
+                <th className="py-3 px-4 font-semibold">Amount</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <tr key={i} className="border-t border-slate-100">
+                    {Array.from({ length: 7 }).map((__, j) => (
+                      <td key={j} className="py-3 px-4"><Skeleton className="h-4 w-full" /></td>
+                    ))}
+                  </tr>
+                ))
+              ) : rows.length === 0 ? (
+                <tr><td colSpan={7} className="py-12 text-center text-slate-400">No searches yet</td></tr>
+              ) : rows.map((r, i) => (
+                <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors animate-in fade-in slide-in-from-bottom-1" style={{ animationDelay: `${i * 30}ms`, animationFillMode: "backwards" }}>
+                  <td className="py-3 px-4 text-slate-500">{i + 1}</td>
+                  <td className="py-3 px-4 font-mono text-xs">{r.tracking_id ?? r.txn_ref ?? "—"}</td>
+                  <td className="py-3 px-4 font-mono">XXXX-XXXX-{r.aadhaar_last4}</td>
+                  <td className="py-3 px-4 font-mono font-semibold text-slate-800">{r.pan_number ?? "—"}</td>
+                  <td className="py-3 px-4">₹ {Number(r.amount ?? 0).toFixed(2)}</td>
+                  <td className="py-3 px-4"><StatusPill status={r.status} refund={r.refund_status} /></td>
+                  <td className="py-3 px-4 text-slate-500 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <h2 className="text-xl font-extrabold text-slate-900 mb-1">Coming Soon</h2>
-        <p className="text-slate-500">This section is under development.</p>
       </div>
     </div>
   );
+}
+
+function StatusPill({ status, refund }: { status: string; refund: string }) {
+  if (refund === "refunded")
+    return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">Refunded</span>;
+  const map: Record<string, string> = {
+    success: "bg-green-100 text-green-700",
+    rejected: "bg-red-100 text-red-700",
+    pending: "bg-amber-100 text-amber-700",
+    filed: "bg-indigo-100 text-indigo-700",
+  };
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  return <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${map[status] ?? "bg-slate-100 text-slate-700"}`}>{label}</span>;
 }
