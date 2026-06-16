@@ -32,17 +32,20 @@ function PanFinder() {
     if (loading) return;
     setLoading(true);
     try {
-      const res = await runSearch({ data: { aadhaar, clientTxnId: keyRef.current } });
+      const res: any = await runSearch({ data: { aadhaar, clientTxnId: keyRef.current } });
       if (res.reused) {
         await swalSuccess("This request was already submitted. Check your PAN List for the result.");
+      } else if (res.status === "success") {
+        await swalSuccess(`PAN found: ${res.pan || "—"}\nTracking ID: ${res.tracking || res.txnRef}`);
+      } else if (res.status === "rejected") {
+        await swalError(res.message || "No PAN record found. Amount refunded to your wallet.");
       } else {
-        await swalSuccess("Search submitted! Result will appear in your PAN List shortly.");
+        await swalSuccess("Search submitted. Check your PAN List for the result.");
       }
       setAadhaar("");
       keyRef.current = newIdempotencyKey();
     } catch (e: any) {
       swalError(e?.message ?? "Search failed");
-      // keep the same key so a retry of the same submission stays idempotent
     } finally {
       setLoading(false);
     }
