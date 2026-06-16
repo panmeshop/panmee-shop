@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Search } from "lucide-react";
 import { swalError, swalSuccess } from "@/lib/swal";
-import { panSearch, PAN_FINDER_CHARGE } from "@/lib/pan.functions";
+import { panSearch } from "@/lib/pan.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
   component: PanFinder,
