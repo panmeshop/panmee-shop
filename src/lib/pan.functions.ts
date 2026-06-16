@@ -115,7 +115,7 @@ export const panSearch = createServerFn({ method: "POST" })
 
       const { error: completeErr } = await supabase.rpc("pan_search_complete", {
         p_search_id: searchId,
-        p_pan: pan || null,
+        p_pan: pan || "",
         p_tracking: tracking,
         p_response: providerJson,
       });
