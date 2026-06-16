@@ -37,7 +37,7 @@ function AuthPage() {
     <div className="h-screen w-screen overflow-hidden flex bg-white">
       {/* LEFT PANEL — compact */}
       <div
-        className="hidden md:flex md:w-[60%] h-full flex-col px-10 py-8 text-white"
+        className="hidden md:flex md:w-[55%] h-full flex-col px-10 py-8 text-white"
         style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
       >
         <div className="flex items-center gap-2.5">
