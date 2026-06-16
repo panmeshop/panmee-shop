@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Search } from "lucide-react";
-import { swalError, swalSuccess } from "@/lib/swal";
+import { Search, Copy, Check, BadgeCheck, XCircle } from "lucide-react";
+import { swalError } from "@/lib/swal";
 import { panSearch } from "@/lib/pan.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
@@ -12,7 +12,6 @@ export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
 const BRAND = "#0f5d4a";
 
 function newIdempotencyKey() {
-  // Robust idempotency key for refresh/retry protection.
   const rand =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
@@ -20,27 +19,36 @@ function newIdempotencyKey() {
   return "TXN_" + rand.replace(/-/g, "");
 }
 
+type ResultState =
+  | { kind: "success"; pan: string; tracking: string; txnRef: string }
+  | { kind: "rejected"; message: string; txnRef: string }
+  | { kind: "reused"; txnRef: string }
+  | null;
+
 function PanFinder() {
   const [aadhaar, setAadhaar] = useState("");
   const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<ResultState>(null);
+  const [copied, setCopied] = useState(false);
   const runSearch = useServerFn(panSearch);
-  // Stable per-submit idempotency key — only rotated on success/failure resolution.
   const keyRef = useRef<string>(newIdempotencyKey());
 
   const search = async () => {
     if (!/^\d{12}$/.test(aadhaar)) return swalError("Enter a valid 12-digit Aadhaar number");
     if (loading) return;
     setLoading(true);
+    setResult(null);
+    setCopied(false);
     try {
       const res: any = await runSearch({ data: { aadhaar, clientTxnId: keyRef.current } });
       if (res.reused) {
-        await swalSuccess("This request was already submitted. Check your PAN List for the result.");
+        setResult({ kind: "reused", txnRef: res.txnRef });
       } else if (res.status === "success") {
-        await swalSuccess(`PAN found: ${res.pan || "—"}\nTracking ID: ${res.tracking || res.txnRef}`);
+        setResult({ kind: "success", pan: res.pan || "", tracking: res.tracking || res.txnRef, txnRef: res.txnRef });
       } else if (res.status === "rejected") {
-        await swalError(res.message || "No PAN record found. Amount refunded to your wallet.");
+        setResult({ kind: "rejected", message: res.message || "No PAN record found. Amount refunded to your wallet.", txnRef: res.txnRef });
       } else {
-        await swalSuccess("Search submitted. Check your PAN List for the result.");
+        setResult({ kind: "reused", txnRef: res.txnRef });
       }
       setAadhaar("");
       keyRef.current = newIdempotencyKey();
@@ -49,6 +57,14 @@ function PanFinder() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const copyPan = async (pan: string) => {
+    try {
+      await navigator.clipboard.writeText(pan);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {}
   };
 
   return (
@@ -79,6 +95,53 @@ function PanFinder() {
           <Search className="w-4 h-4" />
           {loading ? "SEARCHING…" : "SEARCH"}
         </button>
+
+        {result?.kind === "success" && (
+          <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="flex items-center gap-2 text-emerald-700 font-bold">
+              <BadgeCheck className="w-5 h-5" /> PAN Found
+            </div>
+            <div className="mt-4">
+              <div className="text-xs uppercase tracking-wider text-slate-500 mb-1">PAN Number</div>
+              <div className="flex items-center justify-between gap-3 bg-white rounded-lg border border-emerald-200 px-4 py-3">
+                <span className="font-mono font-extrabold text-lg tracking-wider text-slate-900 select-all">
+                  {result.pan || "—"}
+                </span>
+                {result.pan && (
+                  <button
+                    onClick={() => copyPan(result.pan)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white cursor-pointer transition-transform hover:scale-105"
+                    style={{ background: BRAND }}
+                    aria-label="Copy PAN"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="mt-3 text-sm">
+              <span className="text-slate-500">Tracking ID: </span>
+              <span className="font-mono text-slate-800">{result.tracking}</span>
+            </div>
+          </div>
+        )}
+
+        {result?.kind === "rejected" && (
+          <div className="mt-6 rounded-xl border border-red-200 bg-red-50/60 p-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="flex items-center gap-2 text-red-700 font-bold">
+              <XCircle className="w-5 h-5" /> No PAN Record Found
+            </div>
+            <p className="mt-2 text-sm text-slate-700">{result.message}</p>
+            <p className="mt-1 text-xs text-slate-500">Amount refunded to your wallet. Ref: <span className="font-mono">{result.txnRef}</span></p>
+          </div>
+        )}
+
+        {result?.kind === "reused" && (
+          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/60 p-5 text-sm text-slate-700">
+            This request was already submitted. Check your PAN List for the result. Ref: <span className="font-mono">{result.txnRef}</span>
+          </div>
+        )}
       </div>
     </div>
   );
