@@ -1,22 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Charge per PAN Finder search (INR). Change here to adjust pricing.
+// Charge per PAN Finder search (INR).
 export const PAN_FINDER_CHARGE = 100;
+
+const PROVIDER_URL = "https://panmanagerai.in/service-api/v1/instant-aadhaar-to-pan/find-pan";
 
 type SearchInput = {
   aadhaar: string;
-  clientTxnId: string; // idempotency key generated client-side
+  clientTxnId: string;
 };
 
 /**
- * Secure PAN search:
- *  1. Atomic balance check + debit + audit log via pan_search_debit RPC.
- *     Idempotent on clientTxnId — refresh / retry will NOT double-debit.
- *  2. (Placeholder) Call upstream PAN provider here. Provider not yet configured,
- *     so search stays in 'pending' status until completed manually.
- *  3. On ANY upstream failure, refund atomically via pan_search_refund RPC
- *     (also idempotent — guarantees at most one refund per search).
+ * Secure PAN search flow:
+ * 1. Atomic balance check + debit + audit log via pan_search_debit RPC (idempotent on clientTxnId).
+ * 2. Call PanManager Instant Aadhaar → PAN provider.
+ * 3. On provider success → pan_search_complete (status='success', PAN + tracking stored).
+ *    On provider rejection / non-success → pan_search_refund (atomic refund, idempotent).
+ *    On network / unexpected errors → pan_search_refund as well.
  */
 export const panSearch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -30,9 +31,9 @@ export const panSearch = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const amount = PAN_FINDER_CHARGE;
-    const txnRef = "PF" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const txnRef = "PMI-PF-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
 
-    // 1. Atomic debit (idempotent)
+    // 1. Atomic debit (idempotent on clientTxnId)
     const { data: debit, error: debitErr } = await supabase.rpc("pan_search_debit", {
       p_aadhaar: data.aadhaar,
       p_amount: amount,
@@ -52,21 +53,108 @@ export const panSearch = createServerFn({ method: "POST" })
     const row = Array.isArray(debit) ? debit[0] : debit;
     const searchId: string = row.search_id;
     const reused: boolean = !!row.reused;
+    const effectiveTxnRef: string = row.txn_ref ?? txnRef;
 
-    // 2. PAN provider call — not configured yet. If you wire one, do it here:
-    //    - on success → call rpc("pan_search_complete", { ... })
-    //    - on any failure → fall through to the refund block below.
-    //
-    // For now we leave the search as 'pending' (already debited) when newly created,
-    // and do nothing for idempotent retries.
+    // Idempotent retry — don't call the provider again
+    if (reused) {
+      return {
+        ok: true,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: Number(row.balance ?? 0),
+        reused: true,
+        status: "pending" as const,
+      };
+    }
+
+    // 2. Provider call
+    const apiKey = process.env.PANMANAGER_API_KEY;
+    const apiSecret = process.env.PANMANAGER_API_SECRET;
+
+    if (!apiKey || !apiSecret) {
+      // No provider configured — refund and surface a clean error
+      await supabase.rpc("pan_search_refund", { p_search_id: searchId, p_reason: "Provider not configured" });
+      throw new Error("PAN provider not configured. Please contact support.");
+    }
+
+    let providerJson: any = null;
+    let providerOk = false;
+    let providerStatusCode = 0;
+
+    try {
+      const resp = await fetch(PROVIDER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "x-api-secret": apiSecret,
+        },
+        body: JSON.stringify({ aadhaar_number: data.aadhaar }),
+      });
+      providerStatusCode = resp.status;
+      const text = await resp.text();
+      try {
+        providerJson = text ? JSON.parse(text) : null;
+      } catch {
+        providerJson = { raw: text };
+      }
+      // Per docs: wallet debit on `status: true`. We've already debited, so on `status !== true` we refund.
+      providerOk = resp.ok && providerJson && providerJson.status === true;
+    } catch (e: any) {
+      providerJson = { error: e?.message ?? "Network error" };
+      providerOk = false;
+    }
+
+    if (providerOk) {
+      // Extract PAN + tracking from typical response shapes
+      const d2 = providerJson?.data ?? providerJson?.result ?? providerJson ?? {};
+      const pan: string =
+        d2.pan_number ?? d2.pan ?? d2.PAN ?? providerJson?.pan_number ?? providerJson?.pan ?? "";
+      const tracking: string =
+        d2.tracking_id ?? providerJson?.tracking_id ?? d2.tracking ?? effectiveTxnRef;
+
+      const { error: completeErr } = await supabase.rpc("pan_search_complete", {
+        p_search_id: searchId,
+        p_pan: pan || "",
+        p_tracking: tracking,
+        p_response: providerJson,
+      });
+      if (completeErr) {
+        // Shouldn't happen — log shape mismatch, but data is already committed by provider
+        throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
+      }
+
+      return {
+        ok: true,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: Number(row.balance ?? 0),
+        reused: false,
+        status: "success" as const,
+        pan,
+        tracking,
+      };
+    }
+
+    // Non-success → atomic refund
+    const reason =
+      providerJson?.message ??
+      providerJson?.error ??
+      `Provider returned non-success (HTTP ${providerStatusCode})`;
+    const { data: refundData } = await supabase.rpc("pan_search_refund", {
+      p_search_id: searchId,
+      p_reason: String(reason).slice(0, 200),
+    });
+    const refundRow = Array.isArray(refundData) ? refundData[0] : refundData;
 
     return {
-      ok: true,
+      ok: false,
       searchId,
-      txnRef: row.txn_ref,
-      balance: Number(row.balance ?? 0),
-      reused,
-      status: "pending" as const,
+      txnRef: effectiveTxnRef,
+      balance: Number(refundRow?.balance ?? row.balance ?? 0),
+      reused: false,
+      status: "rejected" as const,
+      message: String(reason).slice(0, 200),
     };
   });
 
