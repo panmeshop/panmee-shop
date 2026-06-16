@@ -36,9 +36,7 @@ function PanFinder() {
       if (res.reused) {
         await swalSuccess("This request was already submitted. Check your PAN List for the result.");
       } else {
-        await swalSuccess(
-          `Search submitted! ₹${PAN_FINDER_CHARGE} debited from your wallet. Result will appear in your PAN List shortly.`,
-        );
+        await swalSuccess("Search submitted! Result will appear in your PAN List shortly.");
       }
       setAadhaar("");
       keyRef.current = newIdempotencyKey();
@@ -69,9 +67,6 @@ function PanFinder() {
           className="w-full h-12 px-4 rounded-lg border border-slate-300 outline-none text-base text-center tracking-[0.25em] font-semibold focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20"
           style={{ ["--b" as any]: BRAND }}
         />
-        <p className="mt-2 text-xs text-slate-500 text-center">
-          Charge per search: <span className="font-semibold text-slate-700">₹{PAN_FINDER_CHARGE}</span>
-        </p>
         <button
           onClick={search}
           disabled={loading || aadhaar.length !== 12}
