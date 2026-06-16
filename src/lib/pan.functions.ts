@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Charge per PAN Finder search (INR). Change here to adjust pricing.
-export const PAN_FINDER_CHARGE = 5;
+export const PAN_FINDER_CHARGE = 100;
 
 type SearchInput = {
   aadhaar: string;
