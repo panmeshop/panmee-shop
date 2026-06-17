@@ -133,6 +133,13 @@ export const verifyOtp = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const verifyCaptcha = createServerFn({ method: "POST" })
+  .inputValidator((d: { turnstileToken?: string }) => ({ turnstileToken: d?.turnstileToken }))
+  .handler(async ({ data }) => {
+    await verifyTurnstile(data.turnstileToken);
+    return { ok: true };
+  });
+
 export const resetPassword = createServerFn({ method: "POST" })
   .inputValidator((d: { email: string; code: string; newPassword: string }) => {
     if (!d || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
