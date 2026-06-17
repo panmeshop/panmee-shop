@@ -66,7 +66,7 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             const paidAt = evt?.paid_at
               ? new Date(evt.paid_at).toISOString()
               : new Date().toISOString();
-            const { data: creditRows, error } = await supabaseAdmin.rpc("wallet_topup_credit", {
+            const { error } = await supabaseAdmin.rpc("wallet_topup_credit", {
               p_merchant_order_id: merchantOrderId,
               p_gateway_order_id: String(evt?.order_id ?? ""),
               p_amount: Number(evt?.amount ?? 0),
@@ -75,35 +75,10 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             });
             if (error) {
               console.error("[autoupi] credit failed", error);
-              // Return 500 so gateway retries (unless it was 'topup_not_found' which won't recover)
               if (error.message?.includes("topup_not_found")) {
                 return new Response("ok_unknown_order", { status: 200 });
               }
               return new Response("credit_failed", { status: 500 });
-            }
-            // WhatsApp: top-up success + low-balance flag reset
-            try {
-              const credited = Array.isArray(creditRows) ? creditRows[0] : null;
-              if (credited?.user_id) {
-                const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
-                const amt = Number(evt?.amount ?? 0);
-                const current = Number(credited.balance ?? 0);
-                const previous = Math.max(0, current - amt);
-                if (credited.credited) {
-                  await notifyTopupSuccess({
-                    userId: credited.user_id,
-                    amount: amt,
-                    previousBalance: previous,
-                    currentBalance: current,
-                  });
-                }
-                await checkAndNotifyLowBalance({
-                  userId: credited.user_id,
-                  balance: current,
-                });
-              }
-            } catch (waErr) {
-              console.error("[autoupi] WA notify error", waErr);
             }
           } else if (event === "payment.failed" || event === "payment.expired") {
             const status = event === "payment.failed" ? "failed" : "expired";
@@ -118,31 +93,6 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             if (error) {
               console.error("[autoupi] mark_status failed", error);
               return new Response("mark_failed", { status: 500 });
-            }
-            // WhatsApp: top-up failed/expired notice (only on real failure event)
-            if (event === "payment.failed") {
-              try {
-                const { data: topupRow } = await supabaseAdmin
-                  .from("wallet_topups")
-                  .select("user_id, amount")
-                  .eq("merchant_order_id", merchantOrderId)
-                  .maybeSingle();
-                if (topupRow?.user_id) {
-                  const { data: walletRow } = await supabaseAdmin
-                    .from("wallets")
-                    .select("balance")
-                    .eq("user_id", topupRow.user_id)
-                    .maybeSingle();
-                  const { notifyTopupFailed } = await import("@/lib/notify.server");
-                  await notifyTopupFailed({
-                    userId: topupRow.user_id,
-                    amount: Number(topupRow.amount),
-                    balance: Number(walletRow?.balance ?? 0),
-                  });
-                }
-              } catch (waErr) {
-                console.error("[autoupi] WA failed-notify error", waErr);
-              }
             }
           } else {
             console.warn("[autoupi] unknown event", event);

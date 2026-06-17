@@ -350,12 +350,11 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     if (sErr) { setLoading(false); return setError(sErr.message); }
     await supabase.auth.signOut();
     try {
-      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
-      const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
-      setInfo(`We sent a 6-digit code to ${maskEmail(email)}${phoneHint}`);
+      setInfo(`We sent a 6-digit code to ${maskEmail(email)}`);
     } catch (err: any) {
       setError(err?.message || "Failed to send code");
     } finally { setLoading(false); }
@@ -383,11 +382,10 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined, resend: true } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined, resend: true } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
-      const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
-      setInfo(`A new code was sent to ${maskEmail(email)}${phoneHint}. The previous code no longer works.`);
+      setInfo(`A new code was sent to ${maskEmail(email)}. The previous code no longer works.`);
     } catch (err: any) {
       setError(err?.message || "Failed to resend");
     } finally { setResending(false); }

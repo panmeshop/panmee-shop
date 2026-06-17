@@ -104,13 +104,6 @@ export const sendOtp = createServerFn({ method: "POST" })
     const pass = process.env.GMAIL_APP_PASSWORD;
     if (!pass) throw new Error("Email service not configured");
 
-    // Fire WhatsApp + Email in parallel. WA failure must NOT block OTP.
-    const { notifyOtpByWhatsApp, getMaskedPhoneForEmail } = await import("@/lib/notify.server");
-    const waPromise = notifyOtpByWhatsApp(data.email, code, data.purpose).catch(
-      (e) => console.error("[otp] WA notify error", e),
-    );
-    const maskedPhonePromise = getMaskedPhoneForEmail(data.email).catch(() => null);
-
     const { WorkerMailer } = await import("worker-mailer");
     const mailer = await WorkerMailer.connect({
       credentials: { username: FROM_EMAIL, password: pass },
@@ -130,9 +123,7 @@ export const sendOtp = createServerFn({ method: "POST" })
       text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
     });
 
-    await waPromise;
-    const maskedPhone = await maskedPhonePromise;
-    return { ok: true, maskedPhone };
+    return { ok: true };
   });
 
 export const verifyOtp = createServerFn({ method: "POST" })
