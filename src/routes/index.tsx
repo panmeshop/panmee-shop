@@ -451,6 +451,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
   const sendOtpFn = useServerFn(sendOtp);
   const verifyOtpFn = useServerFn(verifyOtp);
   const resetFn = useServerFn(resetPassword);
+  const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
   const [step, setStep] = useState<"email" | "otp" | "newpw">("email");
   const [email, setEmail] = useState("");
@@ -467,9 +468,10 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
     e.preventDefault();
     setError(null); setInfo(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
     setChecking(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "reset" } });
+      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setInfo("We sent a 6-digit code to " + maskEmail(email));
     } catch (err: any) {
