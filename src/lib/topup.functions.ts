@@ -191,26 +191,6 @@ export const verifyTopup = createServerFn({ method: "POST" })
             }
             const credited = Array.isArray(creditRows) ? creditRows[0] : null;
             const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
-            // WhatsApp: top-up success + low-balance flag reset
-            try {
-              const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
-              const amt = Number(row.amount);
-              if (credited?.credited) {
-                const current = newBalance ?? amt;
-                const previous = Math.max(0, current - amt);
-                await notifyTopupSuccess({
-                  userId,
-                  amount: amt,
-                  previousBalance: previous,
-                  currentBalance: current,
-                });
-              }
-              if (newBalance != null) {
-                await checkAndNotifyLowBalance({ userId, balance: newBalance });
-              }
-            } catch (e) {
-              console.error("[topup] WA notify error", e);
-            }
             return {
               status: "paid",
               amount: Number(row.amount),
