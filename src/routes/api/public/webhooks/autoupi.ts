@@ -86,17 +86,20 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
               const credited = Array.isArray(creditRows) ? creditRows[0] : null;
               if (credited?.user_id) {
                 const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
+                const amt = Number(evt?.amount ?? 0);
+                const current = Number(credited.balance ?? 0);
+                const previous = Math.max(0, current - amt);
                 if (credited.credited) {
                   await notifyTopupSuccess({
                     userId: credited.user_id,
-                    amount: Number(evt?.amount ?? 0),
-                    balance: Number(credited.balance ?? 0),
-                    txnRef: String(evt?.order_id ?? merchantOrderId),
+                    amount: amt,
+                    previousBalance: previous,
+                    currentBalance: current,
                   });
                 }
                 await checkAndNotifyLowBalance({
                   userId: credited.user_id,
-                  balance: Number(credited.balance ?? 0),
+                  balance: current,
                 });
               }
             } catch (waErr) {
