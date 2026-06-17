@@ -300,10 +300,11 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   );
 }
 
-/* ---------------- LOGIN with OTP ---------------- */
+/* ---------------- LOGIN with OTP + Turnstile ---------------- */
 function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; onForgot: () => void; onSuccess: () => void }) {
   const sendOtpFn = useServerFn(sendOtp);
   const verifyOtpFn = useServerFn(verifyOtp);
+  const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
   const [step, setStep] = useState<"creds" | "otp">("creds");
   const [email, setEmail] = useState("");
@@ -324,13 +325,13 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     setError(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Enter a valid password.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
     setLoading(true);
-    // Verify password by attempting sign-in, then sign out — gate sign-in behind OTP
     const { error: sErr } = await supabase.auth.signInWithPassword({ email, password });
     if (sErr) { setLoading(false); return setError(sErr.message); }
     await supabase.auth.signOut();
     try {
-      await sendOtpFn({ data: { email, purpose: "login" } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
@@ -362,7 +363,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "login" } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
       setInfo("A new code was sent. The previous code no longer works.");
@@ -394,10 +395,15 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
             </div>
           </Field>
 
+          {TURNSTILE_SITE_KEY && (
+            <div className="mb-3 flex justify-center">
+              <div ref={widgetRef} />
+            </div>
+          )}
 
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-          <PrimaryBtn type="submit" disabled={loading}>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
+          <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
 
           <div className="text-center text-sm mt-5 text-slate-700">New to PAN Finder?</div>
           <button type="button" onClick={onSwitch} className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
@@ -409,7 +415,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
 
       {step === "otp" && (
         <div>
-          <button type="button" onClick={() => { setStep("creds"); setError(null); setInfo(null); }}
+          <button type="button" onClick={() => { setStep("creds"); setError(null); setInfo(null); resetTurnstile(); }}
             className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
