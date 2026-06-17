@@ -302,11 +302,6 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
   const add = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
-
-    const apiKey = import.meta.env.VITE_AUTOUPI_API_KEY as string | undefined;
-    if (!apiKey) {
-      return swalError("Payment is not configured. Please contact support.");
-    }
     if (!window.AutoUPI) {
       return swalError("Payment SDK still loading. Please try again in a moment.");
     }
@@ -316,7 +311,7 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
       const prep: any = await runPrepare({ data: { amount: amt } });
 
       window.AutoUPI.open({
-        key: apiKey,
+        key: prep.publicKey,
         amount: prep.amount,
         merchant_order_id: prep.merchantOrderId,
         success_url: prep.successUrl,

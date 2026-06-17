@@ -25,6 +25,9 @@ export const prepareTopup = createServerFn({ method: "POST" })
     return { amount: Math.round(amt) };
   })
   .handler(async ({ data, context }) => {
+    const apiKey = process.env.AUTOUPI_API_KEY;
+    if (!apiKey) throw new Error("payment_gateway_not_configured");
+
     const { userId, claims } = context as any;
     const email = (claims?.email as string | undefined) ?? "user@example.com";
 
@@ -54,6 +57,7 @@ export const prepareTopup = createServerFn({ method: "POST" })
     }
 
     return {
+      publicKey: apiKey,
       merchantOrderId,
       amount: data.amount,
       email,
