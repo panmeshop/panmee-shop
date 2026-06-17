@@ -86,17 +86,20 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
               const credited = Array.isArray(creditRows) ? creditRows[0] : null;
               if (credited?.user_id) {
                 const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
+                const amt = Number(evt?.amount ?? 0);
+                const current = Number(credited.balance ?? 0);
+                const previous = Math.max(0, current - amt);
                 if (credited.credited) {
                   await notifyTopupSuccess({
                     userId: credited.user_id,
-                    amount: Number(evt?.amount ?? 0),
-                    balance: Number(credited.balance ?? 0),
-                    txnRef: String(evt?.order_id ?? merchantOrderId),
+                    amount: amt,
+                    previousBalance: previous,
+                    currentBalance: current,
                   });
                 }
                 await checkAndNotifyLowBalance({
                   userId: credited.user_id,
-                  balance: Number(credited.balance ?? 0),
+                  balance: current,
                 });
               }
             } catch (waErr) {
@@ -115,6 +118,31 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             if (error) {
               console.error("[autoupi] mark_status failed", error);
               return new Response("mark_failed", { status: 500 });
+            }
+            // WhatsApp: top-up failed/expired notice (only on real failure event)
+            if (event === "payment.failed") {
+              try {
+                const { data: topupRow } = await supabaseAdmin
+                  .from("wallet_topups")
+                  .select("user_id, amount")
+                  .eq("merchant_order_id", merchantOrderId)
+                  .maybeSingle();
+                if (topupRow?.user_id) {
+                  const { data: walletRow } = await supabaseAdmin
+                    .from("wallets")
+                    .select("balance")
+                    .eq("user_id", topupRow.user_id)
+                    .maybeSingle();
+                  const { notifyTopupFailed } = await import("@/lib/notify.server");
+                  await notifyTopupFailed({
+                    userId: topupRow.user_id,
+                    amount: Number(topupRow.amount),
+                    balance: Number(walletRow?.balance ?? 0),
+                  });
+                }
+              } catch (waErr) {
+                console.error("[autoupi] WA failed-notify error", waErr);
+              }
             }
           } else {
             console.warn("[autoupi] unknown event", event);

@@ -1,12 +1,11 @@
-// Server-only notification helpers. Looks up the user's WhatsApp number from
-// the `profiles` table (preferred) or auth.users metadata (fallback) and
-// dispatches branded messages via TezSender.
-
+// Server-only notification helpers.
 import {
   sendWhatsAppText,
   otpTemplate,
   topupSuccessTemplate,
+  topupFailedTemplate,
   lowBalanceTemplate,
+  maskPhone,
 } from "./whatsapp.server";
 
 export const LOW_BALANCE_THRESHOLD = 50;
@@ -16,49 +15,61 @@ async function getAdmin() {
   return mod.supabaseAdmin;
 }
 
-async function findPhoneByUserId(userId: string): Promise<string | null> {
+export async function findProfileByUserId(
+  userId: string,
+): Promise<{ phone: string | null; name: string | null }> {
   const admin = await getAdmin();
   const { data } = await admin
     .from("profiles")
-    .select("phone")
+    .select("phone, full_name")
     .eq("user_id", userId)
     .maybeSingle();
-  if (data?.phone) return data.phone;
-  // Fallback: auth metadata
-  try {
-    const { data: u } = await admin.auth.admin.getUserById(userId);
-    const mobile = (u?.user?.user_metadata as any)?.mobile;
-    if (mobile && /^\d{10}$/.test(String(mobile))) return "91" + mobile;
-  } catch { /* ignore */ }
-  return null;
+  let phone = data?.phone ?? null;
+  let name = data?.full_name ?? null;
+  if (!phone || !name) {
+    try {
+      const { data: u } = await admin.auth.admin.getUserById(userId);
+      const meta = (u?.user?.user_metadata as any) ?? {};
+      if (!name) name = meta.full_name ?? null;
+      if (!phone) {
+        const mobile = meta.mobile;
+        if (mobile && /^\d{10}$/.test(String(mobile))) phone = "91" + mobile;
+      }
+    } catch { /* ignore */ }
+  }
+  return { phone, name };
 }
 
-async function findPhoneByEmail(email: string): Promise<{
-  phone: string | null;
-  userId: string | null;
-}> {
+export async function findProfileByEmail(
+  email: string,
+): Promise<{ phone: string | null; name: string | null; userId: string | null }> {
   const admin = await getAdmin();
-  // Look up user via auth admin (small project — paginated list is acceptable)
   try {
     const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const user = data?.users.find((u) => (u.email ?? "").toLowerCase() === email.toLowerCase());
-    if (!user) return { phone: null, userId: null };
-    const phone = await findPhoneByUserId(user.id);
-    return { phone, userId: user.id };
+    if (!user) return { phone: null, name: null, userId: null };
+    const { phone, name } = await findProfileByUserId(user.id);
+    return { phone, name: name ?? (user.user_metadata as any)?.full_name ?? null, userId: user.id };
   } catch {
-    return { phone: null, userId: null };
+    return { phone: null, name: null, userId: null };
   }
+}
+
+/** Lightweight phone mask lookup for OTP UI hint. */
+export async function getMaskedPhoneForEmail(email: string): Promise<string | null> {
+  const { phone } = await findProfileByEmail(email);
+  return maskPhone(phone);
 }
 
 export async function notifyOtpByWhatsApp(
   email: string,
   code: string,
-  purpose: "login" | "reset",
+  _purpose: "login" | "reset",
 ): Promise<void> {
   try {
-    const { phone } = await findPhoneByEmail(email);
-    if (!phone) return; // silent — email channel still works
-    await sendWhatsAppText(phone, otpTemplate(code, purpose));
+    const { phone, name } = await findProfileByEmail(email);
+    if (!phone) return;
+    await sendWhatsAppText(phone, otpTemplate({ name, code }));
   } catch (e) {
     console.error("[notify] otp WA failed", e);
   }
@@ -67,28 +78,43 @@ export async function notifyOtpByWhatsApp(
 export async function notifyTopupSuccess(opts: {
   userId: string;
   amount: number;
-  balance: number;
-  txnRef?: string | null;
+  previousBalance: number;
+  currentBalance: number;
 }): Promise<void> {
   try {
-    const phone = await findPhoneByUserId(opts.userId);
+    const { phone, name } = await findProfileByUserId(opts.userId);
     if (!phone) return;
     await sendWhatsAppText(
       phone,
-      topupSuccessTemplate({ amount: opts.amount, balance: opts.balance, txnRef: opts.txnRef ?? null }),
+      topupSuccessTemplate({
+        name,
+        amount: opts.amount,
+        previousBalance: opts.previousBalance,
+        currentBalance: opts.currentBalance,
+      }),
     );
   } catch (e) {
-    console.error("[notify] topup WA failed", e);
+    console.error("[notify] topup success WA failed", e);
   }
 }
 
-/**
- * Fires a low-balance WhatsApp once per "drop below threshold" transition.
- * - If balance < threshold and the wallet's low_balance_notified flag is false:
- *     → send WA, set flag = true
- * - If balance >= threshold and the flag is true:
- *     → reset flag = false (so the next drop re-arms the alert)
- */
+export async function notifyTopupFailed(opts: {
+  userId: string;
+  amount: number;
+  balance: number;
+}): Promise<void> {
+  try {
+    const { phone, name } = await findProfileByUserId(opts.userId);
+    if (!phone) return;
+    await sendWhatsAppText(
+      phone,
+      topupFailedTemplate({ name, amount: opts.amount, balance: opts.balance }),
+    );
+  } catch (e) {
+    console.error("[notify] topup failed WA failed", e);
+  }
+}
+
 export async function checkAndNotifyLowBalance(opts: {
   userId: string;
   balance: number;
@@ -103,13 +129,12 @@ export async function checkAndNotifyLowBalance(opts: {
     if (!wallet) return;
 
     if (opts.balance < LOW_BALANCE_THRESHOLD && !wallet.low_balance_notified) {
-      const phone = await findPhoneByUserId(opts.userId);
-      // Mark as notified even if phone missing, so we don't keep retrying
+      const { phone, name } = await findProfileByUserId(opts.userId);
       await admin.from("wallets").update({ low_balance_notified: true }).eq("user_id", opts.userId);
       if (phone) {
         await sendWhatsAppText(
           phone,
-          lowBalanceTemplate({ balance: opts.balance, threshold: LOW_BALANCE_THRESHOLD }),
+          lowBalanceTemplate({ name, balance: opts.balance, threshold: LOW_BALANCE_THRESHOLD }),
         );
       }
     } else if (opts.balance >= LOW_BALANCE_THRESHOLD && wallet.low_balance_notified) {

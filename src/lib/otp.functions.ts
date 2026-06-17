@@ -90,10 +90,11 @@ export const sendOtp = createServerFn({ method: "POST" })
     if (!pass) throw new Error("Email service not configured");
 
     // Fire WhatsApp + Email in parallel. WA failure must NOT block OTP.
-    const { notifyOtpByWhatsApp } = await import("@/lib/notify.server");
+    const { notifyOtpByWhatsApp, getMaskedPhoneForEmail } = await import("@/lib/notify.server");
     const waPromise = notifyOtpByWhatsApp(data.email, code, data.purpose).catch(
       (e) => console.error("[otp] WA notify error", e),
     );
+    const maskedPhonePromise = getMaskedPhoneForEmail(data.email).catch(() => null);
 
     const { WorkerMailer } = await import("worker-mailer");
     const mailer = await WorkerMailer.connect({
@@ -115,7 +116,8 @@ export const sendOtp = createServerFn({ method: "POST" })
     });
 
     await waPromise;
-    return { ok: true };
+    const maskedPhone = await maskedPhonePromise;
+    return { ok: true, maskedPhone };
   });
 
 export const verifyOtp = createServerFn({ method: "POST" })
