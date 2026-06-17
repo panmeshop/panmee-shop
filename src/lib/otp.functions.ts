@@ -116,7 +116,8 @@ export const sendOtp = createServerFn({ method: "POST" })
     });
 
     await waPromise;
-    return { ok: true };
+    const maskedPhone = await maskedPhonePromise;
+    return { ok: true, maskedPhone };
   });
 
 export const verifyOtp = createServerFn({ method: "POST" })
