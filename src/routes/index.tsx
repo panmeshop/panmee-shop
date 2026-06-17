@@ -383,10 +383,11 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
+      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
-      setInfo("A new code was sent. The previous code no longer works.");
+      const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
+      setInfo(`A new code was sent to ${maskEmail(email)}${phoneHint}. The previous code no longer works.`);
     } catch (err: any) {
       setError(err?.message || "Failed to resend");
     } finally { setResending(false); }
