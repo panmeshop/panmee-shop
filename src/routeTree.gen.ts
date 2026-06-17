@@ -14,6 +14,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
+import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_authenticated/dashboard.support'
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
 import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
@@ -44,6 +45,12 @@ const AuthenticatedDashboardWalletRoute =
     path: '/wallet',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardSupportRoute =
+  AuthenticatedDashboardSupportRouteImport.update({
+    id: '/support',
+    path: '/support',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardPanListRoute =
   AuthenticatedDashboardPanListRouteImport.update({
     id: '/pan-list',
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
@@ -76,6 +84,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
@@ -87,6 +96,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/_authenticated/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/support'
     | '/dashboard/wallet'
     | '/dashboard/'
     | '/api/public/webhooks/autoupi'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/support'
     | '/dashboard/wallet'
     | '/dashboard'
     | '/api/public/webhooks/autoupi'
@@ -116,6 +128,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
+    | '/_authenticated/dashboard/support'
     | '/_authenticated/dashboard/wallet'
     | '/_authenticated/dashboard/'
     | '/api/public/webhooks/autoupi'
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardWalletRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/support': {
+      id: '/_authenticated/dashboard/support'
+      path: '/support'
+      fullPath: '/dashboard/support'
+      preLoaderRoute: typeof AuthenticatedDashboardSupportRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/pan-list': {
       id: '/_authenticated/dashboard/pan-list'
       path: '/pan-list'
@@ -191,6 +211,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
+  AuthenticatedDashboardSupportRoute: typeof AuthenticatedDashboardSupportRoute
   AuthenticatedDashboardWalletRoute: typeof AuthenticatedDashboardWalletRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
@@ -199,6 +220,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
     AuthenticatedDashboardPanListRoute: AuthenticatedDashboardPanListRoute,
+    AuthenticatedDashboardSupportRoute: AuthenticatedDashboardSupportRoute,
     AuthenticatedDashboardWalletRoute: AuthenticatedDashboardWalletRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   }
