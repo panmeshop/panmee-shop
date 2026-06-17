@@ -1,12 +1,62 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/find-pan-hero.asset.json";
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ""; 
+
+function useTurnstile() {
+  const [token, setToken] = useState<string>("");
+  const widgetRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  const reset = useCallback(() => {
+    setToken("");
+    if (widgetIdRef.current && (window as any).turnstile) {
+      (window as any).turnstile.reset(widgetIdRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+    const win = window as any;
+    const render = () => {
+      if (!widgetRef.current || !win.turnstile) return;
+      if (widgetIdRef.current) win.turnstile.remove(widgetIdRef.current);
+      widgetIdRef.current = win.turnstile.render(widgetRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (t: string) => setToken(t),
+        "error-callback": () => setToken(""),
+        "expired-callback": () => setToken(""),
+        theme: "light",
+        size: "normal",
+      });
+    };
+    if (!win.turnstile) {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = render;
+      document.body.appendChild(script);
+    } else {
+      render();
+    }
+    return () => {
+      if (widgetIdRef.current && win.turnstile) {
+        win.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+      }
+    };
+  }, []);
+
+  return { token, reset, widgetRef };
+}
 
 const TYPING_PHRASES = [
   "Find your lost PAN instantly.",
