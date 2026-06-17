@@ -350,11 +350,12 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     if (sErr) { setLoading(false); return setError(sErr.message); }
     await supabase.auth.signOut();
     try {
-      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
+      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
-      setInfo("We sent a 6-digit code to " + maskEmail(email));
+      const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
+      setInfo(`We sent a 6-digit code to ${maskEmail(email)}${phoneHint}`);
     } catch (err: any) {
       setError(err?.message || "Failed to send code");
     } finally { setLoading(false); }
