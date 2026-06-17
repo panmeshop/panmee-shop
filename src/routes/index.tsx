@@ -1,12 +1,62 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/find-pan-hero.asset.json";
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ""; 
+
+function useTurnstile() {
+  const [token, setToken] = useState<string>("");
+  const widgetRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  const reset = useCallback(() => {
+    setToken("");
+    if (widgetIdRef.current && (window as any).turnstile) {
+      (window as any).turnstile.reset(widgetIdRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+    const win = window as any;
+    const render = () => {
+      if (!widgetRef.current || !win.turnstile) return;
+      if (widgetIdRef.current) win.turnstile.remove(widgetIdRef.current);
+      widgetIdRef.current = win.turnstile.render(widgetRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (t: string) => setToken(t),
+        "error-callback": () => setToken(""),
+        "expired-callback": () => setToken(""),
+        theme: "light",
+        size: "normal",
+      });
+    };
+    if (!win.turnstile) {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = render;
+      document.body.appendChild(script);
+    } else {
+      render();
+    }
+    return () => {
+      if (widgetIdRef.current && win.turnstile) {
+        win.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+      }
+    };
+  }, []);
+
+  return { token, reset, widgetRef };
+}
 
 const TYPING_PHRASES = [
   "Find your lost PAN instantly.",
@@ -250,10 +300,11 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   );
 }
 
-/* ---------------- LOGIN with OTP ---------------- */
+/* ---------------- LOGIN with OTP + Turnstile ---------------- */
 function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; onForgot: () => void; onSuccess: () => void }) {
   const sendOtpFn = useServerFn(sendOtp);
   const verifyOtpFn = useServerFn(verifyOtp);
+  const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
   const [step, setStep] = useState<"creds" | "otp">("creds");
   const [email, setEmail] = useState("");
@@ -274,13 +325,13 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
     setError(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Enter a valid password.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
     setLoading(true);
-    // Verify password by attempting sign-in, then sign out — gate sign-in behind OTP
     const { error: sErr } = await supabase.auth.signInWithPassword({ email, password });
     if (sErr) { setLoading(false); return setError(sErr.message); }
     await supabase.auth.signOut();
     try {
-      await sendOtpFn({ data: { email, purpose: "login" } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
@@ -312,7 +363,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "login" } });
+      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
       setInfo("A new code was sent. The previous code no longer works.");
@@ -344,10 +395,15 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
             </div>
           </Field>
 
+          {TURNSTILE_SITE_KEY && (
+            <div className="mb-3 flex justify-center">
+              <div ref={widgetRef} />
+            </div>
+          )}
 
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-          <PrimaryBtn type="submit" disabled={loading}>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
+          <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
 
           <div className="text-center text-sm mt-5 text-slate-700">New to PAN Finder?</div>
           <button type="button" onClick={onSwitch} className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
@@ -359,7 +415,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
 
       {step === "otp" && (
         <div>
-          <button type="button" onClick={() => { setStep("creds"); setError(null); setInfo(null); }}
+          <button type="button" onClick={() => { setStep("creds"); setError(null); setInfo(null); resetTurnstile(); }}
             className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
@@ -395,6 +451,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
   const sendOtpFn = useServerFn(sendOtp);
   const verifyOtpFn = useServerFn(verifyOtp);
   const resetFn = useServerFn(resetPassword);
+  const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
   const [step, setStep] = useState<"email" | "otp" | "newpw">("email");
   const [email, setEmail] = useState("");
@@ -411,9 +468,10 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
     e.preventDefault();
     setError(null); setInfo(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
     setChecking(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "reset" } });
+      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined } });
       setStep("otp");
       setInfo("We sent a 6-digit code to " + maskEmail(email));
     } catch (err: any) {
@@ -437,7 +495,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
   const resend = async () => {
     setError(null); setInfo(null); setChecking(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "reset" } });
+      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setInfo("A new code was sent. The previous code no longer works.");
     } catch (err: any) {
@@ -475,9 +533,15 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
             <input type="email" className={inputCls} placeholder="Enter your registered email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </Field>
 
+          {TURNSTILE_SITE_KEY && (
+            <div className="mb-3 flex justify-center">
+              <div ref={widgetRef} />
+            </div>
+          )}
+
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-          <PrimaryBtn type="submit" disabled={checking}>
+          <PrimaryBtn type="submit" disabled={checking || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>
             {checking ? (
               <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> SENDING…</span>
             ) : "SEND OTP"}

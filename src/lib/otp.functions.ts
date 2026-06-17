@@ -11,10 +11,23 @@ async function sha256(s: string) {
 }
 
 function genCode() {
-  // cryptographically random 6-digit code
   const buf = new Uint32Array(1);
   crypto.getRandomValues(buf);
   return (buf[0] % 1_000_000).toString().padStart(6, "0");
+}
+
+async function verifyTurnstile(token?: string) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return { ok: true }; // not configured = skip
+  if (!token) throw new Error("Security check failed. Please try again.");
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ secret, response: token }),
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error("Security check failed. Please try again.");
+  return { ok: true };
 }
 
 function otpEmailHtml(code: string, purpose: "login" | "reset") {
@@ -40,15 +53,16 @@ function otpEmailHtml(code: string, purpose: "login" | "reset") {
 }
 
 export const sendOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; purpose: "login" | "reset" }) => {
+  .inputValidator((d: { email: string; purpose: "login" | "reset"; turnstileToken?: string }) => {
     if (!d || typeof d.email !== "string" || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
     if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
-    return { email: d.email.toLowerCase().trim(), purpose: d.purpose };
+    return { email: d.email.toLowerCase().trim(), purpose: d.purpose, turnstileToken: d.turnstileToken };
   })
   .handler(async ({ data }) => {
+    await verifyTurnstile(data.turnstileToken);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // For reset: verify the user actually exists before sending
     if (data.purpose === "reset") {
       const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
       if (error) throw new Error("Unable to verify email");
@@ -60,7 +74,6 @@ export const sendOtp = createServerFn({ method: "POST" })
     const code_hash = await sha256(code);
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    // Invalidate any previous unconsumed OTPs (so old codes stop working)
     await supabaseAdmin
       .from("otp_codes")
       .update({ consumed: true })
@@ -92,7 +105,6 @@ export const sendOtp = createServerFn({ method: "POST" })
       text: `Your ${APP_NAME} ${data.purpose} code is ${code}. It expires in 10 minutes.`,
     });
 
-
     return { ok: true };
   });
 
@@ -118,7 +130,6 @@ export const verifyOtp = createServerFn({ method: "POST" })
     if (error || !row) throw new Error("Invalid code");
     if (row.consumed) throw new Error("This code has already been used");
     if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
-    // Note: we do NOT consume on verify; final action (login completion / password reset) finalizes it.
     return { ok: true };
   });
 
@@ -146,7 +157,6 @@ export const resetPassword = createServerFn({ method: "POST" })
     if (row.consumed) throw new Error("This code has already been used");
     if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
 
-    // Find user by email
     const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (listErr) throw new Error("Unable to update password");
     const user = list.users.find((u) => (u.email ?? "").toLowerCase() === data.email);
