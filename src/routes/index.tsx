@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
-import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
+import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/find-pan-hero.asset.json";
@@ -218,6 +218,8 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
 
 /* ---------------- REGISTER ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
+  const verifyCaptchaFn = useServerFn(verifyCaptcha);
+  const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
@@ -235,8 +237,18 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit mobile number.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
 
     setLoading(true);
+    try {
+      if (TURNSTILE_SITE_KEY) {
+        await verifyCaptchaFn({ data: { turnstileToken } });
+      }
+    } catch (err: any) {
+      setLoading(false);
+      resetTurnstile();
+      return setError(err?.message || "Security check failed.");
+    }
     const { error } = await supabase.auth.signUp({
       email, password,
       options: { data: { full_name: name, mobile }, emailRedirectTo: `${window.location.origin}/` },
@@ -244,8 +256,9 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
     setLoading(false);
-    if (error) { swalError(error.message); return setError(error.message); }
+    if (error) { resetTurnstile(); swalError(error.message); return setError(error.message); }
     setName(""); setMobile(""); setPassword("");
+    resetTurnstile();
     await swalSuccess("Account created successfully! Please login to continue.");
     onSwitch();
   };
@@ -287,10 +300,16 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </span>
       </label>
 
+      {TURNSTILE_SITE_KEY && (
+        <div className="mb-3 flex justify-center">
+          <div ref={widgetRef} />
+        </div>
+      )}
+
       {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
       {ok && <div className="text-sm text-green-700 mb-3">{ok}</div>}
 
-      <PrimaryBtn type="submit" disabled={loading} compact>{loading ? "PLEASE WAIT…" : "REGISTER"}</PrimaryBtn>
+      <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)} compact>{loading ? "PLEASE WAIT…" : "REGISTER"}</PrimaryBtn>
 
       <div className="text-center text-sm mt-4 text-slate-700">
         Have an account?{" "}
