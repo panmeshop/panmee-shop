@@ -101,6 +101,54 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_topups: {
+        Row: {
+          amount: number
+          created_at: string
+          failed_at: string | null
+          gateway_order_id: string | null
+          id: string
+          merchant_order_id: string
+          paid_at: string | null
+          payable_amount: number | null
+          payment_url: string | null
+          response_data: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          failed_at?: string | null
+          gateway_order_id?: string | null
+          id?: string
+          merchant_order_id: string
+          paid_at?: string | null
+          payable_amount?: number | null
+          payment_url?: string | null
+          response_data?: Json | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          failed_at?: string | null
+          gateway_order_id?: string | null
+          id?: string
+          merchant_order_id?: string
+          paid_at?: string | null
+          payable_amount?: number | null
+          payment_url?: string | null
+          response_data?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -192,6 +240,28 @@ export type Database = {
           already_refunded: boolean
           balance: number
         }[]
+      }
+      wallet_topup_credit: {
+        Args: {
+          p_amount: number
+          p_gateway_order_id: string
+          p_merchant_order_id: string
+          p_paid_at: string
+          p_response: Json
+        }
+        Returns: {
+          balance: number
+          credited: boolean
+          user_id: string
+        }[]
+      }
+      wallet_topup_mark_status: {
+        Args: {
+          p_merchant_order_id: string
+          p_response: Json
+          p_status: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
