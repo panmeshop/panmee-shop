@@ -1,22 +1,26 @@
-// Server-only TezSender WhatsApp sender + branded message templates.
+// Server-only TezSender WhatsApp sender + clean branded templates.
 // Never import this from client-reachable modules at top-level — use
 // `await import("@/lib/whatsapp.server")` inside server-fn / route handlers.
 
 const ENDPOINT = "https://tezsender.in/api/send-text";
 const BRAND_NAME = "Panme Shop";
-const BRAND_SITE = "https://panme.shop";
 
-function normalizePhone(raw?: string | null): string | null {
+export function normalizePhone(raw?: string | null): string | null {
   if (!raw) return null;
   const digits = String(raw).replace(/\D/g, "");
   if (!digits) return null;
-  // Already country-coded India (12 digits starting with 91)
   if (digits.length === 12 && digits.startsWith("91")) return digits;
-  // Bare 10-digit Indian mobile
   if (digits.length === 10) return "91" + digits;
-  // Any other already-international form
   if (digits.length >= 11 && digits.length <= 15) return digits;
   return null;
+}
+
+/** Return last-4 mask like "+91 ****3921" for a normalized phone. */
+export function maskPhone(raw?: string | null): string | null {
+  const n = normalizePhone(raw);
+  if (!n) return null;
+  const last4 = n.slice(-4);
+  return `+91 ****${last4}`;
 }
 
 export async function sendWhatsAppText(
@@ -24,15 +28,9 @@ export async function sendWhatsAppText(
   message: string,
 ): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
   const apiKey = process.env.TEZSENDER_API_KEY;
-  if (!apiKey) {
-    console.warn("[whatsapp] TEZSENDER_API_KEY not configured — skipping send");
-    return { ok: false, skipped: true, error: "not_configured" };
-  }
+  if (!apiKey) return { ok: false, skipped: true, error: "not_configured" };
   const number = normalizePhone(toRaw);
-  if (!number) {
-    console.warn("[whatsapp] missing/invalid phone — skipping");
-    return { ok: false, skipped: true, error: "invalid_phone" };
-  }
+  if (!number) return { ok: false, skipped: true, error: "invalid_phone" };
   const url =
     `${ENDPOINT}?api_key=${encodeURIComponent(apiKey)}` +
     `&number=${encodeURIComponent(number)}` +
@@ -54,64 +52,71 @@ export async function sendWhatsAppText(
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-// Branded templates
+// Clean, professional templates
 // ───────────────────────────────────────────────────────────────────────────
 
-const HR = "━━━━━━━━━━━━━━━━━━━━";
+function firstName(name?: string | null): string {
+  if (!name) return "Customer";
+  return String(name).trim().split(/\s+/)[0] || "Customer";
+}
 
-export function otpTemplate(code: string, purpose: "login" | "reset"): string {
-  const title = purpose === "login" ? "Login Verification" : "Password Reset";
-  return (
-`🔐 *${BRAND_NAME} — ${title}*
-${HR}
-Your one-time code is:
+const inr = (n: number) =>
+  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
 
-       *${code}*
+export function otpTemplate(opts: {
+  name?: string | null;
+  code: string;
+}): string {
+  return `Dear ${firstName(opts.name)},
 
-⏱ Valid for *10 minutes*
-🔒 Do *NOT* share this code with anyone.
+Your OTP is ${opts.code}.
+Do not share this code with anyone.
 
-If you didn't request this, please ignore this message.
-${HR}
-${BRAND_SITE}`
-  );
+— Team ${BRAND_NAME}`;
 }
 
 export function topupSuccessTemplate(opts: {
+  name?: string | null;
+  amount: number;
+  previousBalance: number;
+  currentBalance: number;
+}): string {
+  return `Dear ${firstName(opts.name)},
+
+Your wallet top-up of ₹${inr(opts.amount)} was *successful*.
+
+Previous balance: ₹${inr(opts.previousBalance)}
+Current balance: ₹${inr(opts.currentBalance)}
+
+— Team ${BRAND_NAME}`;
+}
+
+export function topupFailedTemplate(opts: {
+  name?: string | null;
   amount: number;
   balance: number;
-  txnRef?: string | null;
 }): string {
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
-  return (
-`✅ *Wallet Top-Up Successful*
-${HR}
-💰 Amount credited:  *₹${fmt(opts.amount)}*
-🏦 New balance:        *₹${fmt(opts.balance)}*
-${opts.txnRef ? `🧾 Txn Ref:  \`${opts.txnRef}\`\n` : ""}🕒 ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
-${HR}
-Thank you for using *${BRAND_NAME}* 🙏
-${BRAND_SITE}`
-  );
+  return `Dear ${firstName(opts.name)},
+
+Your wallet top-up of ₹${inr(opts.amount)} *failed*.
+No amount has been deducted from your wallet.
+
+Current balance: ₹${inr(opts.balance)}
+
+— Team ${BRAND_NAME}`;
 }
 
 export function lowBalanceTemplate(opts: {
+  name?: string | null;
   balance: number;
   threshold: number;
 }): string {
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
-  return (
-`⚠️ *Low Wallet Balance Alert*
-${HR}
-Your wallet balance has dropped below *₹${fmt(opts.threshold)}*.
+  return `Dear ${firstName(opts.name)},
 
-🏦 Current balance:  *₹${fmt(opts.balance)}*
+Your wallet balance is low.
+Current balance: ₹${inr(opts.balance)} (below ₹${inr(opts.threshold)}).
 
-Top up now to keep using PAN Finder without interruption.
-${HR}
-👉 ${BRAND_SITE}/dashboard/wallet
-— *${BRAND_NAME}*`
-  );
+Please top up to continue using PAN Finder.
+
+— Team ${BRAND_NAME}`;
 }
