@@ -16,6 +16,7 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
+import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -55,6 +56,12 @@ const AuthenticatedDashboardPanFinderRoute =
     path: '/pan-finder',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const ApiPublicWebhooksAutoupiRoute =
+  ApiPublicWebhooksAutoupiRouteImport.update({
+    id: '/api/public/webhooks/autoupi',
+    path: '/api/public/webhooks/autoupi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +78,7 @@ export interface FileRoutesByTo {
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +89,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,6 +100,7 @@ export interface FileRouteTypes {
     | '/dashboard/pan-list'
     | '/dashboard/wallet'
     | '/dashboard/'
+    | '/api/public/webhooks/autoupi'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/dashboard/pan-list'
     | '/dashboard/wallet'
     | '/dashboard'
+    | '/api/public/webhooks/autoupi'
   id:
     | '__root__'
     | '/'
@@ -106,11 +118,13 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/pan-list'
     | '/_authenticated/dashboard/wallet'
     | '/_authenticated/dashboard/'
+    | '/api/public/webhooks/autoupi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ApiPublicWebhooksAutoupiRoute: typeof ApiPublicWebhooksAutoupiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardPanFinderRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/api/public/webhooks/autoupi': {
+      id: '/api/public/webhooks/autoupi'
+      path: '/api/public/webhooks/autoupi'
+      fullPath: '/api/public/webhooks/autoupi'
+      preLoaderRoute: typeof ApiPublicWebhooksAutoupiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -201,6 +222,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ApiPublicWebhooksAutoupiRoute: ApiPublicWebhooksAutoupiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
