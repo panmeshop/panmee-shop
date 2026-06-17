@@ -383,7 +383,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
+      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined, resend: true } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
       const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
