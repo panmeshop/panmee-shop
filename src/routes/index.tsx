@@ -164,20 +164,23 @@ function HeroPanel() {
   const typed = useTypewriter(TYPING_PHRASES);
   return (
     <>
-      <div className="mt-8 min-h-[68px]">
-        <h1 className="text-2xl md:text-[26px] font-extrabold leading-snug">
+      <div className="mt-4 min-h-[68px]">
+        <h1
+          className="text-3xl md:text-[34px] leading-snug text-white"
+          style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+        >
           {typed}
-          <span className="inline-block w-[2px] h-6 align-[-3px] ml-1 bg-white/90 animate-pulse" />
+          <span className="inline-block w-[2px] h-7 align-[-4px] ml-1 bg-white/90 animate-pulse" />
         </h1>
         <p className="mt-2 text-white/85 text-sm">Trace the truth.</p>
       </div>
 
-      <div className="mt-6 flex-1 flex items-center justify-center min-h-0">
+      <div className="mt-2 flex-1 flex items-start justify-center min-h-0">
         <img
           src={heroImage.url}
-          alt="Find PAN card illustration"
+          alt="Find lost PAN card illustration"
           draggable={false}
-          className="max-h-[420px] w-auto object-contain drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
+          className="max-h-[420px] w-auto object-contain rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
         />
       </div>
     </>
