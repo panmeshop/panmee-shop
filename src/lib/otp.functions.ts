@@ -97,12 +97,15 @@ export const sendOtp = createServerFn({ method: "POST" })
       port: 465,
       secure: true,
     });
+    const subject = data.purpose === "login"
+      ? `Verify your sign-in to ${APP_NAME}`
+      : `Reset your ${APP_NAME} password`;
     await mailer.send({
       from: { name: APP_NAME, email: FROM_EMAIL },
       to: { email: data.email },
-      subject: `${code} is your ${APP_NAME} verification code`,
+      subject,
       html: otpEmailHtml(code, data.purpose),
-      text: `Your ${APP_NAME} ${data.purpose} code is ${code}. It expires in 10 minutes.`,
+      text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
     });
 
     return { ok: true };
