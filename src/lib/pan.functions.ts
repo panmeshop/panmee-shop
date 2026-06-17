@@ -29,9 +29,18 @@ export const panSearch = createServerFn({ method: "POST" })
     return { aadhaar: d.aadhaar, clientTxnId: d.clientTxnId };
   })
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context as any;
     const amount = PAN_FINDER_CHARGE;
     const txnRef = "PMI-PF-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    // Fire-and-await low-balance check; errors swallowed inside helper.
+    const notifyBalance = async (balance: number) => {
+      try {
+        const { checkAndNotifyLowBalance } = await import("@/lib/notify.server");
+        await checkAndNotifyLowBalance({ userId, balance });
+      } catch (e) { console.error("[pan] low-balance notify error", e); }
+    };
+
 
     // 1. Atomic debit (idempotent on clientTxnId)
     const { data: debit, error: debitErr } = await supabase.rpc("pan_search_debit", {
@@ -128,11 +137,13 @@ export const panSearch = createServerFn({ method: "POST" })
         throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
       }
 
+      const successBalance = Number(row.balance ?? 0);
+      await notifyBalance(successBalance);
       return {
         ok: true,
         searchId,
         txnRef: effectiveTxnRef,
-        balance: Number(row.balance ?? 0),
+        balance: successBalance,
         reused: false,
         status: "success" as const,
         pan,
@@ -151,11 +162,13 @@ export const panSearch = createServerFn({ method: "POST" })
     });
     const refundRow = Array.isArray(refundData) ? refundData[0] : refundData;
 
+    const finalBalance = Number(refundRow?.balance ?? row.balance ?? 0);
+    await notifyBalance(finalBalance);
     return {
       ok: false,
       searchId,
       txnRef: effectiveTxnRef,
-      balance: Number(refundRow?.balance ?? row.balance ?? 0),
+      balance: finalBalance,
       reused: false,
       status: "rejected" as const,
       message: String(reason).slice(0, 200),

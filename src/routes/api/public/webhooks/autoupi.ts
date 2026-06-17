@@ -66,7 +66,7 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             const paidAt = evt?.paid_at
               ? new Date(evt.paid_at).toISOString()
               : new Date().toISOString();
-            const { error } = await supabaseAdmin.rpc("wallet_topup_credit", {
+            const { data: creditRows, error } = await supabaseAdmin.rpc("wallet_topup_credit", {
               p_merchant_order_id: merchantOrderId,
               p_gateway_order_id: String(evt?.order_id ?? ""),
               p_amount: Number(evt?.amount ?? 0),
@@ -80,6 +80,27 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
                 return new Response("ok_unknown_order", { status: 200 });
               }
               return new Response("credit_failed", { status: 500 });
+            }
+            // WhatsApp: top-up success + low-balance flag reset
+            try {
+              const credited = Array.isArray(creditRows) ? creditRows[0] : null;
+              if (credited?.user_id) {
+                const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
+                if (credited.credited) {
+                  await notifyTopupSuccess({
+                    userId: credited.user_id,
+                    amount: Number(evt?.amount ?? 0),
+                    balance: Number(credited.balance ?? 0),
+                    txnRef: String(evt?.order_id ?? merchantOrderId),
+                  });
+                }
+                await checkAndNotifyLowBalance({
+                  userId: credited.user_id,
+                  balance: Number(credited.balance ?? 0),
+                });
+              }
+            } catch (waErr) {
+              console.error("[autoupi] WA notify error", waErr);
             }
           } else if (event === "payment.failed" || event === "payment.expired") {
             const status = event === "payment.failed" ? "failed" : "expired";

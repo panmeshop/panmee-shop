@@ -190,10 +190,28 @@ export const verifyTopup = createServerFn({ method: "POST" })
               throw new Error("wallet_credit_failed");
             }
             const credited = Array.isArray(creditRows) ? creditRows[0] : null;
+            const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
+            // WhatsApp: top-up success + low-balance flag reset
+            try {
+              const { notifyTopupSuccess, checkAndNotifyLowBalance } = await import("@/lib/notify.server");
+              if (credited?.credited) {
+                await notifyTopupSuccess({
+                  userId,
+                  amount: Number(row.amount),
+                  balance: newBalance ?? Number(row.amount),
+                  txnRef: String(body?.order_id ?? row.gateway_order_id ?? row.merchant_order_id),
+                });
+              }
+              if (newBalance != null) {
+                await checkAndNotifyLowBalance({ userId, balance: newBalance });
+              }
+            } catch (e) {
+              console.error("[topup] WA notify error", e);
+            }
             return {
               status: "paid",
               amount: Number(row.amount),
-              balance: credited?.balance != null ? Number(credited.balance) : undefined,
+              balance: newBalance,
               gateway: body,
             };
           }
