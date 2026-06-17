@@ -16,16 +16,7 @@ import {
 } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
-import { prepareTopup, verifyTopup } from "@/lib/topup.functions";
-
-declare global {
-  interface Window {
-    AutoUPI?: {
-      open: (opts: Record<string, unknown>) => void;
-      close: () => void;
-    };
-  }
-}
+import { createTopup, verifyTopup } from "@/lib/topup.functions";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -296,45 +287,20 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const presets = [100, 300, 500, 1000];
-  const runPrepare = useServerFn(prepareTopup);
-  const runVerify = useServerFn(verifyTopup);
+  const runCreate = useServerFn(createTopup);
 
   const add = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
-    if (!window.AutoUPI) {
-      return swalError("Payment SDK still loading. Please try again in a moment.");
-    }
 
     setLoading(true);
     try {
-      const prep: any = await runPrepare({ data: { amount: amt } });
-
-      window.AutoUPI.open({
-        key: prep.publicKey,
-        amount: prep.amount,
-        merchant_order_id: prep.merchantOrderId,
-        success_url: prep.successUrl,
-        failure_url: prep.failureUrl,
-        webhook_url: prep.webhookUrl,
-        customer: { email: prep.email },
-        onSuccess: async () => {
-          try {
-            await runVerify({ data: { merchantOrderId: prep.merchantOrderId } });
-          } catch {}
-          await swalSuccess(`₹${prep.amount} added to your wallet!`);
-          onPaid();
-          onClose();
-        },
-        onFailure: async () => {
-          await swalError("Payment failed or expired. Please try again.");
-          onPaid();
-          setLoading(false);
-        },
-        onDismiss: () => {
-          setLoading(false);
-        },
-      });
+      const res: any = await runCreate({ data: { amount: amt } });
+      if (res?.paymentUrl) {
+        window.location.href = res.paymentUrl;
+      } else {
+        throw new Error("No payment URL returned");
+      }
     } catch (e: any) {
       swalError(e?.message ?? "Failed to start payment");
       setLoading(false);
