@@ -34,10 +34,6 @@ function otpEmailHtml(code: string, purpose: "login" | "reset") {
         <div style="display:inline-block;letter-spacing:14px;font-size:34px;font-weight:800;color:#0f5d4a;background:#e8f4ef;border:1px solid #c7e3d6;border-radius:12px;padding:16px 22px;">${code}</div>
       </div>
       <p style="color:#475569;font-size:13px;margin:0;">This code expires in <b>10 minutes</b>. If you didn't request it, you can safely ignore this email.</p>
-      <div style="margin-top:16px;padding:12px 14px;background:#fff8e1;border:1px solid #f5d77a;border-radius:10px;color:#7a5b00;font-size:12.5px;line-height:1.5;">
-        <b style="display:block;margin-bottom:2px;color:#5a4300;">📬 Can't find this email?</b>
-        Please also check your <b>Spam</b> or <b>Promotions</b> folder. If it's there, mark it as <b>Not Spam</b> so future codes land in your inbox.
-      </div>
     </div>
     <div style="padding:14px 28px;background:#f8faf9;color:#64748b;font-size:12px;border-top:1px solid #eef2f0;">© ${new Date().getFullYear()} ${APP_NAME}</div>
   </div></body></html>`;

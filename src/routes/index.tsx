@@ -52,7 +52,15 @@ export const Route = createFileRoute("/")({
 
 const BRAND = "#0f5d4a";
 
+function maskEmail(email: string) {
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  const masked = local.length <= 2 ? local : local[0] + "*".repeat(local.length - 2) + local[local.length - 1];
+  return `${masked}@${domain}`;
+}
+
 type Mode = "login" | "register" | "forgot";
+
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -276,7 +284,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
       setStep("otp");
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
-      setInfo("We sent a 6-digit code to " + email);
+      setInfo("We sent a 6-digit code to " + maskEmail(email));
     } catch (err: any) {
       setError(err?.message || "Failed to send code");
     } finally { setLoading(false); }
@@ -355,7 +363,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
             className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
-          <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${email}`}</p>
+          <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${maskEmail(email)}`}</p>
 
           <OtpBoxes value={otp} onChange={setOtp} disabled={otpVerified} />
 
@@ -371,6 +379,10 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
               style={{ backgroundColor: "#d6ece4", color: BRAND }}>
               {resending ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : "Resend OTP"}
             </button>
+
+            <p className="text-[11px] text-center text-slate-400 leading-relaxed">
+              Can't find the email? Check your Spam or Promotions folder.
+            </p>
           </div>
         </div>
       )}
@@ -403,7 +415,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
     try {
       await sendOtpFn({ data: { email, purpose: "reset" } });
       setStep("otp");
-      setInfo("We sent a 6-digit code to " + email);
+      setInfo("We sent a 6-digit code to " + maskEmail(email));
     } catch (err: any) {
       setError(err?.message || "Could not send code");
     } finally { setChecking(false); }
@@ -475,7 +487,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
 
       {step === "otp" && (
         <div>
-          <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${email}`}</p>
+          <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${maskEmail(email)}`}</p>
           <OtpBoxes value={otp} onChange={setOtp} />
 
           {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
@@ -489,6 +501,10 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
               style={{ backgroundColor: "#d6ece4", color: BRAND }}>
               {checking ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : "Resend OTP"}
             </button>
+
+            <p className="text-[11px] text-center text-slate-400 leading-relaxed">
+              Can't find the email? Check your Spam or Promotions folder.
+            </p>
           </div>
         </div>
       )}
