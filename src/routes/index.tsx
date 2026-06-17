@@ -59,6 +59,8 @@ function maskEmail(email: string) {
   return `${masked}@${domain}`;
 }
 
+type Mode = "login" | "register" | "forgot";
+
 
 function AuthPage() {
   const navigate = useNavigate();
