@@ -495,7 +495,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
   const resend = async () => {
     setError(null); setInfo(null); setChecking(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "reset" } });
+      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setInfo("A new code was sent. The previous code no longer works.");
     } catch (err: any) {
@@ -533,9 +533,15 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
             <input type="email" className={inputCls} placeholder="Enter your registered email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </Field>
 
+          {TURNSTILE_SITE_KEY && (
+            <div className="mb-3 flex justify-center">
+              <div ref={widgetRef} />
+            </div>
+          )}
+
           {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-          <PrimaryBtn type="submit" disabled={checking}>
+          <PrimaryBtn type="submit" disabled={checking || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>
             {checking ? (
               <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> SENDING…</span>
             ) : "SEND OTP"}
