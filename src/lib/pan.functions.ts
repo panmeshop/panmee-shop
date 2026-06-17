@@ -137,11 +137,13 @@ export const panSearch = createServerFn({ method: "POST" })
         throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
       }
 
+      const successBalance = Number(row.balance ?? 0);
+      await notifyBalance(successBalance);
       return {
         ok: true,
         searchId,
         txnRef: effectiveTxnRef,
-        balance: Number(row.balance ?? 0),
+        balance: successBalance,
         reused: false,
         status: "success" as const,
         pan,
@@ -160,11 +162,13 @@ export const panSearch = createServerFn({ method: "POST" })
     });
     const refundRow = Array.isArray(refundData) ? refundData[0] : refundData;
 
+    const finalBalance = Number(refundRow?.balance ?? row.balance ?? 0);
+    await notifyBalance(finalBalance);
     return {
       ok: false,
       searchId,
       txnRef: effectiveTxnRef,
-      balance: Number(refundRow?.balance ?? row.balance ?? 0),
+      balance: finalBalance,
       reused: false,
       status: "rejected" as const,
       message: String(reason).slice(0, 200),
