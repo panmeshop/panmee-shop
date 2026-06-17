@@ -2,10 +2,43 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Search, ShieldCheck, Zap, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
+import heroImage from "@/assets/find-pan-hero.asset.json";
+
+const TYPING_PHRASES = [
+  "Find your lost PAN instantly.",
+  "Verify Aadhaar → PAN in seconds.",
+  "Trace the truth, securely.",
+  "Bank-grade PAN lookup, simplified.",
+];
+
+function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 1400) {
+  const [text, setText] = useState("");
+  const [idx, setIdx] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const full = phrases[idx % phrases.length];
+    if (!deleting && text === full) {
+      const t = setTimeout(() => setDeleting(true), holdMs);
+      return () => clearTimeout(t);
+    }
+    if (deleting && text === "") {
+      setDeleting(false);
+      setIdx((i) => (i + 1) % phrases.length);
+      return;
+    }
+    const t = setTimeout(() => {
+      setText((cur) => deleting ? cur.slice(0, -1) : full.slice(0, cur.length + 1));
+    }, deleting ? eraseMs : typeMs);
+    return () => clearTimeout(t);
+  }, [text, deleting, idx, phrases, typeMs, eraseMs, holdMs]);
+
+  return text;
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
