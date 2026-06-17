@@ -36,7 +36,7 @@ function WalletPage() {
   const [topups, setTopups] = useState<Topup[]>([]);
   const [open, setOpen] = useState(false);
   const runVerify = useServerFn(verifyTopup);
-  const verifiedRef = useRef<string | null>(null);
+  const verifiedRef = useRef<Set<string>>(new Set());
 
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
@@ -51,8 +51,18 @@ function WalletPage() {
         .limit(10),
     ]);
     setBalance(Number(walletRes.data?.balance ?? 0));
-    setTopups((topupsRes.data ?? []) as Topup[]);
+    const rows = (topupsRes.data ?? []) as Topup[];
+    setTopups(rows);
     setLoading(false);
+
+    // Auto-reconcile pending rows by asking the gateway. The server fn
+    // credits the wallet atomically if the gateway reports "paid".
+    for (const r of rows) {
+      if (r.status === "pending" && !verifiedRef.current.has(r.merchant_order_id)) {
+        verifiedRef.current.add(r.merchant_order_id);
+        runVerify({ data: { merchantOrderId: r.merchant_order_id } }).catch(() => {});
+      }
+    }
   };
 
   useEffect(() => {
@@ -87,19 +97,23 @@ function WalletPage() {
 
   // Handle redirect back from gateway
   useEffect(() => {
-    if (!search.mid || verifiedRef.current === search.mid) return;
-    verifiedRef.current = search.mid;
+    if (!search.mid) return;
+    const key = `redirect:${search.mid}`;
+    if (verifiedRef.current.has(key)) return;
+    verifiedRef.current.add(key);
     (async () => {
       try {
         const res: any = await runVerify({ data: { merchantOrderId: search.mid! } });
         if (res.status === "paid") {
           await swalSuccess(`₹${res.amount} added to your wallet!`);
-        } else if (res.status === "pending") {
-          await swalInfo("Payment is being processed. Your wallet will update automatically.");
         } else if (res.status === "failed") {
           await swalError("Payment failed. Please try again.");
         } else if (res.status === "expired") {
           await swalError("Payment session expired. Please try again.");
+        } else if (search.topup === "failed") {
+          await swalError("Payment was not completed.");
+        } else {
+          await swalInfo("Payment is being processed. Your wallet will update automatically.");
         }
         load();
       } catch (e: any) {
