@@ -113,15 +113,34 @@ function AuthPage() {
   );
 }
 
-function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+function HeroPanel() {
+  const typed = useTypewriter(TYPING_PHRASES);
   return (
-    <div className="rounded-lg bg-white/8 border border-white/10 p-3 backdrop-blur-sm">
-      <div className="w-7 h-7 rounded-md bg-white/10 flex items-center justify-center mb-2">{icon}</div>
-      <div className="font-semibold text-sm">{title}</div>
-      <div className="text-xs text-white/75 mt-0.5">{desc}</div>
-    </div>
+    <>
+      <div className="mt-8 min-h-[68px]">
+        <h1 className="text-2xl md:text-[26px] font-extrabold leading-snug">
+          {typed}
+          <span className="inline-block w-[2px] h-6 align-[-3px] ml-1 bg-white/90 animate-pulse" />
+        </h1>
+        <p className="mt-2 text-white/85 text-sm">Trace the truth.</p>
+      </div>
+
+      <div className="mt-6 flex-1 flex items-center justify-center min-h-0">
+        <img
+          src={heroImage.url}
+          alt="Find PAN card illustration"
+          draggable={false}
+          className="max-h-[420px] w-auto object-contain drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
+        />
+      </div>
+    </>
   );
 }
+
+const inputCls =
+  "w-full h-11 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition";
+const compactInputCls =
+  "w-full h-10 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition text-sm";
 
 function Field({ label, children, right, compact }: { label: string; children: React.ReactNode; right?: React.ReactNode; compact?: boolean }) {
   return (
@@ -134,11 +153,6 @@ function Field({ label, children, right, compact }: { label: string; children: R
     </div>
   );
 }
-
-const inputCls =
-  "w-full h-11 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition";
-const compactInputCls =
-  "w-full h-10 px-3 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition text-sm";
 
 function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { compact?: boolean }) {
   return (
