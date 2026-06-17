@@ -16,7 +16,16 @@ import {
 } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createTopup, verifyTopup } from "@/lib/topup.functions";
+import { prepareTopup, verifyTopup } from "@/lib/topup.functions";
+
+declare global {
+  interface Window {
+    AutoUPI?: {
+      open: (opts: Record<string, unknown>) => void;
+      close: () => void;
+    };
+  }
+}
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -211,7 +220,7 @@ function WalletPage() {
         )}
       </div>
 
-      {open && <AddMoneyModal onClose={() => setOpen(false)} />}
+      {open && <AddMoneyModal onClose={() => setOpen(false)} onPaid={load} />}
     </div>
   );
 }
@@ -283,20 +292,54 @@ function TxnRow({ tx }: { tx: Txn }) {
   );
 }
 
-function AddMoneyModal({ onClose }: { onClose: () => void }) {
+function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () => void }) {
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const presets = [100, 300, 500, 1000];
-  const runCreate = useServerFn(createTopup);
+  const runPrepare = useServerFn(prepareTopup);
+  const runVerify = useServerFn(verifyTopup);
 
   const add = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
+
+    const apiKey = import.meta.env.VITE_AUTOUPI_API_KEY as string | undefined;
+    if (!apiKey) {
+      return swalError("Payment is not configured. Please contact support.");
+    }
+    if (!window.AutoUPI) {
+      return swalError("Payment SDK still loading. Please try again in a moment.");
+    }
+
     setLoading(true);
     try {
-      const res: any = await runCreate({ data: { amount: amt } });
-      if (!res?.paymentUrl) throw new Error("No payment URL returned");
-      window.location.assign(res.paymentUrl);
+      const prep: any = await runPrepare({ data: { amount: amt } });
+
+      window.AutoUPI.open({
+        key: apiKey,
+        amount: prep.amount,
+        merchant_order_id: prep.merchantOrderId,
+        success_url: prep.successUrl,
+        failure_url: prep.failureUrl,
+        webhook_url: prep.webhookUrl,
+        customer: { email: prep.email },
+        onSuccess: async () => {
+          try {
+            await runVerify({ data: { merchantOrderId: prep.merchantOrderId } });
+          } catch {}
+          await swalSuccess(`₹${prep.amount} added to your wallet!`);
+          onPaid();
+          onClose();
+        },
+        onFailure: async () => {
+          await swalError("Payment failed or expired. Please try again.");
+          onPaid();
+          setLoading(false);
+        },
+        onDismiss: () => {
+          setLoading(false);
+        },
+      });
     } catch (e: any) {
       swalError(e?.message ?? "Failed to start payment");
       setLoading(false);
@@ -363,7 +406,7 @@ function AddMoneyModal({ onClose }: { onClose: () => void }) {
             className="w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ background: BRAND }}
           >
-            {loading ? "REDIRECTING…" : "PAY WITH UPI"}
+            {loading ? "OPENING…" : "PAY WITH UPI"}
           </button>
         </div>
       </div>

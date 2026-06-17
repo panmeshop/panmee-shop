@@ -13,7 +13,58 @@ function originFromRequest(): string {
   return host ? `${proto}://${host}` : "https://panmee-shop.lovable.app";
 }
 
+// Prepare a wallet top-up: insert pending row and return params for the
+// AutoUPI popup SDK (which creates the gateway order from the client side).
+export const prepareTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { amount: number }) => {
+    const amt = Number(input?.amount);
+    if (!Number.isFinite(amt) || amt < 1 || amt > 100000) {
+      throw new Error("invalid_amount");
+    }
+    return { amount: Math.round(amt) };
+  })
+  .handler(async ({ data, context }) => {
+    const { userId, claims } = context as any;
+    const email = (claims?.email as string | undefined) ?? "user@example.com";
+
+    const rand =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID().replace(/-/g, "")
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const merchantOrderId = `topup_${userId.slice(0, 8)}_${rand.slice(0, 16)}`;
+
+    const origin = originFromRequest();
+    const successUrl = `${origin}/dashboard/wallet?topup=success&mid=${merchantOrderId}`;
+    const failureUrl = `${origin}/dashboard/wallet?topup=failed&mid=${merchantOrderId}`;
+    const webhookUrl = `${origin}/api/public/webhooks/autoupi`;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: insertErr } = await supabaseAdmin
+      .from("wallet_topups")
+      .insert({
+        user_id: userId,
+        merchant_order_id: merchantOrderId,
+        amount: data.amount,
+        status: "pending",
+      });
+    if (insertErr) {
+      console.error("[topup] insert failed", insertErr);
+      throw new Error("topup_create_failed");
+    }
+
+    return {
+      merchantOrderId,
+      amount: data.amount,
+      email,
+      successUrl,
+      failureUrl,
+      webhookUrl,
+    };
+  });
+
 // Create a wallet top-up order on AutoUPI and return the hosted payment URL.
+// Kept as a fallback (redirect mode) — popup mode uses prepareTopup instead.
 export const createTopup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { amount: number }) => {
@@ -41,7 +92,6 @@ export const createTopup = createServerFn({ method: "POST" })
     const failureUrl = `${origin}/dashboard/wallet?topup=failed&mid=${merchantOrderId}`;
     const webhookUrl = `${origin}/api/public/webhooks/autoupi`;
 
-    // 1) Record intent in our DB first (admin client; user-scoped row).
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: insertErr } = await supabaseAdmin
       .from("wallet_topups")
@@ -56,7 +106,6 @@ export const createTopup = createServerFn({ method: "POST" })
       throw new Error("topup_create_failed");
     }
 
-    // 2) Create gateway order
     let resp: Response;
     try {
       resp = await fetch(`${GATEWAY_BASE}/api/public/v1/orders`, {
@@ -105,7 +154,6 @@ export const createTopup = createServerFn({ method: "POST" })
       );
     }
 
-    // 3) Persist gateway fields
     await supabaseAdmin
       .from("wallet_topups")
       .update({
