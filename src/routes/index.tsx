@@ -80,19 +80,8 @@ function AuthPage() {
           <span className="text-xl font-bold">PAN Finder</span>
         </div>
 
-        <div className="mt-10">
-          <h1 className="text-2xl font-extrabold leading-snug">
-            Find &amp; verify PAN and Aadhaar details.
-          </h1>
-          <p className="mt-2 text-white/85 text-sm">Trace the truth.</p>
-        </div>
+        <HeroPanel />
 
-        <div className="mt-7 grid grid-cols-2 gap-3 max-w-md">
-          <FeatureCard icon={<Search className="w-4 h-4" />} title="Instant PAN" desc="Verify in seconds." />
-          <FeatureCard icon={<ShieldCheck className="w-4 h-4" />} title="Aadhaar → PAN" desc="Linked PAN lookup." />
-          <FeatureCard icon={<Zap className="w-4 h-4" />} title="Real-time" desc="Fast & accurate." />
-          <FeatureCard icon={<Lock className="w-4 h-4" />} title="Secure" desc="Bank-grade safety." />
-        </div>
       </div>
 
       {/* RIGHT PANEL */}
