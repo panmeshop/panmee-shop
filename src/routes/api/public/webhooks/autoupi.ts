@@ -119,6 +119,31 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
               console.error("[autoupi] mark_status failed", error);
               return new Response("mark_failed", { status: 500 });
             }
+            // WhatsApp: top-up failed/expired notice (only on real failure event)
+            if (event === "payment.failed") {
+              try {
+                const { data: topupRow } = await supabaseAdmin
+                  .from("wallet_topups")
+                  .select("user_id, amount")
+                  .eq("merchant_order_id", merchantOrderId)
+                  .maybeSingle();
+                if (topupRow?.user_id) {
+                  const { data: walletRow } = await supabaseAdmin
+                    .from("wallets")
+                    .select("balance")
+                    .eq("user_id", topupRow.user_id)
+                    .maybeSingle();
+                  const { notifyTopupFailed } = await import("@/lib/notify.server");
+                  await notifyTopupFailed({
+                    userId: topupRow.user_id,
+                    amount: Number(topupRow.amount),
+                    balance: Number(walletRow?.balance ?? 0),
+                  });
+                }
+              } catch (waErr) {
+                console.error("[autoupi] WA failed-notify error", waErr);
+              }
+            }
           } else {
             console.warn("[autoupi] unknown event", event);
           }
