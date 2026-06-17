@@ -383,7 +383,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const resend = async () => {
     setError(null); setInfo(null); setResending(true);
     try {
-      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
+      const res = await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined, resend: true } });
       setOtp(["", "", "", "", "", ""]);
       setOtpVerified(false);
       const phoneHint = (res as any)?.maskedPhone ? ` and WhatsApp ${(res as any).maskedPhone}` : "";
@@ -516,7 +516,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
   const resend = async () => {
     setError(null); setInfo(null); setChecking(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined } });
+      await sendOtpFn({ data: { email, purpose: "reset", turnstileToken: turnstileToken || undefined, resend: true } });
       setOtp(["", "", "", "", "", ""]);
       setInfo("A new code was sent. The previous code no longer works.");
     } catch (err: any) {

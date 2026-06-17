@@ -53,15 +53,30 @@ function otpEmailHtml(code: string, purpose: "login" | "reset") {
 }
 
 export const sendOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; purpose: "login" | "reset"; turnstileToken?: string }) => {
+  .inputValidator((d: { email: string; purpose: "login" | "reset"; turnstileToken?: string; resend?: boolean }) => {
     if (!d || typeof d.email !== "string" || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
     if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
-    return { email: d.email.toLowerCase().trim(), purpose: d.purpose, turnstileToken: d.turnstileToken };
+    return { email: d.email.toLowerCase().trim(), purpose: d.purpose, turnstileToken: d.turnstileToken, resend: !!d.resend };
   })
   .handler(async ({ data }) => {
-    await verifyTurnstile(data.turnstileToken);
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // On resend, skip Turnstile if a recent (≤5 min) OTP exists for this email+purpose
+    // — proves the user already passed the captcha for this session.
+    let skipCaptcha = false;
+    if (data.resend) {
+      const since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      const { data: recent } = await supabaseAdmin
+        .from("otp_codes")
+        .select("id")
+        .eq("email", data.email)
+        .eq("purpose", data.purpose)
+        .gte("created_at", since)
+        .limit(1)
+        .maybeSingle();
+      if (recent) skipCaptcha = true;
+    }
+    if (!skipCaptcha) await verifyTurnstile(data.turnstileToken);
 
     if (data.purpose === "reset") {
       const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
