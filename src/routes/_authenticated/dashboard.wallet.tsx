@@ -2,7 +2,18 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, X, IndianRupee, CheckCircle2, XCircle, Clock, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  X,
+  IndianRupee,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ExternalLink,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  RotateCcw,
+} from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
@@ -29,11 +40,21 @@ type Topup = {
   paid_at: string | null;
 };
 
+type Txn = {
+  id: string;
+  type: string;
+  amount: number;
+  status: string;
+  note: string | null;
+  created_at: string;
+};
+
 function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [topups, setTopups] = useState<Topup[]>([]);
+  const [pending, setPending] = useState<Topup[]>([]);
+  const [txns, setTxns] = useState<Txn[]>([]);
   const [open, setOpen] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
@@ -41,24 +62,30 @@ function WalletPage() {
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
-    const [walletRes, topupsRes] = await Promise.all([
+    const [walletRes, topupsRes, txnRes] = await Promise.all([
       supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
       supabase
         .from("wallet_topups")
         .select("id, merchant_order_id, amount, status, payment_url, created_at, paid_at")
         .eq("user_id", u.user.id)
+        .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(10),
+      supabase
+        .from("wallet_transactions")
+        .select("id, type, amount, status, note, created_at")
+        .eq("user_id", u.user.id)
+        .order("created_at", { ascending: false })
+        .limit(50),
     ]);
     setBalance(Number(walletRes.data?.balance ?? 0));
     const rows = (topupsRes.data ?? []) as Topup[];
-    setTopups(rows);
+    setPending(rows);
+    setTxns((txnRes.data ?? []) as Txn[]);
     setLoading(false);
 
-    // Auto-reconcile pending rows by asking the gateway. The server fn
-    // credits the wallet atomically if the gateway reports "paid".
     for (const r of rows) {
-      if (r.status === "pending" && !verifiedRef.current.has(r.merchant_order_id)) {
+      if (!verifiedRef.current.has(r.merchant_order_id)) {
         verifiedRef.current.add(r.merchant_order_id);
         runVerify({ data: { merchantOrderId: r.merchant_order_id } }).catch(() => {});
       }
@@ -69,7 +96,6 @@ function WalletPage() {
     load();
   }, []);
 
-  // Realtime updates: wallet + topups
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     (async () => {
@@ -88,6 +114,11 @@ function WalletPage() {
           { event: "*", schema: "public", table: "wallet_topups", filter: `user_id=eq.${uid}` },
           () => load(),
         )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "wallet_transactions", filter: `user_id=eq.${uid}` },
+          () => load(),
+        )
         .subscribe();
     })();
     return () => {
@@ -95,7 +126,6 @@ function WalletPage() {
     };
   }, []);
 
-  // Handle redirect back from gateway
   useEffect(() => {
     if (!search.mid) return;
     const key = `redirect:${search.mid}`;
@@ -123,41 +153,59 @@ function WalletPage() {
   }, [search.mid]);
 
   return (
-    <div className="p-6 md:p-8 max-w-5xl mx-auto animate-in fade-in duration-500">
-      <h1 className="text-2xl font-extrabold text-slate-900 mb-6">Wallet</h1>
-
-      {loading ? (
-        <Skeleton className="h-48 rounded-2xl" />
-      ) : (
-        <div
-          className="rounded-2xl p-7 text-white shadow-lg relative overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-500"
-          style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
-        >
-          <div className="text-sm uppercase tracking-wider opacity-80">Available Balance</div>
-          <div className="mt-2 flex items-center gap-2">
-            <IndianRupee className="w-8 h-8" />
-            <span className="text-5xl font-extrabold">{balance.toFixed(2)}</span>
-          </div>
-          <button
-            onClick={() => setOpen(true)}
-            className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer transition-transform hover:scale-105"
-            style={{ color: BRAND }}
+    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-5xl mx-auto w-full">
+      {/* Sticky header area: title + banner */}
+      <div className="px-6 md:px-8 pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
+        <h1 className="text-2xl font-extrabold text-slate-900 mb-4">Wallet</h1>
+        {loading ? (
+          <Skeleton className="h-40 rounded-2xl" />
+        ) : (
+          <div
+            className="rounded-2xl p-6 text-white shadow-lg relative overflow-hidden"
+            style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
           >
-            <Plus className="w-4 h-4" /> Add Money
-          </button>
-        </div>
-      )}
+            <div className="text-xs uppercase tracking-wider opacity-80">Available Balance</div>
+            <div className="mt-1 flex items-center gap-2">
+              <IndianRupee className="w-7 h-7" />
+              <span className="text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
+            </div>
+            <button
+              onClick={() => setOpen(true)}
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer transition-transform hover:scale-105"
+              style={{ color: BRAND }}
+            >
+              <Plus className="w-4 h-4" /> Add Money
+            </button>
+          </div>
+        )}
+      </div>
 
-      <div className="mt-8">
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Recent Top-ups</h2>
-        {topups.length === 0 ? (
+      {/* Scrollable history */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 md:px-8 pb-8">
+        {pending.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
+              Pending Payments
+            </h2>
+            <div className="bg-amber-50 rounded-xl border border-amber-200 divide-y divide-amber-100">
+              {pending.map((t) => (
+                <PendingRow key={t.id} t={t} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <h2 className="text-lg font-bold text-slate-900 mb-3 sticky top-0 bg-white/80 backdrop-blur py-2 -mx-2 px-2 z-10">
+          Transaction History
+        </h2>
+        {txns.length === 0 ? (
           <div className="text-sm text-slate-500 bg-white rounded-xl border border-slate-200 p-4">
-            No top-ups yet.
+            No transactions yet.
           </div>
         ) : (
           <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-            {topups.map((t) => (
-              <TopupRow key={t.id} t={t} />
+            {txns.map((tx) => (
+              <TxnRow key={tx.id} tx={tx} />
             ))}
           </div>
         )}
@@ -168,26 +216,20 @@ function WalletPage() {
   );
 }
 
-function TopupRow({ t }: { t: Topup }) {
-  const isPaid = t.status === "paid";
-  const isPending = t.status === "pending";
-  const isFailed = t.status === "failed" || t.status === "expired";
-  const Icon = isPaid ? CheckCircle2 : isPending ? Clock : XCircle;
-  const color = isPaid ? "text-emerald-600" : isPending ? "text-amber-600" : "text-red-600";
-
+function PendingRow({ t }: { t: Topup }) {
   return (
-    <div className="flex items-center justify-between p-4">
+    <div className="flex items-center justify-between p-3">
       <div className="flex items-center gap-3 min-w-0">
-        <Icon className={`w-5 h-5 shrink-0 ${color}`} />
+        <Clock className="w-5 h-5 shrink-0 text-amber-600" />
         <div className="min-w-0">
           <div className="font-semibold text-slate-900 truncate">
             ₹{Number(t.amount).toFixed(2)}
-            <span className={`ml-2 text-xs font-bold uppercase ${color}`}>{t.status}</span>
+            <span className="ml-2 text-xs font-bold uppercase text-amber-600">Pending</span>
           </div>
           <div className="text-xs text-slate-500 truncate font-mono">{t.merchant_order_id}</div>
         </div>
       </div>
-      {isPending && t.payment_url && (
+      {t.payment_url && (
         <a
           href={t.payment_url}
           className="inline-flex items-center gap-1 text-xs font-semibold text-white px-3 py-1.5 rounded-md cursor-pointer"
@@ -196,6 +238,47 @@ function TopupRow({ t }: { t: Topup }) {
           Pay <ExternalLink className="w-3 h-3" />
         </a>
       )}
+    </div>
+  );
+}
+
+function describeTxn(tx: Txn) {
+  const t = tx.type.toLowerCase();
+  if (t.includes("topup") || t === "credit") {
+    return { label: "Wallet Top-up", reason: tx.note ?? "Money added to wallet", sign: "+", color: "text-emerald-600", Icon: ArrowDownCircle };
+  }
+  if (t.includes("refund")) {
+    return { label: "Refund", reason: tx.note ?? "Search refunded — no data found", sign: "+", color: "text-blue-600", Icon: RotateCcw };
+  }
+  if (t.includes("debit") || t.includes("search")) {
+    return { label: "PAN Search", reason: tx.note ?? "Aadhaar/PAN search charge", sign: "−", color: "text-red-600", Icon: ArrowUpCircle };
+  }
+  return { label: tx.type, reason: tx.note ?? "—", sign: "", color: "text-slate-600", Icon: CheckCircle2 };
+}
+
+function TxnRow({ tx }: { tx: Txn }) {
+  const { label, reason, sign, color, Icon } = describeTxn(tx);
+  const date = new Date(tx.created_at);
+  return (
+    <div className="flex items-center justify-between p-4">
+      <div className="flex items-center gap-3 min-w-0">
+        <Icon className={`w-5 h-5 shrink-0 ${color}`} />
+        <div className="min-w-0">
+          <div className="font-semibold text-slate-900 truncate">{label}</div>
+          <div className="text-xs text-slate-500 truncate">{reason}</div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            {date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+          </div>
+        </div>
+      </div>
+      <div className="text-right shrink-0 ml-3">
+        <div className={`font-extrabold ${color}`}>
+          {sign}₹{Number(tx.amount).toFixed(2)}
+        </div>
+        {tx.status && tx.status !== "success" && (
+          <div className="text-[10px] uppercase font-bold text-slate-400">{tx.status}</div>
+        )}
+      </div>
     </div>
   );
 }
@@ -221,9 +304,9 @@ function AddMoneyModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-md p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl relative"
+        className="w-full max-w-md bg-white rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
         style={{ background: "linear-gradient(180deg, #ffffff 0%, #f4f8f6 100%)" }}
       >
         <button
@@ -238,23 +321,26 @@ function AddMoneyModal({ onClose }: { onClose: () => void }) {
             Pay securely via UPI — your wallet credits the moment payment is detected.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            {presets.map((p) => (
-              <button
-                key={p}
-                onClick={() => setAmount(String(p))}
-                className={`h-12 rounded-lg font-bold border-2 transition cursor-pointer ${
-                  Number(amount) === p ? "text-white" : "text-slate-700 bg-white"
-                }`}
-                style={
-                  Number(amount) === p
-                    ? { background: BRAND, borderColor: BRAND }
-                    : { borderColor: "#d6ece4" }
-                }
-              >
-                ₹ {p}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-3 mb-4 items-center">
+            {presets.map((p) => {
+              const selected = Number(amount) === p;
+              return (
+                <button
+                  key={p}
+                  onClick={() => setAmount(String(p))}
+                  className={`rounded-lg font-bold border-2 transition-all cursor-pointer ${
+                    selected ? "text-white h-10 shadow-md scale-[0.97]" : "text-slate-700 bg-white h-12"
+                  }`}
+                  style={
+                    selected
+                      ? { background: BRAND, borderColor: BRAND }
+                      : { borderColor: "#d6ece4" }
+                  }
+                >
+                  ₹ {p}
+                </button>
+              );
+            })}
           </div>
 
           <label className="text-xs font-semibold text-slate-700">Custom amount</label>
