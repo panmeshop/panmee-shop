@@ -59,10 +59,10 @@ function useTurnstile() {
 }
 
 const TYPING_PHRASES = [
-  "Find your lost PAN instantly.",
-  "Verify Aadhaar → PAN in seconds.",
-  "Trace the truth, securely.",
-  "Bank-grade PAN lookup, simplified.",
+  "Lost your PAN card? Find it instantly.",
+  "Misplaced PAN? Recover it in seconds.",
+  "Forgot your PAN number? We'll find it.",
+  "Lost PAN, found fast — just enter Aadhaar.",
 ];
 
 function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 1400) {
