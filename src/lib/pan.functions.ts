@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Charge per PAN Finder search (INR).
@@ -9,7 +10,17 @@ const PROVIDER_URL = "https://panmanagerai.in/service-api/v1/instant-aadhaar-to-
 type SearchInput = {
   aadhaar: string;
   clientTxnId: string;
+  deviceFp?: string;
 };
+
+function clientIp(): string {
+  try {
+    const xff = getRequestHeader("x-forwarded-for") || "";
+    const cf = getRequestHeader("cf-connecting-ip") || "";
+    const real = getRequestHeader("x-real-ip") || "";
+    return (cf || xff.split(",")[0] || real || "").trim();
+  } catch { return ""; }
+}
 
 /**
  * Secure PAN search flow:
@@ -26,7 +37,7 @@ export const panSearch = createServerFn({ method: "POST" })
       throw new Error("Enter a valid 12-digit Aadhaar number");
     if (typeof d.clientTxnId !== "string" || d.clientTxnId.length < 8 || d.clientTxnId.length > 64)
       throw new Error("Invalid request token");
-    return { aadhaar: d.aadhaar, clientTxnId: d.clientTxnId };
+    return { aadhaar: d.aadhaar, clientTxnId: d.clientTxnId, deviceFp: (d.deviceFp || "").slice(0, 128) };
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context as any;
