@@ -1,5 +1,33 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+function clientIp(): string {
+  try {
+    const xff = getRequestHeader("x-forwarded-for") || "";
+    const cf = getRequestHeader("cf-connecting-ip") || "";
+    const real = getRequestHeader("x-real-ip") || "";
+    const ip = (cf || xff.split(",")[0] || real || "").trim();
+    return ip;
+  } catch { return ""; }
+}
+
+export const recordSignupContext = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { deviceFp?: string; userAgent?: string }) => ({
+    deviceFp: (d?.deviceFp || "").slice(0, 128),
+    userAgent: (d?.userAgent || "").slice(0, 512),
+  }))
+  .handler(async ({ data, context }) => {
+    const ip = clientIp();
+    const { error } = await (context as any).supabase.rpc("record_signup_context", {
+      p_device_fp: data.deviceFp,
+      p_user_agent: data.userAgent,
+      p_ip: ip,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
 
 export const getReferralSummary = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
