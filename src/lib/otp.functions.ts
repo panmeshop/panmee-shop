@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FROM_EMAIL = "shop.panme@gmail.com";
 const APP_NAME = "PAN Finder";
 
 async function sha256(s: string) {
@@ -30,27 +29,6 @@ async function verifyTurnstile(token?: string) {
   return { ok: true };
 }
 
-function otpEmailHtml(code: string, purpose: "login" | "reset") {
-  const title = purpose === "login" ? "Your login verification code" : "Your password reset verification code";
-  const sub = purpose === "login"
-    ? "Your login verification code is below."
-    : "Your password reset verification code is below.";
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6f5;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;">
-  <div style="max-width:520px;margin:32px auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3ebe8;">
-    <div style="background:linear-gradient(135deg,#0d4a3c,#0f5d4a 60%,#126a54);padding:22px 28px;color:#fff;">
-      <div style="font-size:13px;letter-spacing:.14em;opacity:.85;">${APP_NAME.toUpperCase()}</div>
-      <div style="font-size:20px;font-weight:800;margin-top:4px;">${title}</div>
-    </div>
-    <div style="padding:28px;">
-      <p style="color:#334155;font-size:15px;margin:0 0 14px;">${sub}</p>
-      <div style="text-align:center;margin:22px 0 18px;">
-        <div style="display:inline-block;letter-spacing:14px;font-size:34px;font-weight:800;color:#0f5d4a;background:#e8f4ef;border:1px solid #c7e3d6;border-radius:12px;padding:16px 22px;">${code}</div>
-      </div>
-      <p style="color:#475569;font-size:13px;margin:0;">This code is valid for <b>10 minutes</b>. If you didn't request it, you can safely ignore this email.</p>
-    </div>
-    <div style="padding:14px 28px;background:#f8faf9;color:#64748b;font-size:12px;border-top:1px solid #eef2f0;">© ${new Date().getFullYear()} ${APP_NAME}</div>
-  </div></body></html>`;
-}
 
 export const sendOtp = createServerFn({ method: "POST" })
   .inputValidator((d: { email: string; purpose: "login" | "reset"; turnstileToken?: string; resend?: boolean }) => {
@@ -101,23 +79,12 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const pass = process.env.GMAIL_APP_PASSWORD;
-    if (!pass) throw new Error("Email service not configured");
-
-    const { WorkerMailer } = await import("worker-mailer");
-    const mailer = await WorkerMailer.connect({
-      credentials: { username: FROM_EMAIL, password: pass },
-      authType: "plain",
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-    });
+    const { sendBrevoEmail, otpEmailHtml } = await import("@/lib/brevo.server");
     const subject = data.purpose === "login"
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
-    await mailer.send({
-      from: { name: APP_NAME, email: FROM_EMAIL },
-      to: { email: data.email },
+    await sendBrevoEmail({
+      to: data.email,
       subject,
       html: otpEmailHtml(code, data.purpose),
       text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
