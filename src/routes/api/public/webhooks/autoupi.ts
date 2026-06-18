@@ -97,7 +97,6 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             }
 
             // (credit is idempotent: DB returns credited=false on repeat webhooks).
-            void creditResult;
           } else if (event === "payment.failed" || event === "payment.expired") {
             const status = event === "payment.failed" ? "failed" : "expired";
             const { error } = await supabaseAdmin.rpc(
