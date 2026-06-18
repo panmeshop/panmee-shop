@@ -169,9 +169,14 @@ function AdminPage() {
           <button
             onClick={onSaveCharge}
             disabled={savingCharge}
-            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60"
+            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
           >
-            {savingCharge ? "Saving…" : "Save"}
+            {savingCharge ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Saving…
+              </span>
+            ) : "Save"}
           </button>
         </div>
         <p className="text-xs text-gray-500 mt-2">Next search se naya charge apply hoga.</p>
@@ -181,6 +186,73 @@ function AdminPage() {
       <section className="bg-white rounded-xl shadow-sm border p-5">
         <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
           <h2 className="font-bold text-[#104e3d]">Users & Wallets</h2>
+          <div className="flex gap-2">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && load()}
+              placeholder="Search name / email / phone"
+              className="border rounded-lg px-3 py-2 text-sm w-72"
+            />
+            <button
+              onClick={load}
+              disabled={loading}
+              className="bg-[#104e3d] text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
+            >
+              {loading ? "Searching…" : "Search"}
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto max-h-[60vh] overflow-y-auto rounded-lg border border-gray-100 scroll-smooth">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-white z-10">
+              <tr className="text-left text-gray-600 border-b">
+                <th className="py-2 px-2">Name</th>
+                <th className="py-2 px-2">Email</th>
+                <th className="py-2 px-2">Phone</th>
+                <th className="py-2 px-2 text-right">Balance</th>
+                <th className="py-2 px-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && (
+                <tr>
+                  <td colSpan={5} className="py-10">
+                    <div className="flex items-center justify-center gap-3 text-[#104e3d]">
+                      <span className="w-6 h-6 border-2 border-[#104e3d]/20 border-t-[#104e3d] rounded-full animate-spin" />
+                      <span className="font-medium">Loading users…</span>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {!loading && users.length === 0 && (
+                <tr><td colSpan={5} className="py-10 text-center text-gray-500">No users</td></tr>
+              )}
+              {!loading && users.map((u) => (
+                <tr key={u.user_id} className="border-b hover:bg-gray-50">
+                  <td className="py-2 px-2">{u.full_name || "—"}</td>
+                  <td className="py-2 px-2">{u.email}</td>
+                  <td className="py-2 px-2">{u.phone || "—"}</td>
+                  <td className="py-2 px-2 text-right font-semibold">₹{Number(u.balance).toFixed(2)}</td>
+                  <td className="py-2 px-2 text-right">
+                    <button
+                      onClick={() => onAdjust(u)}
+                      className="bg-[#104e3d] text-white px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
+                    >
+                      Adjust
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
           <div className="flex gap-2">
             <input
               value={search}
