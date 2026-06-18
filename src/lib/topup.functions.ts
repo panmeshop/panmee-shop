@@ -256,6 +256,21 @@ export const verifyTopup = createServerFn({ method: "POST" })
             }
             const credited = Array.isArray(creditRows) ? creditRows[0] : null;
             const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
+
+            // Real-time receipt email — only on the first successful credit.
+            if (credited?.credited) {
+              const { sendTopupReceiptForUserId } = await import(
+                "@/lib/topup-email.server"
+              );
+              await sendTopupReceiptForUserId({
+                userId: String(credited.user_id ?? (context as any).userId),
+                amount: Number(body?.amount ?? row.amount),
+                balance: newBalance,
+                orderId: row.merchant_order_id,
+                paidAt: new Date(paidAt),
+              });
+            }
+
             return {
               status: "paid",
               amount: Number(row.amount),
