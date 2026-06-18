@@ -17,6 +17,9 @@ import {
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
+import phonepeLogo from "@/assets/upi/phonepe.svg";
+import gpayLogo from "@/assets/upi/gpay.svg";
+import paytmLogo from "@/assets/upi/paytm.svg";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -319,11 +322,8 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
         >
           <X className="w-5 h-5 text-slate-600" />
         </button>
-        <div className="p-6">
-          <h3 className="text-xl font-extrabold text-slate-900 mb-1">Add Money</h3>
-          <p className="text-sm text-slate-500 mb-5">
-            Pay securely via UPI — your wallet credits the moment payment is detected.
-          </p>
+        <div className="p-5">
+          <h3 className="text-xl font-extrabold text-slate-900 mb-4">Add Money</h3>
 
           <div className="grid grid-cols-2 gap-3 mb-4 items-center">
             {presets.map((p) => {
@@ -367,8 +367,22 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
             className="w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ background: BRAND }}
           >
-            {loading ? "OPENING…" : "PAY WITH UPI"}
+            {loading ? "OPENING…" : "PAY"}
           </button>
+
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Pay with</span>
+            <div className="flex items-center gap-3">
+              {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
+                <div
+                  key={i}
+                  className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center"
+                >
+                  <img src={src} alt="UPI app" className="w-6 h-6 object-contain" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
