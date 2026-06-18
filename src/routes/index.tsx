@@ -315,6 +315,16 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
       </Field>
 
+      <Field label="Referral code (optional)" compact>
+        <input
+          className={compactInputCls}
+          placeholder="Enter referral code"
+          value={refCode}
+          onChange={(e) => setRefCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+          maxLength={12}
+        />
+      </Field>
+
       <label className="flex items-center gap-2 text-xs text-slate-800 mb-3 select-none cursor-pointer">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
