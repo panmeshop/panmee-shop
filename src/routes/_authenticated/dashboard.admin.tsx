@@ -213,6 +213,42 @@ function AdminPage() {
         <p className="text-xs text-gray-500 mt-2">Next search se naya charge apply hoga.</p>
       </section>
 
+      {/* Min Topup */}
+      <section className="bg-white rounded-xl shadow-sm border p-5">
+        <h2 className="font-bold text-[#104e3d] mb-3">Minimum Add Money Amount</h2>
+        <div className="flex items-end gap-3 flex-wrap">
+          <div>
+            <div className="text-xs text-gray-500">Current</div>
+            <div className="text-2xl font-bold">₹{minTopup.toFixed(2)}</div>
+          </div>
+          <div className="flex-1 min-w-[200px]">
+            <label className="text-xs text-gray-500">New minimum (₹)</label>
+            <input
+              type="number"
+              min={1}
+              step="1"
+              value={minTopupInput}
+              onChange={(e) => setMinTopupInput(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
+            />
+          </div>
+          <button
+            onClick={onSaveMin}
+            disabled={savingMin}
+            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+          >
+            {savingMin ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Saving…
+              </span>
+            ) : "Save"}
+          </button>
+        </div>
+        <p className="text-xs text-gray-500 mt-2">Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga.</p>
+      </section>
+
+
       {/* Users */}
       <section className="bg-white rounded-xl shadow-sm border p-5">
         <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
