@@ -46,6 +46,7 @@ function AdminPage() {
   const [minTopup, setMinTopup] = useState<number>(1);
   const [minTopupInput, setMinTopupInput] = useState<string>("1");
   const [savingMin, setSavingMin] = useState(false);
+  const [settingTab, setSettingTab] = useState<"charge" | "minTopup">("charge");
 
   const load = async () => {
     setLoading(true);
@@ -178,74 +179,101 @@ function AdminPage() {
         <p className="text-sm text-gray-600">Wallets adjust karo aur PAN charge manage karo.</p>
       </div>
 
-      {/* PAN charge */}
+      {/* Settings — single section with tab toggle */}
       <section className="bg-white rounded-xl shadow-sm border p-5">
-        <h2 className="font-bold text-[#104e3d] mb-3">PAN Finder Charge</h2>
-        <div className="flex items-end gap-3 flex-wrap">
-          <div>
-            <div className="text-xs text-gray-500">Current</div>
-            <div className="text-2xl font-bold">₹{charge.toFixed(2)}</div>
-          </div>
-          <div className="flex-1 min-w-[200px]">
-            <label className="text-xs text-gray-500">New amount (₹)</label>
-            <input
-              type="number"
-              min={1}
-              step="0.01"
-              value={chargeInput}
-              onChange={(e) => setChargeInput(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
-            />
-          </div>
+        {/* Tab buttons */}
+        <div className="flex gap-2 mb-4">
           <button
-            onClick={onSaveCharge}
-            disabled={savingCharge}
-            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+            onClick={() => setSettingTab("charge")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+              settingTab === "charge"
+                ? "bg-[#104e3d] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
           >
-            {savingCharge ? (
-              <span className="inline-flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Saving…
-              </span>
-            ) : "Save"}
+            PAN Finder Charge
+          </button>
+          <button
+            onClick={() => setSettingTab("minTopup")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+              settingTab === "minTopup"
+                ? "bg-[#104e3d] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Minimum Add Money Amount
           </button>
         </div>
-        <p className="text-xs text-gray-500 mt-2">Next search se naya charge apply hoga.</p>
-      </section>
 
-      {/* Min Topup */}
-      <section className="bg-white rounded-xl shadow-sm border p-5">
-        <h2 className="font-bold text-[#104e3d] mb-3">Minimum Add Money Amount</h2>
-        <div className="flex items-end gap-3 flex-wrap">
-          <div>
-            <div className="text-xs text-gray-500">Current</div>
-            <div className="text-2xl font-bold">₹{minTopup.toFixed(2)}</div>
+        {settingTab === "charge" && (
+          <div className="flex items-end gap-3 flex-wrap">
+            <div>
+              <div className="text-xs text-gray-500">Current</div>
+              <div className="text-2xl font-bold">₹{charge.toFixed(2)}</div>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-xs text-gray-500">New amount (₹)</label>
+              <input
+                type="number"
+                min={1}
+                step="0.01"
+                value={chargeInput}
+                onChange={(e) => setChargeInput(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
+              />
+            </div>
+            <button
+              onClick={onSaveCharge}
+              disabled={savingCharge}
+              className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+            >
+              {savingCharge ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Saving…
+                </span>
+              ) : "Save"}
+            </button>
           </div>
-          <div className="flex-1 min-w-[200px]">
-            <label className="text-xs text-gray-500">New minimum (₹)</label>
-            <input
-              type="number"
-              min={1}
-              step="1"
-              value={minTopupInput}
-              onChange={(e) => setMinTopupInput(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
-            />
+        )}
+
+        {settingTab === "minTopup" && (
+          <div className="flex items-end gap-3 flex-wrap">
+            <div>
+              <div className="text-xs text-gray-500">Current</div>
+              <div className="text-2xl font-bold">₹{minTopup.toFixed(2)}</div>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-xs text-gray-500">New minimum (₹)</label>
+              <input
+                type="number"
+                min={1}
+                step="1"
+                value={minTopupInput}
+                onChange={(e) => setMinTopupInput(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
+              />
+            </div>
+            <button
+              onClick={onSaveMin}
+              disabled={savingMin}
+              className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+            >
+              {savingMin ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Saving…
+                </span>
+              ) : "Save"}
+            </button>
           </div>
-          <button
-            onClick={onSaveMin}
-            disabled={savingMin}
-            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
-          >
-            {savingMin ? (
-              <span className="inline-flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Saving…
-              </span>
-            ) : "Save"}
-          </button>
-        </div>
-        <p className="text-xs text-gray-500 mt-2">Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga.</p>
+        )}
+
+        <p className="text-xs text-gray-500 mt-2">
+          {settingTab === "charge"
+            ? "Next search se naya charge apply hoga."
+            : "Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga."}
+        </p>
       </section>
 
 
