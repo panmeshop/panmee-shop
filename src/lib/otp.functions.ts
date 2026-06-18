@@ -83,8 +83,7 @@ export const sendOtp = createServerFn({ method: "POST" })
     const pass = process.env.GMAIL_APP_PASSWORD;
     if (!pass) throw new Error("Email service not configured");
 
-    const { sendBrevoEmail: _unused, otpEmailHtml } = await import("@/lib/brevo.server");
-    void _unused;
+    const { otpEmailHtml } = await import("@/lib/brevo.server");
 
     const { WorkerMailer } = await import("worker-mailer");
     const mailer = await WorkerMailer.connect({
