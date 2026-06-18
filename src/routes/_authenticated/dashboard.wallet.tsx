@@ -364,8 +364,22 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
             className="w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ background: BRAND }}
           >
-            {loading ? "OPENING…" : "PAY WITH UPI"}
+            {loading ? "OPENING…" : "PAY"}
           </button>
+
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Pay with</span>
+            <div className="flex items-center gap-3">
+              {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
+                <div
+                  key={i}
+                  className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center"
+                >
+                  <img src={src} alt="UPI app" className="w-6 h-6 object-contain" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
