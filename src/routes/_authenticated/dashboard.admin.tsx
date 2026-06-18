@@ -45,6 +45,7 @@ function AdminPage() {
   const [savingCharge, setSavingCharge] = useState(false);
   const [minTopup, setMinTopup] = useState<number>(1);
   const [minTopupInput, setMinTopupInput] = useState<string>("1");
+  const [savingMin, setSavingMin] = useState(false);
   const [settingTab, setSettingTab] = useState<"charge" | "minTopup">("charge");
 
   const load = async () => {
