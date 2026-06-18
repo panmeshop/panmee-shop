@@ -41,7 +41,7 @@ export const panSearch = createServerFn({ method: "POST" })
     // 1. Atomic debit (idempotent on clientTxnId)
     const { data: debit, error: debitErr } = await supabase.rpc("pan_search_debit", {
       p_aadhaar: data.aadhaar,
-      p_amount: amount,
+      p_amount: null,
       p_client_txn_id: data.clientTxnId,
       p_txn_ref: txnRef,
     });
