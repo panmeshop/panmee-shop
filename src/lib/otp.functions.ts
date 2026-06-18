@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "PAN Finder";
+const FROM_EMAIL = "shop.panme@gmail.com";
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
@@ -79,12 +80,25 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const { sendBrevoEmail, otpEmailHtml } = await import("@/lib/brevo.server");
+    const pass = process.env.GMAIL_APP_PASSWORD;
+    if (!pass) throw new Error("Email service not configured");
+
+    const { otpEmailHtml } = await import("@/lib/brevo.server");
+
+    const { WorkerMailer } = await import("worker-mailer");
+    const mailer = await WorkerMailer.connect({
+      credentials: { username: FROM_EMAIL, password: pass },
+      authType: "plain",
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+    });
     const subject = data.purpose === "login"
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
-    await sendBrevoEmail({
-      to: data.email,
+    await mailer.send({
+      from: { name: APP_NAME, email: FROM_EMAIL },
+      to: { email: data.email },
       subject,
       html: otpEmailHtml(code, data.purpose),
       text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
