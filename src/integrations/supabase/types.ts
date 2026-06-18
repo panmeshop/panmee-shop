@@ -125,26 +125,82 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          first_search_at: string | null
           full_name: string | null
           phone: string | null
+          referral_code: string | null
+          referred_by: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          first_search_at?: string | null
           full_name?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          first_search_at?: string | null
           full_name?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      referrals: {
+        Row: {
+          code_used: string
+          created_at: string
+          id: string
+          paid_at: string | null
+          referred_user_id: string
+          referrer_id: string
+          reward_amount: number | null
+          search_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          code_used: string
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          referred_user_id: string
+          referrer_id: string
+          reward_amount?: number | null
+          search_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          code_used?: string
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          referred_user_id?: string
+          referrer_id?: string
+          reward_amount?: number | null
+          search_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_search_id_fkey"
+            columns: ["search_id"]
+            isOneToOne: false
+            referencedRelation: "pan_searches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -293,6 +349,7 @@ export type Database = {
       }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_pan_charge: { Args: { p_amount: number }; Returns: number }
+      admin_set_referral_reward: { Args: { p_amount: number }; Returns: number }
       admin_wallet_adjust: {
         Args: {
           p_amount: number
@@ -304,14 +361,39 @@ export type Database = {
           balance: number
         }[]
       }
+      gen_referral_code: { Args: never; Returns: string }
       get_min_topup: { Args: never; Returns: number }
+      get_my_referral_summary: {
+        Args: never
+        Returns: {
+          code: string
+          reward_amount: number
+          total_earned: number
+          total_paid: number
+          total_pending: number
+          total_signups: number
+        }[]
+      }
       get_pan_charge: { Args: never; Returns: number }
+      get_referral_reward: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      list_my_referrals: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          paid_at: string
+          referred_email: string
+          referred_name: string
+          reward_amount: number
+          status: string
+        }[]
       }
       pan_search_complete: {
         Args: {

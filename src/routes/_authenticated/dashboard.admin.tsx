@@ -9,6 +9,8 @@ import {
   adminSetPanCharge,
   adminGetMinTopup,
   adminSetMinTopup,
+  adminGetReferralReward,
+  adminSetReferralReward,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
@@ -34,6 +36,8 @@ function AdminPage() {
   const setChargeFn = useServerFn(adminSetPanCharge);
   const getMinTopupFn = useServerFn(adminGetMinTopup);
   const setMinTopupFn = useServerFn(adminSetMinTopup);
+  const getRefRewardFn = useServerFn(adminGetReferralReward);
+  const setRefRewardFn = useServerFn(adminSetReferralReward);
 
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
@@ -46,7 +50,10 @@ function AdminPage() {
   const [minTopup, setMinTopup] = useState<number>(1);
   const [minTopupInput, setMinTopupInput] = useState<string>("1");
   const [savingMin, setSavingMin] = useState(false);
-  const [settingTab, setSettingTab] = useState<"charge" | "minTopup">("charge");
+  const [refReward, setRefReward] = useState<number>(10);
+  const [refRewardInput, setRefRewardInput] = useState<string>("10");
+  const [savingRef, setSavingRef] = useState(false);
+  const [settingTab, setSettingTab] = useState<"charge" | "minTopup" | "refReward">("charge");
 
   const load = async () => {
     setLoading(true);
@@ -66,11 +73,13 @@ function AdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [c, m] = await Promise.all([getChargeFn(), getMinTopupFn()]);
+          const [c, m, rr] = await Promise.all([getChargeFn(), getMinTopupFn(), getRefRewardFn()]);
           setCharge(c.amount);
           setChargeInput(String(c.amount));
           setMinTopup(m.amount);
           setMinTopupInput(String(m.amount));
+          setRefReward(rr.amount);
+          setRefRewardInput(String(rr.amount));
           await load();
         }
       } catch {
@@ -155,6 +164,24 @@ function AdminPage() {
     }
   };
 
+  const onSaveRefReward = async () => {
+    const amt = Number(refRewardInput);
+    if (!Number.isFinite(amt) || amt < 0) {
+      Swal.fire({ icon: "error", title: "Invalid", text: "Valid amount enter karo (0 ya zyada)" });
+      return;
+    }
+    setSavingRef(true);
+    try {
+      const r = await setRefRewardFn({ data: { amount: amt } });
+      setRefReward(r.amount);
+      await swalSuccess(`Referral reward updated to ₹${r.amount}`);
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setSavingRef(false);
+    }
+  };
+
   useEffect(() => {
     if (allowed === false) {
       navigate({ to: "/dashboard", replace: true }).catch(() => {});
@@ -202,6 +229,16 @@ function AdminPage() {
             }`}
           >
             Minimum Add Money Amount
+          </button>
+          <button
+            onClick={() => setSettingTab("refReward")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+              settingTab === "refReward"
+                ? "bg-[#104e3d] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Referral Reward
           </button>
         </div>
 
@@ -269,10 +306,44 @@ function AdminPage() {
           </div>
         )}
 
+        {settingTab === "refReward" && (
+          <div className="flex items-end gap-3 flex-wrap">
+            <div>
+              <div className="text-xs text-gray-500">Current</div>
+              <div className="text-2xl font-bold">₹{refReward.toFixed(2)}</div>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-xs text-gray-500">New reward (₹)</label>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={refRewardInput}
+                onChange={(e) => setRefRewardInput(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
+              />
+            </div>
+            <button
+              onClick={onSaveRefReward}
+              disabled={savingRef}
+              className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+            >
+              {savingRef ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Saving…
+                </span>
+              ) : "Save"}
+            </button>
+          </div>
+        )}
+
         <p className="text-xs text-gray-500 mt-2">
           {settingTab === "charge"
             ? "Next search se naya charge apply hoga."
-            : "Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga."}
+            : settingTab === "minTopup"
+            ? "Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga."
+            : "Referrer ko ye amount tab milega jab refer kiya hua naya user apna pehla successful PAN search complete karega. Set 0 to disable rewards."}
         </p>
       </section>
 

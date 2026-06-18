@@ -108,3 +108,28 @@ export const adminSetMinTopup = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { amount: Number(res ?? data.amount) };
   });
+
+export const adminGetReferralReward = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("get_referral_reward");
+    if (error) throw new Error(error.message);
+    return { amount: Number(data ?? 10) };
+  });
+
+export const adminSetReferralReward = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { amount: number }) => {
+    const a = Number(d?.amount);
+    if (!Number.isFinite(a) || a < 0 || a > 100000) throw new Error("invalid_amount");
+    return { amount: Math.round(a * 100) / 100 };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_referral_reward", {
+      p_amount: data.amount,
+    });
+    if (error) throw new Error(error.message);
+    return { amount: Number(res ?? data.amount) };
+  });
