@@ -319,11 +319,8 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
         >
           <X className="w-5 h-5 text-slate-600" />
         </button>
-        <div className="p-6">
-          <h3 className="text-xl font-extrabold text-slate-900 mb-1">Add Money</h3>
-          <p className="text-sm text-slate-500 mb-5">
-            Pay securely via UPI — your wallet credits the moment payment is detected.
-          </p>
+        <div className="p-5">
+          <h3 className="text-xl font-extrabold text-slate-900 mb-4">Add Money</h3>
 
           <div className="grid grid-cols-2 gap-3 mb-4 items-center">
             {presets.map((p) => {
