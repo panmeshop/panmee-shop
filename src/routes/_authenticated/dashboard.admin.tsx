@@ -141,7 +141,7 @@ function AdminPage() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-6xl">
+    <div className="p-6 md:p-8 space-y-8 max-w-6xl mx-auto">
       <div>
         <h1 className="text-2xl font-extrabold text-[#104e3d]">Admin Panel</h1>
         <p className="text-sm text-gray-600">Wallets adjust karo aur PAN charge manage karo.</p>
@@ -217,15 +217,17 @@ function AdminPage() {
             </thead>
             <tbody>
               {loading && (
-                <tr>
-                  <td colSpan={5} className="py-10">
-                    <div className="flex items-center justify-center gap-3 text-[#104e3d]">
-                      <span className="w-6 h-6 border-2 border-[#104e3d]/20 border-t-[#104e3d] rounded-full animate-spin" />
-                      <span className="font-medium">Loading users…</span>
-                    </div>
-                  </td>
-                </tr>
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={`sk-${i}`} className="border-b">
+                    <td className="py-3 px-2"><div className="h-4 w-24 rounded bg-gray-200 animate-pulse" /></td>
+                    <td className="py-3 px-2"><div className="h-4 w-48 rounded bg-gray-200 animate-pulse" /></td>
+                    <td className="py-3 px-2"><div className="h-4 w-28 rounded bg-gray-200 animate-pulse" /></td>
+                    <td className="py-3 px-2 text-right"><div className="h-4 w-16 rounded bg-gray-200 animate-pulse ml-auto" /></td>
+                    <td className="py-3 px-2 text-right"><div className="h-7 w-16 rounded bg-gray-200 animate-pulse ml-auto" /></td>
+                  </tr>
+                ))
               )}
+
               {!loading && users.length === 0 && (
                 <tr><td colSpan={5} className="py-10 text-center text-gray-500">No users</td></tr>
               )}
