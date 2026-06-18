@@ -136,6 +136,24 @@ function AdminPage() {
     }
   };
 
+  const onSaveMin = async () => {
+    const amt = Number(minTopupInput);
+    if (!amt || amt < 1) {
+      Swal.fire({ icon: "error", title: "Invalid", text: "Minimum 1 ya usse zyada enter karo" });
+      return;
+    }
+    setSavingMin(true);
+    try {
+      const r = await setMinTopupFn({ data: { amount: amt } });
+      setMinTopup(r.amount);
+      await swalSuccess(`Minimum top-up updated to ₹${r.amount}`);
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setSavingMin(false);
+    }
+  };
+
   useEffect(() => {
     if (allowed === false) {
       navigate({ to: "/dashboard", replace: true }).catch(() => {});
