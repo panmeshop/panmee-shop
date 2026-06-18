@@ -125,157 +125,29 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
-          email_domain: string | null
           first_search_at: string | null
-          first_search_device_fingerprint: string | null
-          first_search_ip: unknown
           full_name: string | null
           phone: string | null
-          referral_code: string | null
-          referred_by: string | null
-          signup_device_fingerprint: string | null
-          signup_ip: unknown
-          signup_user_agent: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
-          email_domain?: string | null
           first_search_at?: string | null
-          first_search_device_fingerprint?: string | null
-          first_search_ip?: unknown
           full_name?: string | null
           phone?: string | null
-          referral_code?: string | null
-          referred_by?: string | null
-          signup_device_fingerprint?: string | null
-          signup_ip?: unknown
-          signup_user_agent?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          email_domain?: string | null
           first_search_at?: string | null
-          first_search_device_fingerprint?: string | null
-          first_search_ip?: unknown
           full_name?: string | null
           phone?: string | null
-          referral_code?: string | null
-          referred_by?: string | null
-          signup_device_fingerprint?: string | null
-          signup_ip?: unknown
-          signup_user_agent?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
-      }
-      referral_attempts: {
-        Row: {
-          created_at: string
-          decision: string
-          id: string
-          reason: string | null
-          referred_user_id: string | null
-          referrer_id: string | null
-          signals: Json | null
-        }
-        Insert: {
-          created_at?: string
-          decision: string
-          id?: string
-          reason?: string | null
-          referred_user_id?: string | null
-          referrer_id?: string | null
-          signals?: Json | null
-        }
-        Update: {
-          created_at?: string
-          decision?: string
-          id?: string
-          reason?: string | null
-          referred_user_id?: string | null
-          referrer_id?: string | null
-          signals?: Json | null
-        }
-        Relationships: []
-      }
-      referral_blocklist: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          kind: string
-          reason: string | null
-          value: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          kind: string
-          reason?: string | null
-          value: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          kind?: string
-          reason?: string | null
-          value?: string
-        }
-        Relationships: []
-      }
-      referrals: {
-        Row: {
-          code_used: string
-          created_at: string
-          id: string
-          paid_at: string | null
-          referred_user_id: string
-          referrer_id: string
-          reward_amount: number | null
-          search_id: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          code_used: string
-          created_at?: string
-          id?: string
-          paid_at?: string | null
-          referred_user_id: string
-          referrer_id: string
-          reward_amount?: number | null
-          search_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          code_used?: string
-          created_at?: string
-          id?: string
-          paid_at?: string | null
-          referred_user_id?: string
-          referrer_id?: string
-          reward_amount?: number | null
-          search_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referrals_search_id_fkey"
-            columns: ["search_id"]
-            isOneToOne: false
-            referencedRelation: "pan_searches"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       user_roles: {
         Row: {
@@ -411,10 +283,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_add_blocklist: {
-        Args: { p_kind: string; p_reason: string; p_value: string }
-        Returns: string
-      }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -426,14 +294,8 @@ export type Database = {
           user_id: string
         }[]
       }
-      admin_remove_blocklist: { Args: { p_id: string }; Returns: undefined }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_pan_charge: { Args: { p_amount: number }; Returns: number }
-      admin_set_referral_reward: { Args: { p_amount: number }; Returns: number }
-      admin_set_referral_threshold: {
-        Args: { p_key: string; p_value: number }
-        Returns: number
-      }
       admin_wallet_adjust: {
         Args: {
           p_amount: number
@@ -445,21 +307,8 @@ export type Database = {
           balance: number
         }[]
       }
-      gen_referral_code: { Args: never; Returns: string }
       get_min_topup: { Args: never; Returns: number }
-      get_my_referral_summary: {
-        Args: never
-        Returns: {
-          code: string
-          reward_amount: number
-          total_earned: number
-          total_paid: number
-          total_pending: number
-          total_signups: number
-        }[]
-      }
       get_pan_charge: { Args: never; Returns: number }
-      get_referral_reward: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -467,39 +316,15 @@ export type Database = {
         }
         Returns: boolean
       }
-      list_my_referrals: {
-        Args: never
-        Returns: {
-          created_at: string
-          id: string
-          paid_at: string
-          referred_email: string
-          referred_name: string
-          reward_amount: number
-          status: string
-        }[]
+      pan_search_complete: {
+        Args: {
+          p_pan: string
+          p_response: Json
+          p_search_id: string
+          p_tracking: string
+        }
+        Returns: undefined
       }
-      pan_search_complete:
-        | {
-            Args: {
-              p_pan: string
-              p_response: Json
-              p_search_id: string
-              p_tracking: string
-            }
-            Returns: undefined
-          }
-        | {
-            Args: {
-              p_device_fp?: string
-              p_ip?: string
-              p_pan: string
-              p_response: Json
-              p_search_id: string
-              p_tracking: string
-            }
-            Returns: undefined
-          }
       pan_search_debit: {
         Args: {
           p_aadhaar: string
@@ -520,10 +345,6 @@ export type Database = {
           already_refunded: boolean
           balance: number
         }[]
-      }
-      record_signup_context: {
-        Args: { p_device_fp: string; p_ip: string; p_user_agent: string }
-        Returns: undefined
       }
       wallet_topup_credit: {
         Args: {
