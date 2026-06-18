@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Search, Copy, Check, BadgeCheck, XCircle } from "lucide-react";
 import { swalError } from "@/lib/swal";
 import { panSearch } from "@/lib/pan.functions";
+import { computeDeviceFingerprint } from "@/lib/device-fp";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
   component: PanFinder,
@@ -40,7 +41,8 @@ function PanFinder() {
     setResult(null);
     setCopied(false);
     try {
-      const res: any = await runSearch({ data: { aadhaar, clientTxnId: keyRef.current } });
+      const fp = await computeDeviceFingerprint().catch(() => "");
+      const res: any = await runSearch({ data: { aadhaar, clientTxnId: keyRef.current, deviceFp: fp } });
       if (res.reused) {
         setResult({ kind: "reused", txnRef: res.txnRef });
       } else if (res.status === "success") {

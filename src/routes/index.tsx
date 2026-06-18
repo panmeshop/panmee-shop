@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
+import { recordSignupContext } from "@/lib/referral.functions";
+import { computeDeviceFingerprint } from "@/lib/device-fp";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/find-pan-hero.asset.json";
@@ -222,6 +224,7 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
 /* ---------------- REGISTER ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const verifyCaptchaFn = useServerFn(verifyCaptcha);
+  const recordSignupCtx = useServerFn(recordSignupContext);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -272,10 +275,17 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     if (codeClean && /^[A-Z0-9]{4,12}$/.test(codeClean)) {
       metaData.referral_code = codeClean;
     }
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error } = await supabase.auth.signUp({
       email, password,
       options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
     });
+    // If we have a session window before sign-out, record device + IP for anti-abuse.
+    if (!error && signUpData?.session) {
+      try {
+        const fp = await computeDeviceFingerprint();
+        await recordSignupCtx({ data: { deviceFp: fp, userAgent: navigator.userAgent || "" } });
+      } catch { /* non-fatal */ }
+    }
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
     setLoading(false);
