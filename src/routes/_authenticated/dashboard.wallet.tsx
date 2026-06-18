@@ -364,25 +364,27 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
           <button
             onClick={add}
             disabled={loading || !amount}
-            className="w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-14 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             style={{ background: BRAND }}
           >
-            {loading ? "OPENING…" : "PAY"}
-          </button>
-
-          <div className="mt-4 flex flex-col items-center gap-2">
-            <span className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Pay with</span>
-            <div className="flex items-center gap-3">
-              {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
-                <div
-                  key={i}
-                  className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center"
-                >
-                  <img src={src} alt="UPI app" className="w-6 h-6 object-contain" />
+            {loading ? (
+              "OPENING…"
+            ) : (
+              <>
+                <span className="text-base font-extrabold tracking-wide">PAY</span>
+                <div className="flex items-center gap-1.5">
+                  {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
+                    <div
+                      key={i}
+                      className="w-6 h-6 rounded-full bg-white border border-white/30 flex items-center justify-center shadow-sm"
+                    >
+                      <img src={src} alt="UPI app" className="w-4 h-4 object-contain" />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>
