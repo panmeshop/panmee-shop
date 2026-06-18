@@ -379,7 +379,9 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
             })}
           </div>
 
-          <label className="text-xs font-semibold text-slate-700">Custom amount</label>
+          <label className="text-xs font-semibold text-slate-700">
+            Custom amount <span className="text-slate-400 font-normal">(min ₹{minAmt})</span>
+          </label>
           <div className="relative mt-1.5 mb-5">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₹</span>
             <input
@@ -387,7 +389,7 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
               inputMode="numeric"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-              placeholder="Enter amount"
+              placeholder={`Enter amount (min ₹${minAmt})`}
               className="w-full h-12 pl-8 pr-3 rounded-lg border border-slate-300 outline-none focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20"
               style={{ ["--b" as any]: BRAND }}
             />
