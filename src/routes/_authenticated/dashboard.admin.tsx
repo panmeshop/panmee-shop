@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -31,6 +31,7 @@ function AdminPage() {
   const getChargeFn = useServerFn(adminGetPanCharge);
   const setChargeFn = useServerFn(adminSetPanCharge);
 
+  const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<UserRow[]>([]);
@@ -126,16 +127,19 @@ function AdminPage() {
     }
   };
 
-  if (allowed === null) {
-    return <div className="p-8 text-[#104e3d]">Loading…</div>;
-  }
-  if (!allowed) {
+  useEffect(() => {
+    if (allowed === false) {
+      navigate({ to: "/dashboard", replace: true }).catch(() => {});
+    }
+  }, [allowed, navigate]);
+
+  if (allowed !== true) {
+    // Skeleton — non-admins ko bhi same loading dikhega, fir silently /dashboard pe redirect
     return (
-      <div className="p-8">
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-6 max-w-lg">
-          <h2 className="font-bold text-lg mb-1">Access Denied</h2>
-          <p>Sirf admin users yeh page access kar sakte hain.</p>
-        </div>
+      <div className="p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
+        <div className="h-7 w-48 bg-gray-200 rounded animate-pulse" />
+        <div className="h-32 bg-gray-200 rounded-xl animate-pulse" />
+        <div className="h-64 bg-gray-200 rounded-xl animate-pulse" />
       </div>
     );
   }
