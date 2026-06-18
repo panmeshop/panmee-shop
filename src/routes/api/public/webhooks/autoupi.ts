@@ -81,34 +81,8 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
               return new Response("credit_failed", { status: 500 });
             }
 
-            // Send payment confirmation email — only when this call actually credited the wallet
-            // (idempotent: DB returns credited=false on repeat webhooks).
-            const row = Array.isArray(creditResult) ? creditResult[0] : creditResult;
-            if (row?.credited && row.user_id) {
-              try {
-                const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(row.user_id);
-                const email = userRes?.user?.email;
-                if (email) {
-                  const { sendBrevoEmail, paymentSuccessHtml } = await import("@/lib/brevo.server");
-                  const amount = Number(evt?.amount ?? 0);
-                  const txnRef = `AUTOUPI:${String(evt?.order_id ?? merchantOrderId)}`;
-                  await sendBrevoEmail({
-                    to: email,
-                    subject: `Payment received — ₹${amount.toFixed(2)} credited`,
-                    html: paymentSuccessHtml({
-                      amount,
-                      balance: Number(row.balance ?? 0),
-                      txnRef,
-                      paidAt: new Date(paidAt),
-                    }),
-                    text: `Your wallet has been credited with ₹${amount.toFixed(2)}. New balance: ₹${Number(row.balance ?? 0).toFixed(2)}. Txn: ${txnRef}.`,
-                  });
-                }
-              } catch (mailErr) {
-                console.error("[autoupi] payment email failed", mailErr);
-                // Do not fail the webhook on email error — credit already succeeded.
-              }
-            }
+            // (credit is idempotent: DB returns credited=false on repeat webhooks).
+            void creditResult;
           } else if (event === "payment.failed" || event === "payment.expired") {
             const status = event === "payment.failed" ? "failed" : "expired";
             const { error } = await supabaseAdmin.rpc(
