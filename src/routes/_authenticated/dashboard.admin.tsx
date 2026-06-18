@@ -141,7 +141,7 @@ function AdminPage() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-6xl">
+    <div className="p-6 md:p-8 space-y-8 max-w-6xl mx-auto">
       <div>
         <h1 className="text-2xl font-extrabold text-[#104e3d]">Admin Panel</h1>
         <p className="text-sm text-gray-600">Wallets adjust karo aur PAN charge manage karo.</p>
