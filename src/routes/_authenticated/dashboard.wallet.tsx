@@ -296,7 +296,7 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
 
   useEffect(() => {
     let active = true;
-    const fetchMin = async () => {
+    (async () => {
       const { data } = await supabase
         .from("app_settings")
         .select("value")
@@ -305,19 +305,9 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
       if (!active) return;
       const v = Number(((data as any)?.value as any) ?? 1);
       setMinAmt(Number.isFinite(v) && v >= 1 ? v : 1);
-    };
-    fetchMin();
-    const channel = supabase
-      .channel("app-settings-min-topup")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "app_settings", filter: "key=eq.min_topup_amount" },
-        () => fetchMin(),
-      )
-      .subscribe();
+    })();
     return () => {
       active = false;
-      supabase.removeChannel(channel);
     };
   }, []);
 
