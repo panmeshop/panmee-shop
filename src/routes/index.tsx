@@ -4,8 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
-import { recordSignupContext } from "@/lib/referral.functions";
-import { computeDeviceFingerprint } from "@/lib/device-fp";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/find-pan-hero.asset.json";
@@ -224,7 +222,6 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
 /* ---------------- REGISTER ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const verifyCaptchaFn = useServerFn(verifyCaptcha);
-  const recordSignupCtx = useServerFn(recordSignupContext);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -235,21 +232,6 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const [refCode, setRefCode] = useState<string>("");
-
-  useEffect(() => {
-    try {
-      const url = new URL(window.location.href);
-      const fromUrl = (url.searchParams.get("ref") || "").trim().toUpperCase();
-      if (fromUrl && /^[A-Z0-9]{4,12}$/.test(fromUrl)) {
-        localStorage.setItem("ref_code", fromUrl);
-        setRefCode(fromUrl);
-        return;
-      }
-      const stored = (localStorage.getItem("ref_code") || "").trim().toUpperCase();
-      if (stored && /^[A-Z0-9]{4,12}$/.test(stored)) setRefCode(stored);
-    } catch {/* ignore */}
-  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -271,21 +253,10 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       return setError(err?.message || "Security check failed.");
     }
     const metaData: Record<string, any> = { full_name: name, mobile };
-    const codeClean = refCode.trim().toUpperCase();
-    if (codeClean && /^[A-Z0-9]{4,12}$/.test(codeClean)) {
-      metaData.referral_code = codeClean;
-    }
-    const { data: signUpData, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email, password,
       options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
     });
-    // If we have a session window before sign-out, record device + IP for anti-abuse.
-    if (!error && signUpData?.session) {
-      try {
-        const fp = await computeDeviceFingerprint();
-        await recordSignupCtx({ data: { deviceFp: fp, userAgent: navigator.userAgent || "" } });
-      } catch { /* non-fatal */ }
-    }
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
     setLoading(false);
@@ -325,15 +296,6 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         </div>
       </Field>
 
-      <Field label="Referral code (optional)" compact>
-        <input
-          className={compactInputCls}
-          placeholder="Enter referral code"
-          value={refCode}
-          onChange={(e) => setRefCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
-          maxLength={12}
-        />
-      </Field>
 
       <label className="flex items-center gap-2 text-xs text-slate-800 mb-3 select-none cursor-pointer">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
