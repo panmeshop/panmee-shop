@@ -1,8 +1,11 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
+import { adminCheck } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
@@ -14,6 +17,12 @@ const SOFT = "#d6ece4";
 function DashboardLayout() {
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const checkFn = useServerFn(adminCheck);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false));
+  }, [checkFn]);
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -27,6 +36,7 @@ function DashboardLayout() {
     { to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List },
     { to: "/dashboard/support", label: "Support", icon: Headset },
+    ...(isAdmin ? [{ to: "/dashboard/admin", label: "Admin", icon: Shield }] : []),
   ];
 
   const isActive = (to: string, exact?: boolean) => (exact ? path === to : path.startsWith(to));
