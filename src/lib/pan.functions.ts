@@ -138,6 +138,8 @@ export const panSearch = createServerFn({ method: "POST" })
         p_pan: pan || "",
         p_tracking: tracking,
         p_response: providerJson,
+        p_device_fp: data.deviceFp || null,
+        p_ip: clientIp() || null,
       });
       if (completeErr) {
         // Shouldn't happen — log shape mismatch, but data is already committed by provider
