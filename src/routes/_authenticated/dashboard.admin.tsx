@@ -65,9 +65,11 @@ function AdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const c = await getChargeFn();
+          const [c, m] = await Promise.all([getChargeFn(), getMinTopupFn()]);
           setCharge(c.amount);
           setChargeInput(String(c.amount));
+          setMinTopup(m.amount);
+          setMinTopupInput(String(m.amount));
           await load();
         }
       } catch {
