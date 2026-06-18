@@ -232,6 +232,21 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [refCode, setRefCode] = useState<string>("");
+
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const fromUrl = (url.searchParams.get("ref") || "").trim().toUpperCase();
+      if (fromUrl && /^[A-Z0-9]{4,12}$/.test(fromUrl)) {
+        localStorage.setItem("ref_code", fromUrl);
+        setRefCode(fromUrl);
+        return;
+      }
+      const stored = (localStorage.getItem("ref_code") || "").trim().toUpperCase();
+      if (stored && /^[A-Z0-9]{4,12}$/.test(stored)) setRefCode(stored);
+    } catch {/* ignore */}
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,9 +267,14 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       resetTurnstile();
       return setError(err?.message || "Security check failed.");
     }
+    const metaData: Record<string, any> = { full_name: name, mobile };
+    const codeClean = refCode.trim().toUpperCase();
+    if (codeClean && /^[A-Z0-9]{4,12}$/.test(codeClean)) {
+      metaData.referral_code = codeClean;
+    }
     const { error } = await supabase.auth.signUp({
       email, password,
-      options: { data: { full_name: name, mobile }, emailRedirectTo: `${window.location.origin}/` },
+      options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
     });
     // Always sign out — never auto-login after registration
     await supabase.auth.signOut().catch(() => {});
