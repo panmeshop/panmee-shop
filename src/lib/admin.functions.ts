@@ -83,3 +83,28 @@ export const adminSetPanCharge = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { amount: Number(res ?? data.amount) };
   });
+
+export const adminGetMinTopup = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("get_min_topup");
+    if (error) throw new Error(error.message);
+    return { amount: Number(data ?? 1) };
+  });
+
+export const adminSetMinTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { amount: number }) => {
+    const a = Number(d?.amount);
+    if (!Number.isFinite(a) || a < 1 || a > 100000) throw new Error("invalid_amount");
+    return { amount: Math.round(a * 100) / 100 };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_min_topup", {
+      p_amount: data.amount,
+    });
+    if (error) throw new Error(error.message);
+    return { amount: Number(res ?? data.amount) };
+  });

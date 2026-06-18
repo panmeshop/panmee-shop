@@ -289,12 +289,42 @@ function TxnRow({ tx }: { tx: Txn }) {
 function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () => void }) {
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const presets = [100, 300, 500, 1000];
+  const [minAmt, setMinAmt] = useState<number>(1);
+  const allPresets = [100, 300, 500, 1000];
+  const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
+
+  useEffect(() => {
+    let active = true;
+    const fetchMin = async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", "min_topup_amount")
+        .maybeSingle();
+      if (!active) return;
+      const v = Number(((data as any)?.value as any) ?? 1);
+      setMinAmt(Number.isFinite(v) && v >= 1 ? v : 1);
+    };
+    fetchMin();
+    const channel = supabase
+      .channel("app-settings-min-topup")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "app_settings", filter: "key=eq.min_topup_amount" },
+        () => fetchMin(),
+      )
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const add = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
+    if (amt < minAmt) return swalError(`Minimum top-up is ₹${minAmt}`);
 
     setLoading(true);
     try {
@@ -305,7 +335,9 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
         throw new Error("No payment URL returned");
       }
     } catch (e: any) {
-      swalError(e?.message ?? "Failed to start payment");
+      const msg = String(e?.message ?? "Failed to start payment");
+      const m = msg.match(/min_topup_(\d+(?:\.\d+)?)/);
+      swalError(m ? `Minimum top-up is ₹${m[1]}` : msg);
       setLoading(false);
     }
   };
@@ -347,7 +379,9 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
             })}
           </div>
 
-          <label className="text-xs font-semibold text-slate-700">Custom amount</label>
+          <label className="text-xs font-semibold text-slate-700">
+            Custom amount <span className="text-slate-400 font-normal">(min ₹{minAmt})</span>
+          </label>
           <div className="relative mt-1.5 mb-5">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₹</span>
             <input
@@ -355,7 +389,7 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
               inputMode="numeric"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-              placeholder="Enter amount"
+              placeholder={`Enter amount (min ₹${minAmt})`}
               className="w-full h-12 pl-8 pr-3 rounded-lg border border-slate-300 outline-none focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20"
               style={{ ["--b" as any]: BRAND }}
             />

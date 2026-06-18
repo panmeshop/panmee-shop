@@ -7,6 +7,8 @@ import {
   adminAdjustWallet,
   adminGetPanCharge,
   adminSetPanCharge,
+  adminGetMinTopup,
+  adminSetMinTopup,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
@@ -30,6 +32,8 @@ function AdminPage() {
   const adjustFn = useServerFn(adminAdjustWallet);
   const getChargeFn = useServerFn(adminGetPanCharge);
   const setChargeFn = useServerFn(adminSetPanCharge);
+  const getMinTopupFn = useServerFn(adminGetMinTopup);
+  const setMinTopupFn = useServerFn(adminSetMinTopup);
 
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
@@ -39,6 +43,9 @@ function AdminPage() {
   const [charge, setCharge] = useState<number>(100);
   const [chargeInput, setChargeInput] = useState<string>("100");
   const [savingCharge, setSavingCharge] = useState(false);
+  const [minTopup, setMinTopup] = useState<number>(1);
+  const [minTopupInput, setMinTopupInput] = useState<string>("1");
+  const [savingMin, setSavingMin] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -58,9 +65,11 @@ function AdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const c = await getChargeFn();
+          const [c, m] = await Promise.all([getChargeFn(), getMinTopupFn()]);
           setCharge(c.amount);
           setChargeInput(String(c.amount));
+          setMinTopup(m.amount);
+          setMinTopupInput(String(m.amount));
           await load();
         }
       } catch {
@@ -127,6 +136,24 @@ function AdminPage() {
     }
   };
 
+  const onSaveMin = async () => {
+    const amt = Number(minTopupInput);
+    if (!amt || amt < 1) {
+      Swal.fire({ icon: "error", title: "Invalid", text: "Minimum 1 ya usse zyada enter karo" });
+      return;
+    }
+    setSavingMin(true);
+    try {
+      const r = await setMinTopupFn({ data: { amount: amt } });
+      setMinTopup(r.amount);
+      await swalSuccess(`Minimum top-up updated to ₹${r.amount}`);
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setSavingMin(false);
+    }
+  };
+
   useEffect(() => {
     if (allowed === false) {
       navigate({ to: "/dashboard", replace: true }).catch(() => {});
@@ -185,6 +212,42 @@ function AdminPage() {
         </div>
         <p className="text-xs text-gray-500 mt-2">Next search se naya charge apply hoga.</p>
       </section>
+
+      {/* Min Topup */}
+      <section className="bg-white rounded-xl shadow-sm border p-5">
+        <h2 className="font-bold text-[#104e3d] mb-3">Minimum Add Money Amount</h2>
+        <div className="flex items-end gap-3 flex-wrap">
+          <div>
+            <div className="text-xs text-gray-500">Current</div>
+            <div className="text-2xl font-bold">₹{minTopup.toFixed(2)}</div>
+          </div>
+          <div className="flex-1 min-w-[200px]">
+            <label className="text-xs text-gray-500">New minimum (₹)</label>
+            <input
+              type="number"
+              min={1}
+              step="1"
+              value={minTopupInput}
+              onChange={(e) => setMinTopupInput(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#104e3d]"
+            />
+          </div>
+          <button
+            onClick={onSaveMin}
+            disabled={savingMin}
+            className="bg-[#104e3d] text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-60 cursor-pointer hover:bg-[#0d3f31] transition-colors"
+          >
+            {savingMin ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Saving…
+              </span>
+            ) : "Save"}
+          </button>
+        </div>
+        <p className="text-xs text-gray-500 mt-2">Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga.</p>
+      </section>
+
 
       {/* Users */}
       <section className="bg-white rounded-xl shadow-sm border p-5">

@@ -291,6 +291,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_pan_charge: { Args: { p_amount: number }; Returns: number }
       admin_wallet_adjust: {
         Args: {
@@ -303,6 +304,7 @@ export type Database = {
           balance: number
         }[]
       }
+      get_min_topup: { Args: never; Returns: number }
       get_pan_charge: { Args: never; Returns: number }
       has_role: {
         Args: {
