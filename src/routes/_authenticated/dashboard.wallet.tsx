@@ -17,6 +17,9 @@ import {
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
+import phonepeLogo from "@/assets/upi/phonepe.svg";
+import gpayLogo from "@/assets/upi/gpay.svg";
+import paytmLogo from "@/assets/upi/paytm.svg";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
