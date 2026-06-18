@@ -1,62 +1,44 @@
-# Referral Anti-Abuse Hardening
+## Goal
 
-Goal: Only reward a referrer when the referred user is genuinely new and completes a real first PAN search. Block common bypasses (temp mail, device clone, data clear, multi-account, self-referral, repeat phone/email). No UI changes, no business-logic changes outside the referral reward path.
+Referral system ko **puri tarah remove** karna — koi reward credit nahi, koi referral signup tracking nahi, koi "Refer & Earn" UI nahi. Baki sab (PAN search, wallet, top-up, admin, auth) bilkul same rahega.
 
-## Signals collected at signup & first search
+## Kya hatega
 
-Add to `profiles` (nullable, populated on signup/first search):
-- `signup_ip` (inet), `signup_ip_hash` (text)
-- `signup_device_fp` (text) — client-computed FingerprintJS-style hash
-- `signup_user_agent` (text)
-- `email_domain` (text, lowercased) — derived
-- `phone_e164` (text) — already have `phone`; normalize
-- `first_search_ip` (inet), `first_search_device_fp` (text)
+### 1. UI (frontend)
+- `src/routes/_authenticated/dashboard.referral.tsx` → file delete
+- `src/routes/_authenticated/dashboard.tsx` → sidebar se "Refer & Earn" menu item hata denge
+- `src/routes/_authenticated/dashboard.admin.tsx` → admin page ka "Referral" tab / reward-amount setting / blocklist UI (jo bhi referral-related ho) hata denge. PAN charge + Min Top-up settings rahenge.
+- `src/routes/index.tsx` (signup page) → referral code input field, `?ref=` URL capture, aur `recordSignupContext` call hata denge. `device-fp` import bhi hatega.
+- `src/routes/_authenticated/dashboard.pan-finder.tsx` → `computeDeviceFingerprint` call aur `deviceFp` param hata denge (search flow same rahega).
 
-New table `referral_blocklist`:
-- `kind` (`email_domain` | `email` | `phone` | `ip` | `device_fp`)
-- `value` (text), `reason` (text)
-- Admin-manageable. Seeded with ~80 known disposable email domains (mailinator, tempmail, guerrillamail, 10minutemail, yopmail, trashmail, dispostable, getnada, sharklasers, etc.).
+### 2. Server functions (TanStack)
+- `src/lib/referral.functions.ts` → file delete
+- `src/lib/device-fp.ts` → file delete
+- `src/lib/admin.functions.ts` → `adminGetReferralReward` / `adminSetReferralReward` (aur blocklist/threshold wale agar add hue ho) remove
+- `src/lib/pan.functions.ts` → `deviceFp` / `p_device_fp` / `p_ip` params hata denge; `pan_search_complete` ko old signature se call karenge
 
-New table `referral_attempts` (audit trail for every rejected/accepted reward decision):
-- `referrer_id`, `referred_user_id`, `decision` (`paid` | `rejected`), `reason` (text), `signals` (jsonb).
+### 3. Database (ek single migration)
+- `pan_search_complete(p_search_id, p_pan, p_tracking, p_response, p_device_fp, p_ip)` overload → **DROP** (anti-abuse wala version)
+- Pehla wala `pan_search_complete(p_search_id, p_pan, p_tracking, p_response)` jo **referral logic bhi nahi karega** — ek naya clean version replace karega jo sirf search ko `success` mark kare aur `first_search_at` set kare. Koi referral credit nahi.
+- Drop functions: `record_signup_context`, `admin_add_blocklist`, `admin_remove_blocklist`, `admin_set_referral_threshold`, `admin_set_referral_reward`, `get_referral_reward`, `get_my_referral_summary`, `list_my_referrals`, `gen_referral_code`
+- `handle_new_user_profile` trigger function → simplify karenge: sirf profile insert karega (name + phone + email_domain). `referral_code`, `referred_by`, `referrals` insert — sab hata.
+- Drop tables (CASCADE): `referrals`, `referral_attempts`, `referral_blocklist`
+- `profiles` table se columns drop: `referral_code`, `referred_by`, `signup_ip`, `signup_device_fingerprint`, `signup_user_agent`, `email_domain`, `first_search_ip`, `first_search_device_fingerprint`. (`first_search_at` rakhenge — wo PAN flow ka part hai.)
+- `app_settings` se keys delete: `referral_reward_amount`, `ref_max_per_day`, `ref_max_per_month`, `ref_max_signups_per_ip_30d`, `ref_min_signup_to_search_sec`
+- `wallet_transactions` me jo purane `REFERRAL:*` credits hain — **wo as-is rahenge** (user ka actual balance hai, accounting safe). Sirf system band hoga, history nahi chhedenge.
 
-## Server-side checks (executed inside `pan_search_complete`, before crediting)
+## Kya same rahega (zero impact)
 
-A referral is paid ONLY if ALL pass; otherwise marked `rejected` with reason, no wallet credit, attempt logged:
+- PAN Finder search + wallet debit + refund flow
+- AutoUPI top-up + webhook
+- Admin → User list, wallet adjust, PAN charge, Min top-up
+- Auth (signup/login/OTP)
+- Wallets aur wallet_transactions data — sab intact
 
-1. **Self-referral**: `referrer_id != referred_user_id`, and signup IP/device_fp/phone/email ≠ referrer's.
-2. **Email uniqueness**: no other `auth.users` row with same email (case-insensitive) created before this user. Disposable domain check against `referral_blocklist`.
-3. **Phone uniqueness**: no other `profiles.phone` equals this user's phone. Blocklist check.
-4. **Device fingerprint**: `signup_device_fp` not already used by any other user (referrer or other referrals). Blocklist check.
-5. **IP heuristics**: signup IP not shared with referrer; not more than N (default 3) signups from same IP in last 30 days. Blocklist check.
-6. **Velocity cap**: referrer earned ≤ `max_referrals_per_day` (default 5) and ≤ `max_referrals_per_month` (default 30) paid rewards.
-7. **Search legitimacy**: PAN search must be `status='success'`, not refunded, amount ≥ current `pan_finder_charge`, and it must be the user's first-ever successful search (already enforced).
-8. **Account age guard**: referred user's first search must occur ≥ `min_seconds_between_signup_and_search` (default 30s) after signup — blocks instant scripted flows.
+## Verify
 
-All thresholds stored in `app_settings` with admin RPCs (no UI yet; values editable from existing Admin → Referral tab later).
+Migration ke baad: signup → login → wallet top-up → PAN search → success. Sidebar me "Refer & Earn" nahi dikhega. Admin me referral controls nahi dikhenge. Koi build error nahi.
 
-## Capture flow (minimal client touch points)
+## Risk note
 
-- **Signup** (`src/routes/index.tsx`): include `device_fp`, `user_agent` in signUp metadata. `handle_new_user_profile` trigger writes them + email domain + signup IP (from `request.headers` via server fn wrapper that records IP — call a new public `record_signup_context` RPC right after signup succeeds).
-- **First PAN search** (`pan_search_debit` already runs): add a server fn `record_search_context` invoked alongside, storing IP + device_fp on `profiles.first_search_*` for the first search only.
-
-Device fingerprint: lightweight hash from `navigator.userAgent + language + screen + timezone + canvas` (no extra dependency; ~40 lines). Stored hashed, never raw.
-
-## Admin (no new UI in this change)
-
-- RPC `admin_add_blocklist(kind, value, reason)` / `admin_remove_blocklist(id)` / `admin_list_referral_attempts()` — callable later from existing admin page if desired. Not surfacing UI per "without any other changes".
-
-## Files touched
-
-- New migration: schema additions, blocklist seed, rewritten `pan_search_complete` with guard chain, new helper RPCs, new admin RPCs.
-- `src/lib/referral.functions.ts`: add `recordSignupContext`, `recordSearchContext`.
-- `src/routes/index.tsx`: compute device_fp, pass in signup metadata, call `recordSignupContext` post-signup.
-- `src/routes/_authenticated/dashboard.pan-finder.tsx` (or wherever PAN search is initiated): call `recordSearchContext` after a successful search.
-- New util `src/lib/device-fp.ts`.
-
-No changes to UI styling, sidebar, admin page, or referral dashboard.
-
-## Outcome
-
-- Genuine new user (unique email/phone/device/IP, non-disposable, real search) → instant wallet credit to referrer.
-- Any bypass attempt → referral silently marked `rejected` with reason in audit log; user search still completes normally; no reward paid.
+Ye **destructive** hai — `referrals` / `referral_attempts` / `referral_blocklist` tables aur saare referral codes permanently chale jayenge. Agar future me wapas chahiye to scratch se banana padega. Confirm karo, phir build mode me apply karunga.
