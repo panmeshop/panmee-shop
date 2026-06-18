@@ -461,7 +461,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
             </button>
 
             <p className="text-[11px] text-center text-slate-400 leading-relaxed">
-              Can't find the email? Check your Spam or Promotions folder.
+              Can't find the email? Check your <span className="bg-yellow-200 text-yellow-900 font-semibold px-1 rounded">Spam or Promotions folder</span>.
             </p>
           </div>
         </div>
@@ -591,7 +591,7 @@ function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =
             </button>
 
             <p className="text-[11px] text-center text-slate-400 leading-relaxed">
-              Can't find the email? Check your Spam or Promotions folder.
+              Can't find the email? Check your <span className="bg-yellow-200 text-yellow-900 font-semibold px-1 rounded">Spam or Promotions folder</span>.
             </p>
           </div>
         </div>
