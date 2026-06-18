@@ -43,7 +43,7 @@ function SupportPage() {
                 Email
               </p>
               <p className="text-lg font-bold text-slate-800 truncate">
-                shop.panme@gmail.com
+                cashmaxsolution@gmail.com
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 We usually reply within 24 hours.
