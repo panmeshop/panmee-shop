@@ -32,6 +32,8 @@ function AdminPage() {
   const adjustFn = useServerFn(adminAdjustWallet);
   const getChargeFn = useServerFn(adminGetPanCharge);
   const setChargeFn = useServerFn(adminSetPanCharge);
+  const getMinTopupFn = useServerFn(adminGetMinTopup);
+  const setMinTopupFn = useServerFn(adminSetMinTopup);
 
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
@@ -41,6 +43,9 @@ function AdminPage() {
   const [charge, setCharge] = useState<number>(100);
   const [chargeInput, setChargeInput] = useState<string>("100");
   const [savingCharge, setSavingCharge] = useState(false);
+  const [minTopup, setMinTopup] = useState<number>(1);
+  const [minTopupInput, setMinTopupInput] = useState<string>("1");
+  const [savingMin, setSavingMin] = useState(false);
 
   const load = async () => {
     setLoading(true);
