@@ -31,13 +31,8 @@ function AdminPage() {
   const getChargeFn = useServerFn(adminGetPanCharge);
   const setChargeFn = useServerFn(adminSetPanCharge);
 
+  const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
-  const [search, setSearch] = useState("");
-  const [users, setUsers] = useState<UserRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [charge, setCharge] = useState<number>(100);
-  const [chargeInput, setChargeInput] = useState<string>("100");
-  const [savingCharge, setSavingCharge] = useState(false);
 
   const load = async () => {
     setLoading(true);
