@@ -172,9 +172,9 @@ function PanList() {
                     ))}
                   </tr>
                 ))
-              ) : rows.length === 0 ? (
-                <tr><td colSpan={7} className="py-12 text-center text-slate-400">No searches yet</td></tr>
-              ) : rows.map((r, i) => (
+              ) : filtered.length === 0 ? (
+                <tr><td colSpan={7} className="py-12 text-center text-slate-400">{rows.length === 0 ? "No searches yet" : "No results match your filters"}</td></tr>
+              ) : filtered.map((r, i) => (
                 <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors animate-in fade-in slide-in-from-bottom-1" style={{ animationDelay: `${i * 30}ms`, animationFillMode: "backwards" }}>
                   <td className="py-3 px-4 text-slate-500">{i + 1}</td>
                   <td className="py-3 px-4 font-mono text-xs">{r.tracking_id ?? r.txn_ref ?? "—"}</td>
