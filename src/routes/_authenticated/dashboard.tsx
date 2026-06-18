@@ -1,8 +1,11 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
+import { adminCheck } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
