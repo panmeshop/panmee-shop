@@ -16,6 +16,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
 import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_authenticated/dashboard.support'
+import { Route as AuthenticatedDashboardReferralRouteImport } from './routes/_authenticated/dashboard.referral'
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
@@ -58,6 +59,12 @@ const AuthenticatedDashboardSupportRoute =
     path: '/support',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardReferralRoute =
+  AuthenticatedDashboardReferralRouteImport.update({
+    id: '/referral',
+    path: '/referral',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardPanListRoute =
   AuthenticatedDashboardPanListRouteImport.update({
     id: '/pan-list',
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/referral': typeof AuthenticatedDashboardReferralRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/referral': typeof AuthenticatedDashboardReferralRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -115,6 +124,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/_authenticated/dashboard/referral': typeof AuthenticatedDashboardReferralRoute
   '/_authenticated/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/referral'
     | '/dashboard/support'
     | '/dashboard/wallet'
     | '/dashboard/'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/referral'
     | '/dashboard/support'
     | '/dashboard/wallet'
     | '/dashboard'
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
+    | '/_authenticated/dashboard/referral'
     | '/_authenticated/dashboard/support'
     | '/_authenticated/dashboard/wallet'
     | '/_authenticated/dashboard/'
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSupportRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/referral': {
+      id: '/_authenticated/dashboard/referral'
+      path: '/referral'
+      fullPath: '/dashboard/referral'
+      preLoaderRoute: typeof AuthenticatedDashboardReferralRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/pan-list': {
       id: '/_authenticated/dashboard/pan-list'
       path: '/pan-list'
@@ -252,6 +272,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
+  AuthenticatedDashboardReferralRoute: typeof AuthenticatedDashboardReferralRoute
   AuthenticatedDashboardSupportRoute: typeof AuthenticatedDashboardSupportRoute
   AuthenticatedDashboardWalletRoute: typeof AuthenticatedDashboardWalletRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
@@ -262,6 +283,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
     AuthenticatedDashboardPanListRoute: AuthenticatedDashboardPanListRoute,
+    AuthenticatedDashboardReferralRoute: AuthenticatedDashboardReferralRoute,
     AuthenticatedDashboardSupportRoute: AuthenticatedDashboardSupportRoute,
     AuthenticatedDashboardWalletRoute: AuthenticatedDashboardWalletRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
