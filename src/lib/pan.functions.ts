@@ -30,8 +30,9 @@ export const panSearch = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context as any;
-    const amount = PAN_FINDER_CHARGE;
+    // Charge is read live from app_settings inside the RPC (pass null → uses get_pan_charge()).
     const txnRef = "PMI-PF-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+
 
 
 
