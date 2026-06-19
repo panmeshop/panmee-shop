@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const APP_NAME = "PAN Finder";
+const APP_NAME = "Panme Shop";
+const COMPANY_LINE = "Panme Shop is a service operated by CashMax Solutions.";
 const SENDER_DOMAIN = "notify.panme.shop";
 const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
