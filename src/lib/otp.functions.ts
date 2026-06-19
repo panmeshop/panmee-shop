@@ -2,9 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "contact@panme.shop";
-const SMTP_HOST = "smtp.hostinger.com";
-const SMTP_PORT = 465;
+const SENDER_DOMAIN = "notify.panme.shop";
+const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
@@ -82,8 +81,8 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
-    if (!pass) throw new Error("Email service not configured");
+    const lovableApiKey = process.env.LOVABLE_API_KEY;
+    if (!lovableApiKey) throw new Error("Email service not configured");
 
 
     const otpEmailHtml = (c: string, purpose: "login" | "reset") => {
@@ -108,24 +107,26 @@ export const sendOtp = createServerFn({ method: "POST" })
   </div></body></html>`;
     };
 
-    const { WorkerMailer } = await import("worker-mailer");
-    const mailer = await WorkerMailer.connect({
-      credentials: { username: FROM_EMAIL, password: pass },
-      authType: "plain",
-      host: SMTP_HOST,
-      port: SMTP_PORT,
-      secure: true,
-    });
     const subject = data.purpose === "login"
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
-    await mailer.send({
-      from: { name: APP_NAME, email: FROM_EMAIL },
-      to: { email: data.email },
+    const { sendLovableEmail } = await import("@lovable.dev/email-js");
+    try {
+      await sendLovableEmail({
+      to: data.email,
+      from: `${APP_NAME} <${FROM_EMAIL}>`,
+      sender_domain: SENDER_DOMAIN,
       subject,
       html: otpEmailHtml(code, data.purpose),
       text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
-    });
+      purpose: "transactional",
+      label: `otp-${data.purpose}`,
+      idempotency_key: `otp-${data.purpose}-${data.email}-${code_hash}`,
+    }, { apiKey: lovableApiKey });
+    } catch (e: any) {
+      console.error("[otp-email] send failed", { status: e?.status, message: e?.message });
+      throw new Error("Email service is still verifying. Please try again shortly.");
+    }
 
     return { ok: true };
   });
