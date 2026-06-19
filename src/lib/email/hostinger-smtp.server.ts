@@ -68,7 +68,7 @@ export async function sendViaHostinger(opts: {
     throw new Error("Email service not configured");
   }
 
-  const fromName = opts.fromName ?? "PAN Finder";
+  const fromName = opts.fromName ?? "Panme Shop";
   const from = `${fromName} <${FROM_EMAIL}>`;
 
   const raw = base64url(
