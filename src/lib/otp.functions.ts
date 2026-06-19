@@ -82,8 +82,9 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const pass = process.env.GMAIL_APP_PASSWORD;
+    const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
     if (!pass) throw new Error("Email service not configured");
+
 
     const otpEmailHtml = (c: string, purpose: "login" | "reset") => {
       const title = purpose === "login" ? "Your login verification code" : "Your password reset code";
