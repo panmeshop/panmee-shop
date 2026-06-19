@@ -3,9 +3,6 @@
 // Gmail flagging the sender as financial-spam.
 
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "contact@panme.shop";
-const SMTP_HOST = "smtp.hostinger.com";
-const SMTP_PORT = 465;
 
 function fmtAmount(n: number) {
   return n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -63,26 +60,14 @@ export async function sendTopupReceiptEmail(opts: {
   orderId: string;
   paidAt?: Date;
 }) {
-  const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
-  if (!pass) {
-    console.warn("[topup-email] HOSTINGER_EMAIL_PASSWORD not set; skipping");
-    return;
-  }
   const paidAt = opts.paidAt ?? new Date();
   try {
-    const { WorkerMailer } = await import("worker-mailer");
-    const mailer = await WorkerMailer.connect({
-      credentials: { username: FROM_EMAIL, password: pass },
-      authType: "plain",
-      host: SMTP_HOST,
-      port: SMTP_PORT,
-      secure: true,
-    });
+    const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
     // Neutral subject — no money/credit/transaction trigger words.
     const subject = `Your ${APP_NAME} receipt · ${opts.orderId}`;
-    await mailer.send({
-      from: { name: APP_NAME, email: FROM_EMAIL },
-      to: { email: opts.toEmail },
+    await sendViaHostinger({
+      to: opts.toEmail,
+      fromName: APP_NAME,
       subject,
       html: buildHtml({
         amount: opts.amount,

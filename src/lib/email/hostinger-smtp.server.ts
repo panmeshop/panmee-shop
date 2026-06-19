@@ -1,4 +1,7 @@
-import { WorkerMailer } from "worker-mailer";
+import { sendLovableEmail } from "@lovable.dev/email-js";
+
+const SENDER_DOMAIN = "notify.panme.shop";
+const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
 export async function sendViaHostinger(opts: {
   to: string;
@@ -8,39 +11,25 @@ export async function sendViaHostinger(opts: {
   fromName?: string;
   replyTo?: string;
 }) {
-  const host = process.env.SMTP_HOST;
-  const portStr = process.env.SMTP_PORT;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASSWORD;
-  if (!host || !portStr || !user || !pass) {
-    throw new Error("SMTP not configured");
-  }
-  const port = Number(portStr);
+  const apiKey = process.env.LOVABLE_API_KEY;
+  if (!apiKey) throw new Error("Email service not configured");
+
   const fromName = opts.fromName ?? "PanMe Shop";
+  const idempotencyKey = `otp-${opts.to.toLowerCase()}-${opts.subject}-${Date.now()}`;
 
-  const mailer = await WorkerMailer.connect({
-    host,
-    port,
-    secure: port === 465,
-    startTls: port === 587,
-    credentials: { username: user, password: pass },
-    authType: ["plain", "login"],
-  });
-
-  try {
-    await mailer.send({
-      from: { name: fromName, email: user },
+  await sendLovableEmail(
+    {
       to: opts.to,
-      reply: opts.replyTo ?? user,
+      from: `${fromName} <${FROM_EMAIL}>`,
+      sender_domain: SENDER_DOMAIN,
       subject: opts.subject,
       html: opts.html,
       text: opts.text,
-    });
-  } finally {
-    try {
-      await mailer.close();
-    } catch {
-      // ignore
-    }
-  }
+      purpose: "transactional",
+      label: "otp-verification",
+      idempotency_key: idempotencyKey,
+      reply_to: opts.replyTo ?? FROM_EMAIL,
+    },
+    { apiKey },
+  );
 }
