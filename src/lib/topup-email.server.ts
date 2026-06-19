@@ -3,7 +3,9 @@
 // Gmail flagging the sender as financial-spam.
 
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "shop.panme@gmail.com";
+const FROM_EMAIL = "contact@panme.shop";
+const SMTP_HOST = "smtp.hostinger.com";
+const SMTP_PORT = 465;
 
 function fmtAmount(n: number) {
   return n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -61,9 +63,9 @@ export async function sendTopupReceiptEmail(opts: {
   orderId: string;
   paidAt?: Date;
 }) {
-  const pass = process.env.GMAIL_APP_PASSWORD;
+  const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
   if (!pass) {
-    console.warn("[topup-email] GMAIL_APP_PASSWORD not set; skipping");
+    console.warn("[topup-email] HOSTINGER_EMAIL_PASSWORD not set; skipping");
     return;
   }
   const paidAt = opts.paidAt ?? new Date();
@@ -72,8 +74,8 @@ export async function sendTopupReceiptEmail(opts: {
     const mailer = await WorkerMailer.connect({
       credentials: { username: FROM_EMAIL, password: pass },
       authType: "plain",
-      host: "smtp.gmail.com",
-      port: 465,
+      host: SMTP_HOST,
+      port: SMTP_PORT,
       secure: true,
     });
     // Neutral subject — no money/credit/transaction trigger words.

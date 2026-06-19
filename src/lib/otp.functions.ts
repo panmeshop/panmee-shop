@@ -2,7 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "shop.panme@gmail.com";
+const FROM_EMAIL = "contact@panme.shop";
+const SMTP_HOST = "smtp.hostinger.com";
+const SMTP_PORT = 465;
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
@@ -80,8 +82,9 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const pass = process.env.GMAIL_APP_PASSWORD;
+    const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
     if (!pass) throw new Error("Email service not configured");
+
 
     const otpEmailHtml = (c: string, purpose: "login" | "reset") => {
       const title = purpose === "login" ? "Your login verification code" : "Your password reset code";
@@ -109,8 +112,8 @@ export const sendOtp = createServerFn({ method: "POST" })
     const mailer = await WorkerMailer.connect({
       credentials: { username: FROM_EMAIL, password: pass },
       authType: "plain",
-      host: "smtp.gmail.com",
-      port: 465,
+      host: SMTP_HOST,
+      port: SMTP_PORT,
       secure: true,
     });
     const subject = data.purpose === "login"
