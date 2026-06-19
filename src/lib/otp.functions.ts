@@ -110,6 +110,31 @@ export const sendOtp = createServerFn({ method: "POST" })
     const subject = data.purpose === "login"
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
+    // Get or create unsubscribe token for this recipient (required for transactional emails)
+    const normalizedEmail = data.email.toLowerCase();
+    let unsubscribeToken: string;
+    const tokensTable = (supabaseAdmin as any).from("email_unsubscribe_tokens");
+    const { data: existingTok } = await tokensTable
+      .select("token, used_at")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+    if (existingTok && !existingTok.used_at) {
+      unsubscribeToken = existingTok.token;
+    } else {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      unsubscribeToken = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+      await (supabaseAdmin as any)
+        .from("email_unsubscribe_tokens")
+        .upsert({ token: unsubscribeToken, email: normalizedEmail }, { onConflict: "email", ignoreDuplicates: true });
+      const { data: stored } = await (supabaseAdmin as any)
+        .from("email_unsubscribe_tokens")
+        .select("token")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+      if (stored?.token) unsubscribeToken = stored.token;
+    }
+
     const { sendLovableEmail } = await import("@lovable.dev/email-js");
     try {
       await sendLovableEmail({
@@ -122,10 +147,11 @@ export const sendOtp = createServerFn({ method: "POST" })
         purpose: "transactional",
         label: `otp-${data.purpose}`,
         idempotency_key: `otp-${data.purpose}-${data.email}-${code_hash}`,
-      }, { apiKey: lovableApiKey });
+        unsubscribe_token: unsubscribeToken,
+      } as any, { apiKey: lovableApiKey });
     } catch (e: any) {
       console.error("[otp-email] send failed", { status: e?.status, message: e?.message });
-      throw new Error("Email service is still verifying. Please try again shortly.");
+      throw new Error("Could not send verification email. Please try again.");
     }
 
     return { ok: true };
