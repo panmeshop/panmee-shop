@@ -112,8 +112,8 @@ export const sendOtp = createServerFn({ method: "POST" })
     const mailer = await WorkerMailer.connect({
       credentials: { username: FROM_EMAIL, password: pass },
       authType: "plain",
-      host: "smtp.gmail.com",
-      port: 465,
+      host: SMTP_HOST,
+      port: SMTP_PORT,
       secure: true,
     });
     const subject = data.purpose === "login"
