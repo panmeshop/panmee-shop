@@ -3,7 +3,9 @@
 // Gmail flagging the sender as financial-spam.
 
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "shop.panme@gmail.com";
+const FROM_EMAIL = "contact@panme.shop";
+const SMTP_HOST = "smtp.hostinger.com";
+const SMTP_PORT = 465;
 
 function fmtAmount(n: number) {
   return n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
