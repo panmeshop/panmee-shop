@@ -25,7 +25,7 @@ export async function sendViaHostinger(opts: {
       subject: opts.subject,
       html: opts.html,
       text: opts.text,
-      purpose: "auth",
+      purpose: "transactional",
       label: "otp-verification",
       idempotency_key: idempotencyKey,
       reply_to: opts.replyTo ?? FROM_EMAIL,
