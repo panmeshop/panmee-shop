@@ -113,16 +113,16 @@ export const sendOtp = createServerFn({ method: "POST" })
     const { sendLovableEmail } = await import("@lovable.dev/email-js");
     try {
       await sendLovableEmail({
-      to: data.email,
-      from: `${APP_NAME} <${FROM_EMAIL}>`,
-      sender_domain: SENDER_DOMAIN,
-      subject,
-      html: otpEmailHtml(code, data.purpose),
-      text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
-      purpose: "transactional",
-      label: `otp-${data.purpose}`,
-      idempotency_key: `otp-${data.purpose}-${data.email}-${code_hash}`,
-    }, { apiKey: lovableApiKey });
+        to: data.email,
+        from: `${APP_NAME} <${FROM_EMAIL}>`,
+        sender_domain: SENDER_DOMAIN,
+        subject,
+        html: otpEmailHtml(code, data.purpose),
+        text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+        purpose: "transactional",
+        label: `otp-${data.purpose}`,
+        idempotency_key: `otp-${data.purpose}-${data.email}-${code_hash}`,
+      }, { apiKey: lovableApiKey });
     } catch (e: any) {
       console.error("[otp-email] send failed", { status: e?.status, message: e?.message });
       throw new Error("Email service is still verifying. Please try again shortly.");
