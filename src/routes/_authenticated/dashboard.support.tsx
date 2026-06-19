@@ -45,9 +45,13 @@ function SupportPage() {
               <p className="text-lg font-bold text-slate-800 truncate">
                 contact@panme.shop
               </p>
+              <p className="text-sm font-semibold text-slate-700 truncate mt-1">
+                cashmaxsolutions@gmail.com
+              </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 We usually reply within 24 hours.
               </p>
+
             </div>
           </div>
 
