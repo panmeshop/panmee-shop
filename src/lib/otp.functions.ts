@@ -113,8 +113,8 @@ export const sendOtp = createServerFn({ method: "POST" })
     // Get or create unsubscribe token for this recipient (required for transactional emails)
     const normalizedEmail = data.email.toLowerCase();
     let unsubscribeToken: string;
-    const { data: existingTok } = await supabaseAdmin
-      .from("email_unsubscribe_tokens")
+    const tokensTable = (supabaseAdmin as any).from("email_unsubscribe_tokens");
+    const { data: existingTok } = await tokensTable
       .select("token, used_at")
       .eq("email", normalizedEmail)
       .maybeSingle();
@@ -124,10 +124,10 @@ export const sendOtp = createServerFn({ method: "POST" })
       const bytes = new Uint8Array(32);
       crypto.getRandomValues(bytes);
       unsubscribeToken = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
-      await supabaseAdmin
+      await (supabaseAdmin as any)
         .from("email_unsubscribe_tokens")
         .upsert({ token: unsubscribeToken, email: normalizedEmail }, { onConflict: "email", ignoreDuplicates: true });
-      const { data: stored } = await supabaseAdmin
+      const { data: stored } = await (supabaseAdmin as any)
         .from("email_unsubscribe_tokens")
         .select("token")
         .eq("email", normalizedEmail)
