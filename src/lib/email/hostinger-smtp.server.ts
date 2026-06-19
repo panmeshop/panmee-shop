@@ -12,28 +12,29 @@ function generateToken(): string {
 async function getOrCreateUnsubscribeToken(email: string): Promise<string> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const normalized = email.toLowerCase();
+  const db = supabaseAdmin as any;
 
-  const { data: existing } = await supabaseAdmin
+  const { data: existing } = await db
     .from("email_unsubscribe_tokens")
     .select("token, used_at")
     .eq("email", normalized)
     .maybeSingle();
 
-  if (existing && !existing.used_at) return existing.token;
+  if (existing && !existing.used_at) return existing.token as string;
 
   const token = generateToken();
-  const { error } = await supabaseAdmin
+  const { error } = await db
     .from("email_unsubscribe_tokens")
     .upsert({ token, email: normalized }, { onConflict: "email", ignoreDuplicates: true });
   if (error) throw new Error(`Failed to create unsubscribe token: ${error.message}`);
 
-  const { data: stored, error: reErr } = await supabaseAdmin
+  const { data: stored, error: reErr } = await db
     .from("email_unsubscribe_tokens")
     .select("token")
     .eq("email", normalized)
     .maybeSingle();
   if (reErr || !stored) throw new Error("Failed to read back unsubscribe token");
-  return stored.token;
+  return stored.token as string;
 }
 
 export async function sendViaHostinger(opts: {
