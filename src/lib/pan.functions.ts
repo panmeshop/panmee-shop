@@ -134,6 +134,23 @@ export const panSearch = createServerFn({ method: "POST" })
       }
 
       const successBalance = Number(row.balance ?? 0);
+      // Fire-and-forget real-time receipt for the debit
+      try {
+        const { data: srow } = await supabase
+          .from("pan_searches")
+          .select("amount")
+          .eq("id", searchId)
+          .maybeSingle();
+        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
+        void sendTxEmailForUserId({
+          userId: (context as any).userId,
+          kind: "debit",
+          amount: Number(srow?.amount ?? 0),
+          balance: successBalance,
+          reference: effectiveTxnRef,
+          note: "PAN Finder search",
+        });
+      } catch {}
       return {
         ok: true,
         searchId,
@@ -158,6 +175,25 @@ export const panSearch = createServerFn({ method: "POST" })
     const refundRow = Array.isArray(refundData) ? refundData[0] : refundData;
 
     const finalBalance = Number(refundRow?.balance ?? row.balance ?? 0);
+    // Fire-and-forget refund receipt (only if it wasn't a no-op duplicate)
+    if (!refundRow?.already_refunded) {
+      try {
+        const { data: srow } = await supabase
+          .from("pan_searches")
+          .select("amount")
+          .eq("id", searchId)
+          .maybeSingle();
+        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
+        void sendTxEmailForUserId({
+          userId: (context as any).userId,
+          kind: "refund",
+          amount: Number(srow?.amount ?? 0),
+          balance: finalBalance,
+          reference: effectiveTxnRef + ":REFUND",
+          note: "PAN Finder refund · " + String(reason).slice(0, 80),
+        });
+      } catch {}
+    }
     return {
       ok: false,
       searchId,
@@ -183,5 +219,23 @@ export const panRefund = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message || "Refund failed");
     const row = Array.isArray(res) ? res[0] : res;
+    if (!row?.already_refunded) {
+      try {
+        const { data: srow } = await context.supabase
+          .from("pan_searches")
+          .select("amount, txn_ref")
+          .eq("id", data.searchId)
+          .maybeSingle();
+        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
+        void sendTxEmailForUserId({
+          userId: (context as any).userId,
+          kind: "refund",
+          amount: Number(srow?.amount ?? 0),
+          balance: Number(row?.balance ?? 0),
+          reference: (srow?.txn_ref ?? data.searchId) + ":REFUND",
+          note: "Manual refund · " + data.reason.slice(0, 80),
+        });
+      } catch {}
+    }
     return { ok: true, balance: Number(row?.balance ?? 0), alreadyRefunded: !!row?.already_refunded };
   });

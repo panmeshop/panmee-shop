@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const APP_NAME = "PAN Finder";
+const APP_NAME = "Panme Shop";
+const COMPANY_LINE = "Panme Shop is a service operated by CashMax Solutions.";
 const SENDER_DOMAIN = "notify.panme.shop";
 const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
@@ -99,7 +100,7 @@ export const sendOtp = createServerFn({ method: "POST" })
       </div>
       <p style="color:#475569;font-size:13px;margin:0;">This code is valid for <b>10 minutes</b>. If you didn't request it, you can ignore this email.</p>
     </div>
-    <div style="padding:14px 28px;background:#f8faf9;color:#64748b;font-size:12px;border-top:1px solid #eef2f0;">© ${new Date().getFullYear()} ${APP_NAME}</div>
+    <div style="padding:14px 28px;background:#f8faf9;color:#64748b;font-size:12px;border-top:1px solid #eef2f0;line-height:1.55;">© ${new Date().getFullYear()} ${APP_NAME} · panme.shop<div style="margin-top:4px;color:#94a3b8;font-size:11px;">${COMPANY_LINE}</div></div>
   </div></body></html>`;
     };
 
