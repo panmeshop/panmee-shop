@@ -136,11 +136,16 @@ export const panSearch = createServerFn({ method: "POST" })
       const successBalance = Number(row.balance ?? 0);
       // Fire-and-forget real-time receipt for the debit
       try {
+        const { data: srow } = await supabase
+          .from("pan_searches")
+          .select("amount")
+          .eq("id", searchId)
+          .maybeSingle();
         const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
         void sendTxEmailForUserId({
           userId: (context as any).userId,
           kind: "debit",
-          amount: Number(row.amount ?? 0) || undefined as any,
+          amount: Number(srow?.amount ?? 0),
           balance: successBalance,
           reference: effectiveTxnRef,
           note: "PAN Finder search",
