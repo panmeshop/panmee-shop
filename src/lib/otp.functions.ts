@@ -2,7 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "PAN Finder";
-const FROM_EMAIL = "shop.panme@gmail.com";
+const FROM_EMAIL = "contact@panme.shop";
+const SMTP_HOST = "smtp.hostinger.com";
+const SMTP_PORT = 465;
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
