@@ -1,15 +1,12 @@
-The latest server log shows the old SMTP issue is gone. The current failure is now:
+## Plan
 
-`missing_unsubscribe`: the email service requires every runtime app email to include an unsubscribe token.
+The verification email is failing because the current sender now correctly supplies an unsubscribe token, but the required email infrastructure table is missing in the connected database.
 
-Plan:
-1. Update the shared email sender so it creates or reuses an unsubscribe token for the recipient before calling the email service.
-2. Keep using the verified sender domain `notify.panme.shop` instead of direct Hostinger SMTP, because direct SMTP sockets are blocked in this runtime.
-3. Keep OTP behavior unchanged: generate code, store hash, send the same verification email content, and show the same UI messages.
-4. Make the email sender fail with a clear server log if token creation or the email API fails.
-5. Verify by checking server logs after the change to confirm the `missing_unsubscribe` error no longer appears.
+### Steps
+1. Set up the missing Lovable email infrastructure so the unsubscribe token table and related email support tables exist.
+2. Keep using the verified sender domain `notify.panme.shop`; no Hostinger SMTP fallback because direct SMTP sockets are blocked in this runtime.
+3. Re-test the OTP email flow and check logs for the current failure signal.
+4. If the table exists but the schema cache is stale, refresh/retry the email send path and confirm the error no longer appears.
 
-Technical details:
-- Reuse the same `email_unsubscribe_tokens` pattern already used by the existing app-email route.
-- Add `unsubscribe_token` to the `sendLovableEmail` payload in `src/lib/email/hostinger-smtp.server.ts`.
-- No new secrets are needed.
+### Expected result
+Verification emails should send successfully instead of showing “Could not send verification email. Please try again.”
