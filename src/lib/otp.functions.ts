@@ -81,10 +81,6 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const lovableApiKey = process.env.LOVABLE_API_KEY;
-    if (!lovableApiKey) throw new Error("Email service not configured");
-
-
     const otpEmailHtml = (c: string, purpose: "login" | "reset") => {
       const title = purpose === "login" ? "Your login verification code" : "Your password reset code";
       const sub = purpose === "login"
@@ -110,49 +106,21 @@ export const sendOtp = createServerFn({ method: "POST" })
     const subject = data.purpose === "login"
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
-    // Get or create unsubscribe token for this recipient (required for transactional emails)
-    const normalizedEmail = data.email.toLowerCase();
-    let unsubscribeToken: string;
-    const tokensTable = (supabaseAdmin as any).from("email_unsubscribe_tokens");
-    const { data: existingTok } = await tokensTable
-      .select("token, used_at")
-      .eq("email", normalizedEmail)
-      .maybeSingle();
-    if (existingTok && !existingTok.used_at) {
-      unsubscribeToken = existingTok.token;
-    } else {
-      const bytes = new Uint8Array(32);
-      crypto.getRandomValues(bytes);
-      unsubscribeToken = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
-      await (supabaseAdmin as any)
-        .from("email_unsubscribe_tokens")
-        .upsert({ token: unsubscribeToken, email: normalizedEmail }, { onConflict: "email", ignoreDuplicates: true });
-      const { data: stored } = await (supabaseAdmin as any)
-        .from("email_unsubscribe_tokens")
-        .select("token")
-        .eq("email", normalizedEmail)
-        .maybeSingle();
-      if (stored?.token) unsubscribeToken = stored.token;
-    }
 
-    const { sendLovableEmail } = await import("@lovable.dev/email-js");
+    const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
     try {
-      await sendLovableEmail({
+      await sendViaHostinger({
         to: data.email,
-        from: `${APP_NAME} <${FROM_EMAIL}>`,
-        sender_domain: SENDER_DOMAIN,
+        fromName: APP_NAME,
         subject,
         html: otpEmailHtml(code, data.purpose),
         text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
-        purpose: "transactional",
-        label: `otp-${data.purpose}`,
-        idempotency_key: `otp-${data.purpose}-${data.email}-${code_hash}`,
-        unsubscribe_token: unsubscribeToken,
-      } as any, { apiKey: lovableApiKey });
+      });
     } catch (e: any) {
-      console.error("[otp-email] send failed", { status: e?.status, message: e?.message });
+      console.error("[otp-email] smtp send failed", { message: e?.message, code: e?.code });
       throw new Error("Could not send verification email. Please try again.");
     }
+
 
     return { ok: true };
   });
