@@ -31,7 +31,7 @@ export async function sendViaHostinger(opts: {
     await mailer.send({
       from: { name: fromName, email: user },
       to: opts.to,
-      replyTo: opts.replyTo ?? user,
+      reply: opts.replyTo ?? user,
       subject: opts.subject,
       html: opts.html,
       text: opts.text,
