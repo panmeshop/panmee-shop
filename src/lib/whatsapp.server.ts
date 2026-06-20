@@ -59,25 +59,29 @@ export async function sendWhatsAppRaw(opts: { phone?: string | null; message: st
 
 export async function sendOtpWhatsApp(opts: {
   phone?: string | null;
+  name?: string | null;
   code: string;
   purpose: "login" | "reset";
 }) {
   const to = normalizeNumber(opts.phone);
   if (!to) return;
-  const title = opts.purpose === "login" ? "Login Verification" : "Password Reset";
+  const purposeLabel = opts.purpose === "login" ? "Login" : "Reset";
+  const greeting = opts.name ? `Dear ${opts.name}` : "Dear User";
   const msg =
-`*${BRAND_NAME} — ${title}*
+`${greeting}
 
-Your OTP: *${opts.code}*
-Valid for 10 minutes.
+Your ${purposeLabel} OTP is: ${opts.code}
 
-Do not share this code with anyone.
-If you didn't request it, please ignore.
+This OTP is valid for 10 minutes.
 
-— ${BRAND_NAME}
-${COMPANY_LINE}`;
+Do not share it with anyone.
+
+Team
+
+${BRAND_NAME}`;
   await sendText(to, msg);
 }
+
 
 export async function sendPasswordChangedWhatsApp(opts: { phone?: string | null }) {
   const to = normalizeNumber(opts.phone);
@@ -96,6 +100,7 @@ ${COMPANY_LINE}`;
 
 export async function sendTxWhatsApp(opts: {
   phone?: string | null;
+  name?: string | null;
   kind: WaTxKind;
   amount: number;
   balance?: number;
@@ -105,8 +110,34 @@ export async function sendTxWhatsApp(opts: {
 }) {
   const to = normalizeNumber(opts.phone);
   if (!to) return;
+  const greeting = opts.name ? `Dear ${opts.name}` : "Dear User";
+
+  if (opts.kind === "credit") {
+    const lines = [
+      greeting,
+      "",
+      "Payment Successful",
+      "",
+      `Amount: ₹${fmtAmount(opts.amount)}`,
+    ];
+    if (opts.balance != null) {
+      lines.push("");
+      lines.push(`Balance: ₹${fmtAmount(opts.balance)}`);
+    }
+    lines.push("");
+    lines.push(`Order ID: ${opts.reference}`);
+    lines.push("");
+    lines.push("Your wallet has been credited successfully.");
+    lines.push("");
+    lines.push("Thank you for using");
+    lines.push("");
+    lines.push(BRAND_NAME);
+    await sendText(to, lines.join("\n"));
+    return;
+  }
+
+
   const title =
-    opts.kind === "credit" ? "Wallet Credited" :
     opts.kind === "refund" ? "Refund Processed" : "Wallet Debited";
   const sign = opts.kind === "debit" ? "-" : "+";
   const when = fmtDate(opts.occurredAt ?? new Date());
@@ -125,50 +156,53 @@ export async function sendTxWhatsApp(opts: {
   await sendText(to, lines.join("\n"));
 }
 
-// Look up the user's phone from profiles then send.
-async function getPhoneForUserId(userId: string): Promise<string | null> {
+
+// Look up the user's phone and name from profiles then send.
+async function getProfileForUserId(userId: string): Promise<{ phone: string | null; full_name: string | null }> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("profiles")
-      .select("phone")
+      .select("phone, full_name")
       .eq("user_id", userId)
       .maybeSingle();
-    return data?.phone ?? null;
+    return { phone: data?.phone ?? null, full_name: data?.full_name ?? null };
   } catch (e) {
-    console.error("[wa] phone lookup failed", e);
-    return null;
+    console.error("[wa] profile lookup failed", e);
+    return { phone: null, full_name: null };
   }
 }
 
-async function getPhoneForEmail(email: string): Promise<string | null> {
+async function getProfileForEmail(email: string): Promise<{ phone: string | null; full_name: string | null }> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const u = list?.users.find((x) => (x.email ?? "").toLowerCase() === email.toLowerCase());
-    if (!u) return null;
-    return await getPhoneForUserId(u.id);
+    if (!u) return { phone: null, full_name: null };
+    return await getProfileForUserId(u.id);
   } catch (e) {
-    console.error("[wa] email->phone lookup failed", e);
-    return null;
+    console.error("[wa] email->profile lookup failed", e);
+    return { phone: null, full_name: null };
   }
 }
+
 
 export async function sendOtpWhatsAppForEmail(opts: {
   email: string;
   code: string;
   purpose: "login" | "reset";
 }) {
-  const phone = await getPhoneForEmail(opts.email);
+  const { phone, full_name } = await getProfileForEmail(opts.email);
   if (!phone) return;
-  await sendOtpWhatsApp({ phone, code: opts.code, purpose: opts.purpose });
+  await sendOtpWhatsApp({ phone, name: full_name, code: opts.code, purpose: opts.purpose });
 }
 
 export async function sendPasswordChangedWhatsAppForEmail(email: string) {
-  const phone = await getPhoneForEmail(email);
+  const { phone, full_name } = await getProfileForEmail(email);
   if (!phone) return;
   await sendPasswordChangedWhatsApp({ phone });
 }
+
 
 export async function sendTxWhatsAppForUserId(opts: {
   userId: string;
@@ -179,10 +213,11 @@ export async function sendTxWhatsAppForUserId(opts: {
   note?: string;
   occurredAt?: Date;
 }) {
-  const phone = await getPhoneForUserId(opts.userId);
+  const { phone, full_name } = await getProfileForUserId(opts.userId);
   if (!phone) return;
   await sendTxWhatsApp({
     phone,
+    name: full_name,
     kind: opts.kind,
     amount: opts.amount,
     balance: opts.balance,
@@ -191,3 +226,4 @@ export async function sendTxWhatsAppForUserId(opts: {
     occurredAt: opts.occurredAt,
   });
 }
+
