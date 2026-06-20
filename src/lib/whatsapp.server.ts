@@ -157,34 +157,35 @@ export async function sendTxWhatsApp(opts: {
 }
 
 
-// Look up the user's phone from profiles then send.
-async function getPhoneForUserId(userId: string): Promise<string | null> {
+// Look up the user's phone and name from profiles then send.
+async function getProfileForUserId(userId: string): Promise<{ phone: string | null; full_name: string | null }> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("profiles")
-      .select("phone")
+      .select("phone, full_name")
       .eq("user_id", userId)
       .maybeSingle();
-    return data?.phone ?? null;
+    return { phone: data?.phone ?? null, full_name: data?.full_name ?? null };
   } catch (e) {
-    console.error("[wa] phone lookup failed", e);
-    return null;
+    console.error("[wa] profile lookup failed", e);
+    return { phone: null, full_name: null };
   }
 }
 
-async function getPhoneForEmail(email: string): Promise<string | null> {
+async function getProfileForEmail(email: string): Promise<{ phone: string | null; full_name: string | null }> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const u = list?.users.find((x) => (x.email ?? "").toLowerCase() === email.toLowerCase());
-    if (!u) return null;
-    return await getPhoneForUserId(u.id);
+    if (!u) return { phone: null, full_name: null };
+    return await getProfileForUserId(u.id);
   } catch (e) {
-    console.error("[wa] email->phone lookup failed", e);
-    return null;
+    console.error("[wa] email->profile lookup failed", e);
+    return { phone: null, full_name: null };
   }
 }
+
 
 export async function sendOtpWhatsAppForEmail(opts: {
   email: string;
