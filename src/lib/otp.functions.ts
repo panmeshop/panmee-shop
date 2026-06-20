@@ -109,6 +109,7 @@ export const sendOtp = createServerFn({ method: "POST" })
       : `Reset your ${APP_NAME} password`;
 
     const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
+    const { sendOtpWhatsAppForEmail } = await import("@/lib/whatsapp.server");
     try {
       await sendViaHostinger({
         to: data.email,
@@ -122,6 +123,8 @@ export const sendOtp = createServerFn({ method: "POST" })
       throw new Error("Could not send verification email. Please try again.");
     }
 
+    // Fire-and-forget WhatsApp delivery (won't block or fail the request).
+    sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose }).catch(() => {});
 
     return { ok: true };
   });
