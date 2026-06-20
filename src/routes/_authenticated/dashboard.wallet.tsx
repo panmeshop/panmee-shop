@@ -156,10 +156,10 @@ function WalletPage() {
   }, [search.mid]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-5xl mx-auto w-full">
+    <div className="flex flex-col h-full max-w-5xl mx-auto w-full">
       {/* Sticky header area: title + banner */}
-      <div className="px-6 md:px-8 pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-4">Wallet</h1>
+      <div className="px-4 sm:px-6 md:px-8 pt-4 sm:pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 sm:mb-4">Wallet</h1>
         {loading ? (
           <Skeleton className="h-40 rounded-2xl" />
         ) : (
