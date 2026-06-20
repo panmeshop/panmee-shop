@@ -113,22 +113,29 @@ export async function sendTxWhatsApp(opts: {
   const greeting = opts.name ? `Dear ${opts.name}` : "Dear User";
 
   if (opts.kind === "credit") {
-    const msg =
-`${greeting}
-
-Payment Successful
-
-Amount: ₹${fmtAmount(opts.amount)}
-${opts.balance != null ? `\nBalance: ₹${fmtAmount(opts.balance)}\n` : "\n"}Order ID: ${opts.reference}
-
-Your wallet has been credited successfully.
-
-Thank you for using 
-
-${BRAND_NAME}`;
-    await sendText(to, msg);
+    const lines = [
+      greeting,
+      "",
+      "Payment Successful",
+      "",
+      `Amount: ₹${fmtAmount(opts.amount)}`,
+    ];
+    if (opts.balance != null) {
+      lines.push("");
+      lines.push(`Balance: ₹${fmtAmount(opts.balance)}`);
+    }
+    lines.push("");
+    lines.push(`Order ID: ${opts.reference}`);
+    lines.push("");
+    lines.push("Your wallet has been credited successfully.");
+    lines.push("");
+    lines.push("Thank you for using");
+    lines.push("");
+    lines.push(BRAND_NAME);
+    await sendText(to, lines.join("\n"));
     return;
   }
+
 
   const title =
     opts.kind === "refund" ? "Refund Processed" : "Wallet Debited";
