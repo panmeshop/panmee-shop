@@ -194,5 +194,11 @@ export const resetPassword = createServerFn({ method: "POST" })
     if (updErr) throw new Error(updErr.message);
 
     await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
+
+    // Notify user on WhatsApp that their password was changed (fire-and-forget).
+    import("@/lib/whatsapp.server")
+      .then((m) => m.sendPasswordChangedWhatsAppForEmail(data.email))
+      .catch(() => {});
+
     return { ok: true };
   });
