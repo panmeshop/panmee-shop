@@ -123,8 +123,14 @@ export const sendOtp = createServerFn({ method: "POST" })
       throw new Error("Could not send verification email. Please try again.");
     }
 
-    // Fire-and-forget WhatsApp delivery (won't block or fail the request).
-    sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose }).catch(() => {});
+    // Await WhatsApp delivery — in serverless Workers, pending fetches are killed
+    // when the handler returns, so fire-and-forget silently drops the message.
+    // The helper swallows its own errors so it never throws here.
+    try {
+      await sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose });
+    } catch (e) {
+      console.error("[otp-wa] send failed", e);
+    }
 
     return { ok: true };
   });
