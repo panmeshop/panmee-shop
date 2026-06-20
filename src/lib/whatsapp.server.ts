@@ -100,6 +100,7 @@ ${COMPANY_LINE}`;
 
 export async function sendTxWhatsApp(opts: {
   phone?: string | null;
+  name?: string | null;
   kind: WaTxKind;
   amount: number;
   balance?: number;
@@ -109,8 +110,27 @@ export async function sendTxWhatsApp(opts: {
 }) {
   const to = normalizeNumber(opts.phone);
   if (!to) return;
+  const greeting = opts.name ? `Dear ${opts.name}` : "Dear User";
+
+  if (opts.kind === "credit") {
+    const msg =
+`${greeting}
+
+Payment Successful
+
+Amount: ₹${fmtAmount(opts.amount)}
+${opts.balance != null ? `\nBalance: ₹${fmtAmount(opts.balance)}\n` : "\n"}Order ID: ${opts.reference}
+
+Your wallet has been credited successfully.
+
+Thank you for using 
+
+${BRAND_NAME}`;
+    await sendText(to, msg);
+    return;
+  }
+
   const title =
-    opts.kind === "credit" ? "Wallet Credited" :
     opts.kind === "refund" ? "Refund Processed" : "Wallet Debited";
   const sign = opts.kind === "debit" ? "-" : "+";
   const when = fmtDate(opts.occurredAt ?? new Date());
@@ -128,6 +148,7 @@ export async function sendTxWhatsApp(opts: {
   lines.push(COMPANY_LINE);
   await sendText(to, lines.join("\n"));
 }
+
 
 // Look up the user's phone from profiles then send.
 async function getPhoneForUserId(userId: string): Promise<string | null> {
