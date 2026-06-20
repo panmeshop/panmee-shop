@@ -76,11 +76,10 @@ This OTP is valid for 10 minutes.
 
 Do not share it with anyone.
 
-Team
-
-${BRAND_NAME}`;
+Team ${BRAND_NAME}`;
   await sendText(to, msg);
 }
+
 
 
 export async function sendPasswordChangedWhatsApp(opts: { phone?: string | null }) {
