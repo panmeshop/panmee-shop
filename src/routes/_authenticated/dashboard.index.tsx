@@ -32,8 +32,8 @@ function Home() {
   }, []);
 
   return (
-    <div className="p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
-      <h1 className="text-2xl font-extrabold text-slate-900 mb-6">Dashboard</h1>
+    <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
+      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4 sm:mb-6">Dashboard</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         {loading ? (
