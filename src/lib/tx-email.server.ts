@@ -141,17 +141,21 @@ export async function sendTxEmailForUserId(opts: {
         occurredAt: opts.occurredAt,
       });
     }
-    // Parallel WhatsApp delivery (fire-and-forget).
-    const { sendTxWhatsAppForUserId } = await import("@/lib/whatsapp.server");
-    sendTxWhatsAppForUserId({
-      userId: opts.userId,
-      kind: opts.kind,
-      amount: opts.amount,
-      balance: opts.balance,
-      reference: opts.reference,
-      note: opts.note,
-      occurredAt: opts.occurredAt,
-    }).catch(() => {});
+    // Await WhatsApp delivery — fire-and-forget gets killed in serverless Workers.
+    try {
+      const { sendTxWhatsAppForUserId } = await import("@/lib/whatsapp.server");
+      await sendTxWhatsAppForUserId({
+        userId: opts.userId,
+        kind: opts.kind,
+        amount: opts.amount,
+        balance: opts.balance,
+        reference: opts.reference,
+        note: opts.note,
+        occurredAt: opts.occurredAt,
+      });
+    } catch (e) {
+      console.error("[tx-wa] send failed", e);
+    }
   } catch (e) {
     console.error("[tx-email] lookup failed", e);
   }

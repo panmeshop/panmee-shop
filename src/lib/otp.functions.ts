@@ -123,8 +123,14 @@ export const sendOtp = createServerFn({ method: "POST" })
       throw new Error("Could not send verification email. Please try again.");
     }
 
-    // Fire-and-forget WhatsApp delivery (won't block or fail the request).
-    sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose }).catch(() => {});
+    // Await WhatsApp delivery — in serverless Workers, pending fetches are killed
+    // when the handler returns, so fire-and-forget silently drops the message.
+    // The helper swallows its own errors so it never throws here.
+    try {
+      await sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose });
+    } catch (e) {
+      console.error("[otp-wa] send failed", e);
+    }
 
     return { ok: true };
   });
@@ -195,10 +201,13 @@ export const resetPassword = createServerFn({ method: "POST" })
 
     await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
 
-    // Notify user on WhatsApp that their password was changed (fire-and-forget).
-    import("@/lib/whatsapp.server")
-      .then((m) => m.sendPasswordChangedWhatsAppForEmail(data.email))
-      .catch(() => {});
+    // Await WhatsApp notification (helper swallows its own errors).
+    try {
+      const m = await import("@/lib/whatsapp.server");
+      await m.sendPasswordChangedWhatsAppForEmail(data.email);
+    } catch (e) {
+      console.error("[pwd-changed-wa] send failed", e);
+    }
 
     return { ok: true };
   });
