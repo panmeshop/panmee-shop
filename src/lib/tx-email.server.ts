@@ -130,17 +130,28 @@ export async function sendTxEmailForUserId(opts: {
     const { data, error } = await supabaseAdmin.auth.admin.getUserById(opts.userId);
     if (error || !data?.user?.email) {
       console.warn("[tx-email] no email for user", opts.userId, error);
-      return;
+    } else {
+      await sendTxEmail({
+        toEmail: data.user.email,
+        kind: opts.kind,
+        amount: opts.amount,
+        balance: opts.balance,
+        reference: opts.reference,
+        note: opts.note,
+        occurredAt: opts.occurredAt,
+      });
     }
-    await sendTxEmail({
-      toEmail: data.user.email,
+    // Parallel WhatsApp delivery (fire-and-forget).
+    const { sendTxWhatsAppForUserId } = await import("@/lib/whatsapp.server");
+    sendTxWhatsAppForUserId({
+      userId: opts.userId,
       kind: opts.kind,
       amount: opts.amount,
       balance: opts.balance,
       reference: opts.reference,
       note: opts.note,
       occurredAt: opts.occurredAt,
-    });
+    }).catch(() => {});
   } catch (e) {
     console.error("[tx-email] lookup failed", e);
   }
