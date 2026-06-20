@@ -164,7 +164,7 @@ function AdminPage() {
   if (allowed !== true) {
     // Skeleton — non-admins ko bhi same loading dikhega, fir silently /dashboard pe redirect
     return (
-      <div className="p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
+      <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
         <div className="h-7 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="h-32 bg-gray-200 rounded-xl animate-pulse" />
         <div className="h-64 bg-gray-200 rounded-xl animate-pulse" />
@@ -173,7 +173,7 @@ function AdminPage() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-6xl mx-auto">
+    <div className="p-4 sm:p-6 md:p-8 space-y-8 max-w-6xl mx-auto">
       <div>
         <h1 className="text-2xl font-extrabold text-[#104e3d]">Admin Panel</h1>
         <p className="text-sm text-gray-600">Wallets adjust karo aur PAN charge manage karo.</p>

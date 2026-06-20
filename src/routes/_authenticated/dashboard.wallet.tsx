@@ -156,21 +156,21 @@ function WalletPage() {
   }, [search.mid]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-5xl mx-auto w-full">
+    <div className="flex flex-col h-full max-w-5xl mx-auto w-full">
       {/* Sticky header area: title + banner */}
-      <div className="px-6 md:px-8 pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-4">Wallet</h1>
+      <div className="px-4 sm:px-6 md:px-8 pt-4 sm:pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 sm:mb-4">Wallet</h1>
         {loading ? (
           <Skeleton className="h-40 rounded-2xl" />
         ) : (
           <div
-            className="rounded-2xl p-6 text-white shadow-lg relative overflow-hidden"
+            className="rounded-2xl p-4 sm:p-6 text-white shadow-lg relative overflow-hidden"
             style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
           >
             <div className="text-xs uppercase tracking-wider opacity-80">Available Balance</div>
             <div className="mt-1 flex items-center gap-2">
-              <IndianRupee className="w-7 h-7" />
-              <span className="text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
+              <IndianRupee className="w-6 h-6 sm:w-7 sm:h-7" />
+              <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
             </div>
             <button
               onClick={() => setOpen(true)}
@@ -184,7 +184,7 @@ function WalletPage() {
       </div>
 
       {/* Scrollable history */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-6 md:px-8 pb-8">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pb-8">
         {pending.length > 0 && (
           <div className="mb-6">
             <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">

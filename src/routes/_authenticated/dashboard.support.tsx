@@ -18,7 +18,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 function SupportPage() {
   return (
-    <div className="p-6 md:p-10">
+    <div className="p-4 sm:p-6 md:p-10">
       <div className="max-w-xl mx-auto">
         <h1
           className="text-2xl md:text-3xl font-extrabold mb-2"

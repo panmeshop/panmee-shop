@@ -68,10 +68,10 @@ function PanFinder() {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-3xl mx-auto animate-in fade-in duration-500">
-      <h1 className="text-2xl font-extrabold text-slate-900 mb-6">PAN Finder</h1>
+    <div className="p-4 sm:p-6 md:p-8 max-w-3xl mx-auto animate-in fade-in duration-500">
+      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4 sm:mb-6">PAN Finder</h1>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 md:p-8">
         <label className="block text-sm font-semibold text-slate-800 mb-2 text-center">
           Aadhaar Number
         </label>

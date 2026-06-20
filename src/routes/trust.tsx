@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function TrustPage() {
   return (
     <div className="min-h-screen bg-[#eaf3ee]">
-      <div className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
+      <div className="max-w-3xl mx-auto p-4 sm:p-6 md:p-10 space-y-6">
         <header>
           <Link to="/" className="text-sm text-[#104e3d] hover:underline">← Home</Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#104e3d] mt-3">
