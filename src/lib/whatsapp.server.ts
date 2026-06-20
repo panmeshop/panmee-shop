@@ -59,25 +59,29 @@ export async function sendWhatsAppRaw(opts: { phone?: string | null; message: st
 
 export async function sendOtpWhatsApp(opts: {
   phone?: string | null;
+  name?: string | null;
   code: string;
   purpose: "login" | "reset";
 }) {
   const to = normalizeNumber(opts.phone);
   if (!to) return;
-  const title = opts.purpose === "login" ? "Login Verification" : "Password Reset";
+  const purposeLabel = opts.purpose === "login" ? "Login" : "Reset";
+  const greeting = opts.name ? `Dear ${opts.name}` : "Dear User";
   const msg =
-`*${BRAND_NAME} — ${title}*
+`${greeting}
 
-Your OTP: *${opts.code}*
-Valid for 10 minutes.
+Your ${purposeLabel} OTP is: ${opts.code}
 
-Do not share this code with anyone.
-If you didn't request it, please ignore.
+This OTP is valid for 10 minutes.
 
-— ${BRAND_NAME}
-${COMPANY_LINE}`;
+Do not share it with anyone.
+
+Team
+
+${BRAND_NAME}`;
   await sendText(to, msg);
 }
+
 
 export async function sendPasswordChangedWhatsApp(opts: { phone?: string | null }) {
   const to = normalizeNumber(opts.phone);
