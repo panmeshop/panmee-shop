@@ -94,7 +94,7 @@ function PanList() {
   const hasFilters = !!(query || fromDate || toDate);
 
   return (
-    <div className="p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
+    <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
       <div className="sticky top-0 z-20 -mx-6 md:-mx-8 px-6 md:px-8 py-4 mb-4 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b border-slate-200">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-slate-900">PAN List</h1>
