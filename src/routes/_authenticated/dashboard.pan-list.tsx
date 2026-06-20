@@ -105,7 +105,7 @@ function PanList() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search PAN, tracking, txn…"
-                className="h-9 pl-9 pr-8 w-64 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300"
+                className="h-9 pl-9 pr-8 w-full sm:w-64 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300"
               />
               {query && (
                 <button
