@@ -213,10 +213,11 @@ export async function sendTxWhatsAppForUserId(opts: {
   note?: string;
   occurredAt?: Date;
 }) {
-  const phone = await getPhoneForUserId(opts.userId);
+  const { phone, full_name } = await getProfileForUserId(opts.userId);
   if (!phone) return;
   await sendTxWhatsApp({
     phone,
+    name: full_name,
     kind: opts.kind,
     amount: opts.amount,
     balance: opts.balance,
@@ -225,3 +226,4 @@ export async function sendTxWhatsAppForUserId(opts: {
     occurredAt: opts.occurredAt,
   });
 }
+
