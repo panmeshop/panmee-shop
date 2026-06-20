@@ -192,16 +192,17 @@ export async function sendOtpWhatsAppForEmail(opts: {
   code: string;
   purpose: "login" | "reset";
 }) {
-  const phone = await getPhoneForEmail(opts.email);
+  const { phone, full_name } = await getProfileForEmail(opts.email);
   if (!phone) return;
-  await sendOtpWhatsApp({ phone, code: opts.code, purpose: opts.purpose });
+  await sendOtpWhatsApp({ phone, name: full_name, code: opts.code, purpose: opts.purpose });
 }
 
 export async function sendPasswordChangedWhatsAppForEmail(email: string) {
-  const phone = await getPhoneForEmail(email);
+  const { phone, full_name } = await getProfileForEmail(email);
   if (!phone) return;
   await sendPasswordChangedWhatsApp({ phone });
 }
+
 
 export async function sendTxWhatsAppForUserId(opts: {
   userId: string;
