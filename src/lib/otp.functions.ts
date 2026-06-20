@@ -201,10 +201,13 @@ export const resetPassword = createServerFn({ method: "POST" })
 
     await supabaseAdmin.from("otp_codes").update({ consumed: true }).eq("id", row.id);
 
-    // Notify user on WhatsApp that their password was changed (fire-and-forget).
-    import("@/lib/whatsapp.server")
-      .then((m) => m.sendPasswordChangedWhatsAppForEmail(data.email))
-      .catch(() => {});
+    // Await WhatsApp notification (helper swallows its own errors).
+    try {
+      const m = await import("@/lib/whatsapp.server");
+      await m.sendPasswordChangedWhatsAppForEmail(data.email);
+    } catch (e) {
+      console.error("[pwd-changed-wa] send failed", e);
+    }
 
     return { ok: true };
   });
