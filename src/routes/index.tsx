@@ -237,7 +237,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     e.preventDefault();
     setError(null); setOk(null);
     if (!agree) return setError("Please accept T&C and Privacy Policy.");
-    if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit mobile number.");
+    if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit whatsapp number.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
     if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
@@ -274,11 +274,11 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <Field label="Name" compact>
         <input className={compactInputCls} placeholder="Enter Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
       </Field>
-      <Field label="Mobile No." compact>
+      <Field label="WhatsApp No." compact>
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-700 font-medium pointer-events-none select-none">+91</span>
           <input className={compactInputCls + " pl-12"} inputMode="numeric" maxLength={10}
-            placeholder="10-digit mobile number" value={mobile}
+            placeholder="10-digit whatsapp number" value={mobile}
             onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
             pattern="\d{10}" required />
         </div>
