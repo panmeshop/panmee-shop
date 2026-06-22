@@ -44,7 +44,7 @@ function PanFinder() {
       if (res.reused) {
         setResult({ kind: "reused", txnRef: res.txnRef });
       } else if (res.status === "success") {
-        setResult({ kind: "success", pan: res.pan || "", tracking: res.tracking || res.txnRef, txnRef: res.txnRef });
+        setResult({ kind: "success", pan: res.pan || "", tracking: res.tracking || res.txnRef, txnRef: res.txnRef, source: res.source === "cache" ? "cache" : "api" });
       } else if (res.status === "rejected") {
         setResult({ kind: "rejected", message: res.message || "No PAN record found. Amount refunded to your wallet.", txnRef: res.txnRef });
       } else {
