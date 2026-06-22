@@ -98,8 +98,19 @@ function PanFinder() {
 
         {result?.kind === "success" && (
           <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="flex items-center gap-2 text-emerald-700 font-bold">
-              <BadgeCheck className="w-5 h-5" /> PAN Found
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-emerald-700 font-bold">
+                <BadgeCheck className="w-5 h-5" /> PAN Found
+              </div>
+              {result.source === "cache" ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                  CACHED
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+                  LIVE API
+                </span>
+              )}
             </div>
             <div className="mt-4">
               <div className="text-xs uppercase tracking-wider text-slate-500 mb-1">PAN Number</div>
