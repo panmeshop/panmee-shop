@@ -116,6 +116,7 @@ export const panSearch = createServerFn({ method: "POST" })
             status: "success" as const,
             pan: cached.pan,
             tracking: effectiveTxnRef,
+            source: "cache" as const,
           };
         }
       }
