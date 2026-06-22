@@ -106,14 +106,7 @@ export const panSearch = createServerFn({ method: "POST" })
               reference: effectiveTxnRef,
               note: "PAN Finder search (cache)",
             });
-      } catch {}
-      // Fire-and-forget: backup row to Google Sheet for future cache hits.
-      if (pan) {
-        try {
-          const { appendPanRow } = await import("@/lib/pan-sheet.server");
-          void appendPanRow({ aadhaar: data.aadhaar, pan, email: userEmail, txnRef: effectiveTxnRef });
-        } catch {}
-      }
+          } catch {}
           return {
             ok: true,
             searchId,
