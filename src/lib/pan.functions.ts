@@ -76,53 +76,8 @@ export const panSearch = createServerFn({ method: "POST" })
       };
     }
 
-    const userEmail: string = (context as any)?.claims?.email ?? "";
 
-    // 1b. Cache lookup — check Google Sheet first; if hit, skip provider.
-    try {
-      const { lookupPanByAadhaar } = await import("@/lib/pan-sheet.server");
-      const cached = await lookupPanByAadhaar(data.aadhaar);
-      if (cached?.pan) {
-        const { error: completeErr } = await supabase.rpc("pan_search_complete", {
-          p_search_id: searchId,
-          p_pan: cached.pan,
-          p_tracking: effectiveTxnRef,
-          p_response: { source: "cache" },
-        });
-        if (!completeErr) {
-          const successBalance = Number(row.balance ?? 0);
-          try {
-            const { data: srow } = await supabase
-              .from("pan_searches")
-              .select("amount")
-              .eq("id", searchId)
-              .maybeSingle();
-            const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
-            void sendTxEmailForUserId({
-              userId: (context as any).userId,
-              kind: "debit",
-              amount: Number(srow?.amount ?? 0),
-              balance: successBalance,
-              reference: effectiveTxnRef,
-              note: "PAN Finder search (cache)",
-            });
-          } catch {}
-          return {
-            ok: true,
-            searchId,
-            txnRef: effectiveTxnRef,
-            balance: successBalance,
-            reused: false,
-            status: "success" as const,
-            pan: cached.pan,
-            tracking: effectiveTxnRef,
-            source: "cache" as const,
-          };
-        }
-      }
-    } catch (e) {
-      console.error("[panSearch] cache lookup error:", (e as Error).message);
-    }
+
 
     // 2. Provider call
     const apiKey = process.env.PANMANAGER_API_KEY;
