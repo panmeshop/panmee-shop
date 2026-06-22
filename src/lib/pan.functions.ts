@@ -215,6 +215,7 @@ export const panSearch = createServerFn({ method: "POST" })
         status: "success" as const,
         pan,
         tracking,
+        source: "api" as const,
       };
     }
 
