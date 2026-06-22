@@ -15,6 +15,18 @@ function headers() {
   };
 }
 
+function getSheetId(): string {
+  const raw = (process.env.PAN_BACKUP_SHEET_ID || "").trim();
+  if (!raw) throw new Error("PAN_BACKUP_SHEET_ID not set");
+
+  // Accept either the raw spreadsheet ID or a full Google Sheets URL.
+  // A full URL contains `/` characters, which breaks the gateway path and returns a 400 HTML page.
+  const fromUrl = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)?.[1];
+  const sheetId = fromUrl || raw.split(/[?#]/)[0];
+  if (!/^[a-zA-Z0-9-_]+$/.test(sheetId)) throw new Error("PAN_BACKUP_SHEET_ID must be a Google Sheet ID or URL");
+  return sheetId;
+}
+
 // In-memory cache of Aadhaar -> PAN, refreshed at most every 60s.
 let cache: { at: number; map: Map<string, string> } | null = null;
 const TTL_MS = 60_000;
@@ -23,8 +35,7 @@ async function loadSheet(): Promise<Map<string, string>> {
   const now = Date.now();
   if (cache && now - cache.at < TTL_MS) return cache.map;
 
-  const sheetId = process.env.PAN_BACKUP_SHEET_ID;
-  if (!sheetId) throw new Error("PAN_BACKUP_SHEET_ID not set");
+  const sheetId = getSheetId();
 
   const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${TAB}!B2:C?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE`;
   const res = await fetch(url, { headers: headers() });
@@ -71,8 +82,7 @@ export async function appendPanRow(args: {
   txnRef: string;
 }): Promise<void> {
   try {
-    const sheetId = process.env.PAN_BACKUP_SHEET_ID;
-    if (!sheetId) throw new Error("PAN_BACKUP_SHEET_ID not set");
+    const sheetId = getSheetId();
 
     const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${TAB}!A:E:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
     const body = {
