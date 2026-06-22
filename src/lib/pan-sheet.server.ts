@@ -41,6 +41,7 @@ async function loadSheet(): Promise<Map<string, string>> {
     if (/^\d{12}$/.test(aadhaar) && pan) map.set(aadhaar, pan);
   }
   cache = { at: now, map };
+  console.log(`[pan-sheet] loadSheet: rawRows=${rows.length}, validRows=${map.size}`);
   return map;
 }
 
@@ -48,6 +49,7 @@ export async function lookupPanByAadhaar(aadhaar: string): Promise<{ pan: string
   try {
     const map = await loadSheet();
     const pan = map.get(aadhaar);
+    console.log(`[pan-sheet] lookup ${aadhaar.slice(-4)}: ${pan ? "HIT" : "MISS"} (mapSize=${map.size})`);
     return pan ? { pan } : null;
   } catch (e) {
     console.error("[pan-sheet] lookup error:", (e as Error).message);
@@ -81,9 +83,11 @@ export async function appendPanRow(args: {
       const text = await res.text().catch(() => "");
       throw new Error(`Sheets append failed ${res.status}: ${text.slice(0, 200)}`);
     }
+    console.log(`[pan-sheet] append OK aadhaar=${args.aadhaar.slice(-4)} pan=${args.pan}`);
     // Update in-memory cache so subsequent reads see the new row immediately.
     if (cache) cache.map.set(args.aadhaar, args.pan.toUpperCase());
   } catch (e) {
     console.error("[pan-sheet] append error:", (e as Error).message);
+    throw e; // bubble up so caller knows the row didn't land
   }
 }
