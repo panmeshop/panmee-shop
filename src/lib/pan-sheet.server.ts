@@ -41,6 +41,7 @@ async function loadSheet(): Promise<Map<string, string>> {
     if (/^\d{12}$/.test(aadhaar) && pan) map.set(aadhaar, pan);
   }
   cache = { at: now, map };
+  console.log(`[pan-sheet] loadSheet: rawRows=${rows.length}, validRows=${map.size}`);
   return map;
 }
 
@@ -48,6 +49,7 @@ export async function lookupPanByAadhaar(aadhaar: string): Promise<{ pan: string
   try {
     const map = await loadSheet();
     const pan = map.get(aadhaar);
+    console.log(`[pan-sheet] lookup ${aadhaar.slice(-4)}: ${pan ? "HIT" : "MISS"} (mapSize=${map.size})`);
     return pan ? { pan } : null;
   } catch (e) {
     console.error("[pan-sheet] lookup error:", (e as Error).message);
