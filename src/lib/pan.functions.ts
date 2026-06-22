@@ -154,17 +154,7 @@ export const panSearch = createServerFn({ method: "POST" })
           note: "PAN Finder search",
         });
       } catch {}
-      // Backup row to Google Sheet for future cache hits.
-      // MUST await — Cloudflare Worker terminates pending promises after response,
-      // so fire-and-forget gets cancelled and the row never lands in the sheet.
-      if (pan) {
-        try {
-          const { appendPanRow } = await import("@/lib/pan-sheet.server");
-          await appendPanRow({ aadhaar: data.aadhaar, pan, email: userEmail, txnRef: effectiveTxnRef });
-        } catch (e) {
-          console.error("[panSearch] sheet append failed:", (e as Error).message);
-        }
-      }
+
       return {
         ok: true,
         searchId,
