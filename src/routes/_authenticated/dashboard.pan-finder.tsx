@@ -20,7 +20,7 @@ function newIdempotencyKey() {
 }
 
 type ResultState =
-  | { kind: "success"; pan: string; tracking: string; txnRef: string }
+  | { kind: "success"; pan: string; tracking: string; txnRef: string; source: "cache" | "api" }
   | { kind: "rejected"; message: string; txnRef: string }
   | { kind: "reused"; txnRef: string }
   | null;
