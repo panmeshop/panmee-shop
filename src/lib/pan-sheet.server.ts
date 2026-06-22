@@ -3,6 +3,7 @@
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_sheets/v4";
 const TAB = "pan_backup";
+const RANGE_TAB = `'${TAB}'`;
 
 function headers() {
   const lovableKey = process.env.LOVABLE_API_KEY;
@@ -37,7 +38,7 @@ async function loadSheet(): Promise<Map<string, string>> {
 
   const sheetId = getSheetId();
 
-  const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${TAB}!B2:C?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE`;
+  const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${RANGE_TAB}!B2:C?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE`;
   const res = await fetch(url, { headers: headers() });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
@@ -84,7 +85,7 @@ export async function appendPanRow(args: {
   try {
     const sheetId = getSheetId();
 
-    const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${TAB}!A:E:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
+    const url = `${GATEWAY}/spreadsheets/${sheetId}/values/${RANGE_TAB}!A:E:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
     const body = {
       values: [[istTimestamp(), args.aadhaar, args.pan, args.email || "", args.txnRef]],
     };
