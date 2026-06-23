@@ -55,33 +55,34 @@ function PasswordCard() {
   };
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-[#0f5d4a]/10 overflow-hidden">
-      <header className="px-5 py-4 border-b border-[#0f5d4a]/10 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full grid place-items-center text-white" style={{ background: BRAND }}>
-          <Lock className="w-4 h-4" />
+    <section className="bg-white rounded-xl shadow-sm border border-[#0f5d4a]/10 overflow-hidden">
+      <header className="px-4 py-2.5 border-b border-[#0f5d4a]/10 flex items-center gap-2.5">
+        <div className="w-7 h-7 rounded-full grid place-items-center text-white" style={{ background: BRAND }}>
+          <Lock className="w-3.5 h-3.5" />
         </div>
         <div>
-          <h2 className="font-extrabold text-[#0f3a2f]">Change Password</h2>
-          <p className="text-xs text-[#0f3a2f]/60">Use a strong password you don't use elsewhere.</p>
+          <h2 className="font-extrabold text-sm text-[#0f3a2f]">Change Password</h2>
+          <p className="text-[0.7rem] text-[#0f3a2f]/60 leading-none">Use a strong password you don't use elsewhere.</p>
         </div>
       </header>
-      <form onSubmit={submit} className="p-5 space-y-4">
+      <form onSubmit={submit} className="p-4 space-y-3">
         <Field label="Current password" value={current} onChange={setCurrent} type="password" autoComplete="current-password" />
         <Field label="New password" value={next} onChange={setNext} type="password" autoComplete="new-password" hint="At least 8 characters" />
         <Field label="Confirm new password" value={confirm} onChange={setConfirm} type="password" autoComplete="new-password" />
         <button
           type="submit"
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-white font-semibold disabled:opacity-60 cursor-pointer transition-all hover:brightness-110"
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-60 cursor-pointer transition-all hover:brightness-110"
           style={{ background: BRAND }}
         >
-          {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
+          {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <KeyRound className="w-3.5 h-3.5" />}
           {submitting ? "Updating..." : "Update password"}
         </button>
       </form>
     </section>
   );
 }
+
 
 function Field({ label, value, onChange, type = "text", autoComplete, hint }: {
   label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; hint?: string;
