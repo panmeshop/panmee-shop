@@ -110,7 +110,7 @@ function TelegramCard() {
 
   const load = async () => {
     try {
-      const s = await getStatus({ data: undefined as any });
+      const s = await getStatus();
       setStatus(s);
       return s;
     } catch {
