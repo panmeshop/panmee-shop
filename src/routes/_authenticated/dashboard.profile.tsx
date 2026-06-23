@@ -216,11 +216,11 @@ function StatusBadge({ state }: { state: "loading" | "linked" | "pending" | "off
     loading: { dot: "bg-slate-300", label: "Checking...", cls: "bg-slate-100 text-slate-600" },
     linked:  { dot: "bg-emerald-500 animate-pulse", label: "Live", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
     pending: { dot: "bg-amber-500 animate-pulse", label: "Waiting", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-    off:     { dot: "bg-slate-400", label: "Not connected", cls: "bg-slate-100 text-slate-600 border-slate-200" },
+    off:     { dot: "bg-slate-400", label: "Off", cls: "bg-slate-100 text-slate-600 border-slate-200" },
   }[state];
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${map.cls}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${map.dot}`} />
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.65rem] font-semibold border ${map.cls}`}>
+      <span className={`w-1 h-1 rounded-full ${map.dot}`} />
       {map.label}
     </span>
   );
@@ -228,18 +228,19 @@ function StatusBadge({ state }: { state: "loading" | "linked" | "pending" | "off
 
 function BenefitList() {
   const items = [
-    { icon: ShieldCheck, label: "Login & Password Reset OTPs" },
-    { icon: Wallet, label: "Wallet top-ups, debits & refunds" },
-    { icon: Bell, label: "Instant — delivered the moment they happen" },
+    { icon: ShieldCheck, label: "Login & Reset OTPs" },
+    { icon: Wallet, label: "Wallet transactions" },
+    { icon: Bell, label: "Instant delivery" },
   ];
   return (
-    <ul className="grid sm:grid-cols-3 gap-2">
+    <ul className="grid grid-cols-3 gap-1.5">
       {items.map((it) => (
-        <li key={it.label} className="flex items-start gap-2 p-3 rounded-lg bg-[#0f5d4a]/5 border border-[#0f5d4a]/10">
-          <it.icon className="w-4 h-4 text-[#0f5d4a] mt-0.5 shrink-0" />
-          <span className="text-xs font-medium text-[#0f3a2f]">{it.label}</span>
+        <li key={it.label} className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-[#0f5d4a]/5 border border-[#0f5d4a]/10">
+          <it.icon className="w-3 h-3 text-[#0f5d4a] shrink-0" />
+          <span className="text-[0.65rem] font-medium text-[#0f3a2f] leading-tight">{it.label}</span>
         </li>
       ))}
     </ul>
   );
 }
+
