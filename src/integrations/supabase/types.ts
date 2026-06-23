@@ -176,6 +176,42 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_links: {
+        Row: {
+          chat_id: number | null
+          created_at: string
+          first_name: string | null
+          link_token: string
+          linked_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          chat_id?: number | null
+          created_at?: string
+          first_name?: string | null
+          link_token: string
+          linked_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          chat_id?: number | null
+          created_at?: string
+          first_name?: string | null
+          link_token?: string
+          linked_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
