@@ -89,19 +89,20 @@ function Field({ label, value, onChange, type = "text", autoComplete, hint }: {
 }) {
   return (
     <label className="block">
-      <span className="text-sm font-semibold text-[#0f3a2f]">{label}</span>
+      <span className="text-xs font-semibold text-[#0f3a2f]">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
-        className="mt-1 w-full rounded-lg border border-[#0f5d4a]/20 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0f5d4a]/40"
+        className="mt-1 w-full rounded-lg border border-[#0f5d4a]/20 bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0f5d4a]/40"
         required
       />
-      {hint && <span className="block mt-1 text-xs text-[#0f3a2f]/55">{hint}</span>}
+      {hint && <span className="block mt-0.5 text-[0.7rem] text-[#0f3a2f]/55">{hint}</span>}
     </label>
   );
 }
+
 
 function TelegramCard() {
   const getStatus = useServerFn(getTelegramStatus);
