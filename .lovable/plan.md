@@ -1,52 +1,63 @@
-## Problem
-Same Aadhaar bar-bar search karne par hamesha "LIVE API" badge aata hai, "CACHED" nahi. Matlab sheet se lookup hit nahi ho raha.
+## Goal
+Sidebar mein naya **Profile** section add karna with:
+1. Password change (current → new → confirm)
+2. Telegram connect (one-time per user, deep-link + /start)
+3. Real-time Telegram notifications: Login/Signup OTP, Reset OTP, Wallet transactions
 
-## Root cause analysis
+Baki app ka koi UI/logic change nahi hoga — sirf addition.
 
-Code flow (`src/lib/pan.functions.ts` + `pan-sheet.server.ts`):
+## Bot details (user-provided)
+- Bot: `@PanmeShopBot`
+- Token: `8818919976:AAEPzLCvwzhlgz5Y1MIHW9ncQ1VIfXJudo8` → secret `TELEGRAM_BOT_TOKEN` mein store hoga
+- Webhook secret: `TELEGRAM_WEBHOOK_SECRET` (auto-generate)
 
-1. Pehli search → cache lookup → sheet empty → API call success → `void appendPanRow(...)` **fire-and-forget** (await nahi hai).
-2. Server function `return` ho jata hai, response client ko chala jata hai.
-3. Cloudflare Worker (TanStack Start runtime) response bhejne ke baad pending promises ko **terminate** kar deta hai — `ctx.waitUntil` ke bina background fetch beech mein cancel ho jata hai.
-4. Result: sheet mein row kabhi likhi hi nahi gayi → next search par sheet abhi bhi khaali → fir API hit → fir "LIVE API".
+## Database (1 migration)
+Naya table `public.telegram_links`:
+- `user_id uuid PK references auth.users`
+- `chat_id bigint unique not null`
+- `username text`, `first_name text`
+- `linked_at timestamptz default now()`
+- `link_token text unique` (pending state ke liye, /start payload)
+- `status text` ('pending' | 'linked')
+- RLS: user apna row read kar sake; insert/update server-side hi.
+- GRANT SELECT to authenticated, ALL to service_role.
 
-Saath mein in-memory `cache.map.set()` bhi update hota hai, lekin wo us Worker instance ke liye hai. Agla request prayah naya isolate par jata hai jahan cache fir se sheet padhta hai (jo abhi bhi empty hai).
+## Server functions (`src/lib/profile.functions.ts`)
+- `changePassword({ currentPassword, newPassword })` — middleware `requireSupabaseAuth`. Pehle current verify (re-signIn with email+currentPassword via admin or sign-in attempt), fir `supabaseAdmin.auth.admin.updateUserById`.
+- `getTelegramStatus()` → returns `{ status, chatId, username, linkUrl }`. Agar linked nahi to ek fresh `link_token` generate karke `pending` row insert kare aur `https://t.me/PanmeShopBot?start=<token>` return kare.
+- `unlinkTelegram()` (optional, future) — abhi skip.
 
-Iske alawa do chhoti possibilities:
-- `pan_backup` tab name match nahi karta (case-sensitive). Confirm karne ki zarurat.
-- Aadhaar column B mein number ke roop mein store ho gaya aur read par precision lose — 12-digit safe hai, par verify worth karne layak.
+## Server route (`src/routes/api/public/telegram/webhook.ts`)
+- POST handler, verify `X-Telegram-Bot-Api-Secret-Token` header against `TELEGRAM_WEBHOOK_SECRET`.
+- Parse update, agar `/start <token>` aaya to `telegram_links` mein us token wala pending row dhundo, `chat_id`, `username` fill karke `status='linked'` kar do, then bot ko welcome message bhejo.
+- Idempotent — already-linked chat_id ho to ignore.
 
-## Fix plan
+## Notification helper (`src/lib/telegram-notify.server.ts`)
+- `notifyUser(userId, text)` — `telegram_links` se chat_id le, Bot API `sendMessage` call. Fire-and-forget try/catch.
+- Hook into existing flows (no UI change):
+  - **OTP send**: jahan OTP send hota hai (`src/lib/otp.functions.ts`) — after SMS/email send, agar user linked hai to Telegram par bhi same OTP bhejo. Same format use karenge jo email mein hai.
+  - **Wallet transactions**: `wallet_topup_credit` aur `pan_search_debit/refund` ke baad existing email helper jaisa pattern — server fn mein await ke baad `notifyUser` call. Format: same as transaction email.
 
-### 1. `src/lib/pan.functions.ts`
-Provider-success branch mein append ko **await** karein (fire-and-forget hatayein), taaki Worker response bhejne se pehle row likh de:
-```ts
-if (pan) {
-  try {
-    const { appendPanRow } = await import("@/lib/pan-sheet.server");
-    await appendPanRow({ aadhaar: data.aadhaar, pan, email: userEmail, txnRef: effectiveTxnRef });
-  } catch {}
-}
-```
-(Email send fire-and-forget hi rehne dein — wo critical nahi.)
+## UI (`src/routes/_authenticated/dashboard.profile.tsx` — naya route)
+- Sidebar mein `dashboard.tsx` nav array mein new entry `{ to: '/dashboard/profile', label: 'Profile', icon: User }` add (sirf ek line — koi other change nahi).
+- Page do clean sections:
+  1. **Change Password** card: 3 inputs (Current, New, Confirm), validation (min 8, match), submit button, SweetAlert success/error using existing `swal.ts`.
+  2. **Telegram** card:
+     - Status badge real-time: "Not connected" / "Pending — open Telegram & press Start" / "Connected as @username" — green dot.
+     - "Connect Telegram" button → opens `linkUrl` in new tab.
+     - Pending state mein 3-sec polling on `getTelegramStatus` jab tak `linked` na ho jaye (max 2 min), fir success swal.
+     - Connected card mein chat_id last-4 + linked-at timestamp, "What you'll receive" list (OTP, Reset OTP, Wallet txns).
+- Styling: existing `#104e3d` green theme, cards with `rounded-2xl`, `shadow-sm`, consistent with `dashboard.wallet.tsx` look. No global token changes.
 
-### 2. `src/lib/pan-sheet.server.ts` — diagnostics
-Temporary console.log add karein taaki agar abhi bhi miss ho to logs se confirm ho:
-- `loadSheet`: kitne rows mile (`map.size`).
-- `lookupPanByAadhaar`: hit/miss + aadhaar last 4 digits.
-- `appendPanRow`: HTTP status success/fail.
+## Secrets to add
+- `TELEGRAM_BOT_TOKEN` (via `add_secret` — user paste karega)
+- `TELEGRAM_BOT_USERNAME` = `PanmeShopBot` (hardcode in helper, no secret needed)
+- `TELEGRAM_WEBHOOK_SECRET` (auto-generate)
 
-### 3. Manual verification
-Fix deploy hone ke baad:
-- Ek nayi Aadhaar se search karein → "LIVE API" milna chahiye.
-- Google Sheet kholkar dekhein ki naya row aaya ya nahi (timestamp, aadhaar, PAN columns mein).
-- Wahi Aadhaar dobara search karein → ab "CACHED" badge aana chahiye.
-- Agar abhi bhi miss ho to server-function logs check karke `loadSheet rows=...` aur `lookup miss` messages se exact reason pakdein (tab name galat, ya read empty, etc.).
-
-### 4. Cleanup
-Verification ke baad diagnostic logs hata dein (ya `console.debug` rakhein) taaki noise na bane.
+## Webhook registration
+Migration ke baad sandbox se `setWebhook` curl run karenge pointing to `https://project--8d64e235-3585-4cc6-9351-c0da356183ff-dev.lovable.app/api/public/telegram/webhook` with secret_token header. Production publish ke baad dobara published URL ke liye.
 
 ## Out of scope
-- Cache TTL change.
-- Admin stats UI (user already declined).
-- Sheet schema change.
+- Existing PAN Finder, Wallet, Admin pages — koi badlav nahi
+- Email/SMS flows — chalti rahengi same, Telegram sirf parallel mirror
+- Group/channel support, message templates editor
