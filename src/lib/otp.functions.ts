@@ -132,6 +132,14 @@ export const sendOtp = createServerFn({ method: "POST" })
       console.error("[otp-wa] send failed", e);
     }
 
+    // Mirror OTP to Telegram if user has linked their account (best effort)
+    try {
+      const { notifyEmail, tplOtp } = await import("@/lib/telegram.server");
+      await notifyEmail(data.email, tplOtp(code, data.purpose));
+    } catch (e) {
+      console.error("[otp-tg] send failed", e);
+    }
+
     return { ok: true };
   });
 
@@ -207,6 +215,14 @@ export const resetPassword = createServerFn({ method: "POST" })
       await m.sendPasswordChangedWhatsAppForEmail(data.email);
     } catch (e) {
       console.error("[pwd-changed-wa] send failed", e);
+    }
+
+    // Telegram alert (best effort)
+    try {
+      const { notifyEmail, tplPasswordChanged } = await import("@/lib/telegram.server");
+      await notifyEmail(data.email, tplPasswordChanged());
+    } catch (e) {
+      console.error("[pwd-changed-tg] send failed", e);
     }
 
     return { ok: true };
