@@ -156,6 +156,19 @@ export async function sendTxEmailForUserId(opts: {
     } catch (e) {
       console.error("[tx-wa] send failed", e);
     }
+    // Mirror to Telegram (best effort)
+    try {
+      const { notifyUser, tplTx } = await import("@/lib/telegram.server");
+      await notifyUser(opts.userId, tplTx({
+        kind: opts.kind,
+        amount: opts.amount,
+        balance: opts.balance,
+        reference: opts.reference,
+        note: opts.note,
+      }));
+    } catch (e) {
+      console.error("[tx-tg] send failed", e);
+    }
   } catch (e) {
     console.error("[tx-email] lookup failed", e);
   }
