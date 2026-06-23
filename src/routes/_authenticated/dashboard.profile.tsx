@@ -154,30 +154,30 @@ function TelegramCard() {
   const linked = status?.status === "linked";
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-[#0f5d4a]/10 overflow-hidden">
-      <header className="px-5 py-4 border-b border-[#0f5d4a]/10 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full grid place-items-center text-white" style={{ background: "#229ED9" }}>
-            <Send className="w-4 h-4" />
+    <section className="bg-white rounded-xl shadow-sm border border-[#0f5d4a]/10 overflow-hidden">
+      <header className="px-4 py-2.5 border-b border-[#0f5d4a]/10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-full grid place-items-center text-white" style={{ background: "#229ED9" }}>
+            <Send className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h2 className="font-extrabold text-[#0f3a2f]">Telegram Notifications</h2>
-            <p className="text-xs text-[#0f3a2f]/60">Real-time alerts on your phone — connect once.</p>
+            <h2 className="font-extrabold text-sm text-[#0f3a2f]">Telegram Notifications</h2>
+            <p className="text-[0.7rem] text-[#0f3a2f]/60 leading-none">Real-time alerts on your phone — connect once.</p>
           </div>
         </div>
         <StatusBadge state={loading ? "loading" : linked ? "linked" : polling ? "pending" : "off"} />
       </header>
 
-      <div className="p-5 space-y-5">
+      <div className="p-4 space-y-3">
         {loading ? (
-          <div className="h-24 rounded-lg bg-[#0f5d4a]/5 animate-pulse" />
+          <div className="h-16 rounded-lg bg-[#0f5d4a]/5 animate-pulse" />
         ) : linked ? (
-          <div className="space-y-4">
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-[#0f5d4a]/5 border border-[#0f5d4a]/15">
-              <CheckCircle2 className="w-5 h-5 text-[#0f5d4a] mt-0.5" />
+          <div className="space-y-3">
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#0f5d4a]/5 border border-[#0f5d4a]/15">
+              <CheckCircle2 className="w-4 h-4 text-[#0f5d4a] mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[#0f3a2f]">Connected{status?.username ? ` as @${status.username}` : ""}</p>
-                <p className="text-xs text-[#0f3a2f]/60 mt-0.5">
+                <p className="text-sm font-semibold text-[#0f3a2f]">Connected{status?.username ? ` as @${status.username}` : ""}</p>
+                <p className="text-[0.7rem] text-[#0f3a2f]/60">
                   Chat ID ••••{String(status?.chatId ?? "").slice(-4)}
                   {status?.linkedAt && ` · linked ${new Date(status.linkedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
                 </p>
@@ -186,8 +186,8 @@ function TelegramCard() {
             <BenefitList />
           </div>
         ) : (
-          <div className="space-y-4">
-            <ol className="space-y-2 text-sm text-[#0f3a2f]/85">
+          <div className="space-y-3">
+            <ol className="space-y-1 text-xs text-[#0f3a2f]/85">
               <li><b>1.</b> Tap the button below to open our bot in Telegram.</li>
               <li><b>2.</b> Press <b>Start</b> in the chat.</li>
               <li><b>3.</b> Come back — this card will turn green automatically.</li>
@@ -195,12 +195,12 @@ function TelegramCard() {
             <button
               onClick={startConnect}
               disabled={polling}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-white font-semibold disabled:opacity-80 cursor-pointer transition-all hover:brightness-110"
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-80 cursor-pointer transition-all hover:brightness-110"
               style={{ background: "#229ED9" }}
             >
-              {polling ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {polling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               {polling ? "Waiting for Start in Telegram..." : "Open Telegram & Connect"}
-              {!polling && <ExternalLink className="w-3.5 h-3.5 opacity-80" />}
+              {!polling && <ExternalLink className="w-3 h-3 opacity-80" />}
             </button>
             <BenefitList />
           </div>
@@ -209,6 +209,7 @@ function TelegramCard() {
     </section>
   );
 }
+
 
 function StatusBadge({ state }: { state: "loading" | "linked" | "pending" | "off" }) {
   const map = {
