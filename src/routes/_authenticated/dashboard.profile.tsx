@@ -15,11 +15,11 @@ type TgStatus = Awaited<ReturnType<typeof getTelegramStatus>>;
 
 function ProfilePage() {
   return (
-    <div className="min-h-full bg-[#e3f1ea] p-4 md:p-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <div className="min-h-full bg-[#e3f1ea] p-3 md:p-5">
+      <div className="max-w-2xl mx-auto space-y-3">
         <header>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0f3a2f]">Profile</h1>
-          <p className="text-sm text-[#0f3a2f]/70 mt-1">Manage your security and notification channels.</p>
+          <h1 className="text-xl md:text-2xl font-extrabold text-[#0f3a2f]">Profile</h1>
+          <p className="text-xs text-[#0f3a2f]/70">Manage your security and notification channels.</p>
         </header>
 
         <PasswordCard />
@@ -28,6 +28,7 @@ function ProfilePage() {
     </div>
   );
 }
+
 
 function PasswordCard() {
   const change = useServerFn(changePassword);
