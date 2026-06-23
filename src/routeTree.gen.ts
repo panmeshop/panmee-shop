@@ -19,6 +19,7 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
 import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_authenticated/dashboard.support'
+import { Route as AuthenticatedDashboardProfileRouteImport } from './routes/_authenticated/dashboard.profile'
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
@@ -79,6 +80,12 @@ const AuthenticatedDashboardSupportRoute =
     path: '/support',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardProfileRoute =
+  AuthenticatedDashboardProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardPanListRoute =
   AuthenticatedDashboardPanListRouteImport.update({
     id: '/pan-list',
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -148,6 +156,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -168,6 +177,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
+  '/_authenticated/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
   '/_authenticated/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/profile'
     | '/dashboard/support'
     | '/dashboard/wallet'
     | '/lovable/email/suppression'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
+    | '/dashboard/profile'
     | '/dashboard/support'
     | '/dashboard/wallet'
     | '/lovable/email/suppression'
@@ -224,6 +236,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
+    | '/_authenticated/dashboard/profile'
     | '/_authenticated/dashboard/support'
     | '/_authenticated/dashboard/wallet'
     | '/lovable/email/suppression'
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSupportRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/profile': {
+      id: '/_authenticated/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof AuthenticatedDashboardProfileRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/pan-list': {
       id: '/_authenticated/dashboard/pan-list'
       path: '/pan-list'
@@ -375,6 +395,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
+  AuthenticatedDashboardProfileRoute: typeof AuthenticatedDashboardProfileRoute
   AuthenticatedDashboardSupportRoute: typeof AuthenticatedDashboardSupportRoute
   AuthenticatedDashboardWalletRoute: typeof AuthenticatedDashboardWalletRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
@@ -385,6 +406,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
     AuthenticatedDashboardPanListRoute: AuthenticatedDashboardPanListRoute,
+    AuthenticatedDashboardProfileRoute: AuthenticatedDashboardProfileRoute,
     AuthenticatedDashboardSupportRoute: AuthenticatedDashboardSupportRoute,
     AuthenticatedDashboardWalletRoute: AuthenticatedDashboardWalletRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
