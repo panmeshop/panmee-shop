@@ -280,7 +280,12 @@ function AdminPage() {
       {/* Users */}
       <section className="bg-white rounded-xl shadow-sm border p-5">
         <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-          <h2 className="font-bold text-[#104e3d]">Users & Wallets</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-bold text-[#104e3d]">Users & Wallets</h2>
+            <span className="bg-[#104e3d] text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+              {users.length}
+            </span>
+          </div>
           <div className="flex gap-2">
             <input
               value={search}
