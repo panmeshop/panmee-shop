@@ -278,26 +278,26 @@ function AdminPage() {
 
 
       {/* Users */}
-      <section className="bg-white rounded-xl shadow-sm border p-5">
-        <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+      <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
             <h2 className="font-bold text-[#104e3d]">Users & Wallets</h2>
             <span className="bg-[#104e3d] text-white text-xs font-semibold px-2 py-0.5 rounded-full">
               {users.length}
             </span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && load()}
               placeholder="Search name / email / phone"
-              className="border rounded-lg px-3 py-2 text-sm w-72"
+              className="border rounded-lg px-3 py-2 text-sm flex-1 sm:flex-initial sm:w-72 min-w-0"
             />
             <button
               onClick={load}
               disabled={loading}
-              className="bg-[#104e3d] text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
+              className="bg-[#104e3d] text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60 shrink-0"
             >
               {loading ? "Searching…" : "Search"}
             </button>
