@@ -143,7 +143,7 @@ function AuthPage() {
       </div>
 
       {/* RIGHT PANEL */}
-      <div className="flex-1 h-full flex items-center justify-center px-6 md:px-14 overflow-y-auto">
+      <div className="flex-1 h-full flex items-center justify-center px-4 sm:px-6 md:px-14 py-6 overflow-y-auto">
         <div className={mode === "register" ? "w-full max-w-md md:translate-x-8" : "w-full max-w-md"}>
           {mode === "register" && <RegisterForm onSwitch={() => setMode("login")} />}
           {mode === "login" && (
@@ -635,7 +635,7 @@ function OtpBoxes({ value, onChange, disabled }: { value: string[]; onChange: (v
   };
 
   return (
-    <div className="flex items-center justify-between gap-2" style={{ ["--brand" as any]: BRAND }}>
+    <div className="flex items-center justify-between gap-1.5 sm:gap-2" style={{ ["--brand" as any]: BRAND }}>
       {value.map((d, i) => (
         <input
           key={i}
@@ -664,7 +664,7 @@ function OtpBoxes({ value, onChange, disabled }: { value: string[]; onChange: (v
             onChange(next);
             refs.current[Math.min(text.length, 5)]?.focus();
           }}
-          className="w-12 h-14 text-center text-2xl font-bold rounded-lg border-2 border-slate-300 bg-white text-slate-900 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition disabled:opacity-60"
+          className="w-[14%] min-w-0 aspect-[3/4] max-h-14 text-center text-xl sm:text-2xl font-bold rounded-lg border-2 border-slate-300 bg-white text-slate-900 outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 transition disabled:opacity-60"
         />
       ))}
     </div>
