@@ -73,6 +73,11 @@ function DashboardLayout() {
               />
               <Icon className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
               <span className="relative z-10">{n.label}</span>
+              {"badge" in n && n.badge ? (
+                <span className="relative z-10 ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-400 text-[#104e3d] uppercase tracking-wide">
+                  {n.badge}
+                </span>
+              ) : null}
             </Link>
           );
         })}
