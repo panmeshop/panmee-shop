@@ -39,6 +39,7 @@ function DashboardLayout() {
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     { to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search },
+    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
     { to: "/dashboard/support", label: "Support", icon: Headset },
