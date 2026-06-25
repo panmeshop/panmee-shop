@@ -1,39 +1,34 @@
 ## Goal
-Make the entire app fully responsive across all device sizes (small phones like iPhone SE, standard phones, large phones, tablets, laptops, desktops) without changing any functionality, content, colors, or design language.
+Add a new "Pan Services" item to the dashboard sidebar (with a small "New" badge) that opens a new page showing two cards ("Update Number" and "Download PAN") styled like the home dashboard's StatCard, each with a "Free" badge and an action button that opens an external Protean link.
 
-## Scope
-Pure CSS/Tailwind class adjustments only. No logic changes, no new features, no content edits, no color/branding changes.
+## Changes
 
-## Pages to audit & fix
-1. `src/routes/index.tsx` — landing page
-2. `src/routes/trust.tsx`
-3. `src/routes/unsubscribe.tsx`
-4. `src/routes/_authenticated/dashboard.tsx` — sidebar/topbar shell
-5. `src/routes/_authenticated/dashboard.index.tsx` — home
-6. `src/routes/_authenticated/dashboard.wallet.tsx`
-7. `src/routes/_authenticated/dashboard.pan-finder.tsx`
-8. `src/routes/_authenticated/dashboard.pan-list.tsx` — table responsiveness
-9. `src/routes/_authenticated/dashboard.profile.tsx`
-10. `src/routes/_authenticated/dashboard.support.tsx`
-11. `src/routes/_authenticated/dashboard.admin.tsx` — tables/cards
+### 1. New route — `src/routes/_authenticated/dashboard.pan-services.tsx`
+- Path: `/dashboard/pan-services`
+- Layout: `p-4 sm:p-6 md:p-8 max-w-6xl mx-auto`, heading "Pan Services"
+- Grid of 2 cards (`grid-cols-1 md:grid-cols-2 gap-4`)
+- Card visual = same shape/animation as home `StatCard` but **white background** (border + shadow + hover lift + animated background blob), brand color `#0f5d4a` for text/icon accents
+- Each card contains:
+  - Icon + title
+  - Green "Free" pill (top-right or under title)
+  - Short one-line description
+  - Button "Open" (brand-green) that does `window.open(url, "_blank", "noopener,noreferrer")`
+- Card data:
+  - **Update Number** → `https://onlineservices.proteantech.in/paam/endUserAddressUpdate.html` (icon: `UserCog` / `Phone`)
+  - **Download PAN** → `https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html` (icon: `Download`)
 
-## Responsive rules applied
-- Fluid containers: replace fixed widths with `w-full max-w-*` + responsive padding (`px-3 sm:px-4 md:px-6 lg:px-8`).
-- Typography scales: `text-base sm:text-lg md:text-xl`, headings `text-xl sm:text-2xl md:text-3xl`.
-- Grids: stack on mobile, expand on `sm:`/`md:`/`lg:` (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`).
-- Header rows with text + widget: use `grid-cols-[minmax(0,1fr)_auto]` + `min-w-0` + `shrink-0` + `truncate` (per project pattern) so iPhone SE (320px) doesn't clip.
-- Tables: wrap in `overflow-x-auto` container so PAN list / admin tables scroll horizontally on phones without breaking layout.
-- Buttons/inputs: full-width on mobile (`w-full sm:w-auto`), tap-friendly heights preserved.
-- Sidebar drawer (already mobile-friendly) — verify breakpoints; keep desktop sidebar at `md:` and up.
-- Modals/sheets: ensure `max-h-[90vh] overflow-y-auto` and responsive width.
-- Images: `max-w-full h-auto`; hero images use responsive sizing.
-- Spacing: tighter on mobile (`p-3 sm:p-4 md:p-6`), avoid fixed margins that overflow.
+### 2. Sidebar — `src/routes/_authenticated/dashboard.tsx`
+- Add new nav entry between Wallet/PAN Finder area:
+  ```
+  { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" }
+  ```
+- Render the `badge` (when present) as a small pill on the right of the nav link: `ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-400 text-[#104e3d]` — matches sidebar palette, no other style changes.
 
 ## Out of scope
-- No copy changes, no color changes, no new components, no removed components.
-- No backend/server function changes, no DB changes.
-- No package installs.
+- No changes to home dashboard, other pages, colors, or animations.
+- No backend, no DB.
+- Links open in new tab; no auth, no tracking.
 
 ## Verification
-- `bun run build:dev` passes.
-- Spot-check key pages with Playwright at 320px (iPhone SE), 390px (iPhone 14), 768px (tablet), 1024px (laptop), 1440px (desktop) — screenshots to confirm no overflow/clipping.
+- Build passes (`bun run build:dev`).
+- Manual: sidebar shows "Pan Services" with "New" badge → click → page renders 2 white cards with "Free" pill → "Open" button opens correct Protean URL in a new tab.
