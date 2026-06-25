@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2 } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,7 @@ function DashboardLayout() {
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     { to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search },
+    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
     { to: "/dashboard/support", label: "Support", icon: Headset },
@@ -72,6 +73,11 @@ function DashboardLayout() {
               />
               <Icon className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
               <span className="relative z-10">{n.label}</span>
+              {"badge" in n && n.badge ? (
+                <span className="relative z-10 ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-400 text-[#104e3d] uppercase tracking-wide">
+                  {n.badge}
+                </span>
+              ) : null}
             </Link>
           );
         })}
