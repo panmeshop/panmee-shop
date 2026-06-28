@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Phone, Download, ExternalLink } from "lucide-react";
+import { Phone, Download, ExternalLink, FilePlus, FilePen } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-services")({
   component: PanServices,
