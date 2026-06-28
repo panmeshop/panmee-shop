@@ -1,7 +1,10 @@
-## Issue
-`admin_list_users` RPC has `LIMIT 100` hardcoded, so admin panel kabhi bhi 100 se zyada users nahi dikhayega.
+Replace the hero image on the login/register page with the uploaded WhatsApp PAN Card Finder banner.
 
-## Fix
-Migration to update `public.admin_list_users` function — `LIMIT 100` ko `LIMIT 1000` kar dena (Supabase ka default max). Baki function logic same rahega.
+Steps:
+1. Upload the uploaded image (WhatsApp_Image_2026-06-28_at_3.25.59_PM.jpeg) to Lovable CDN using `lovable-assets create`, creating `src/assets/login-hero.asset.json`.
+2. In `src/routes/index.tsx`:
+   - Replace the import `import heroImage from "@/assets/find-pan-hero.asset.json";` with the new asset import.
+   - Keep the exact same `<img>` position, sizing, classes, and animation (`animate-in fade-in zoom-in-95 duration-700`, `max-h-[420px]`, `object-contain`, `rounded-2xl`, `drop-shadow-2xl`).
+3. No other changes to the login/register page, forms, animations, colors, or layout.
 
-Koi frontend ya aur kahin change nahi.
+Acceptance: the new image displays in the left panel hero area exactly where the old image was, with identical styling and animation.
