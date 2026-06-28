@@ -21,6 +21,7 @@ const services = [
     url: "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html",
   },
   {
+    title: "New PAN Card",
     desc: "Apply for a new PAN card. No Aadhaar OTP or biometric required.",
     icon: FilePlus,
     url: "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html",
