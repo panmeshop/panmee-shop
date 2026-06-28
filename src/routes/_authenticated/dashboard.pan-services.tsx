@@ -19,6 +19,17 @@ const services = [
     desc: "Request and download your e-PAN instantly.",
     icon: Download,
     url: "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html",
+  {
+    title: "New PAN Card",
+    desc: "Apply for a new PAN card. No Aadhaar OTP or biometric required.",
+    icon: FilePlus,
+    url: "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html",
+  },
+  {
+    title: "Correction PAN Card",
+    desc: "Update or correct your existing PAN details. No Aadhaar OTP or biometric required.",
+    icon: FilePen,
+    url: "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html?cardType=Correction",
   },
 ];
 
