@@ -13,24 +13,32 @@ const services = [
     desc: "Update your mobile number / address linked to PAN.",
     icon: Phone,
     url: "https://onlineservices.proteantech.in/paam/endUserAddressUpdate.html",
+    badge: "Free",
+    badgeColor: "bg-emerald-100 text-emerald-700",
   },
   {
     title: "Download PAN",
     desc: "Request and download your e-PAN instantly.",
     icon: Download,
     url: "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html",
+    badge: "Free",
+    badgeColor: "bg-emerald-100 text-emerald-700",
   },
   {
     title: "New PAN Card",
     desc: "Apply for a new PAN card. No Aadhaar OTP or biometric required.",
     icon: FilePlus,
-    url: "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html",
+    url: "https://pancard.lovable.app",
+    badge: "₹150",
+    badgeColor: "bg-amber-100 text-amber-700",
   },
   {
     title: "Correction PAN Card",
     desc: "Update or correct your existing PAN details. No Aadhaar OTP or biometric required.",
     icon: FilePen,
-    url: "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html?cardType=Correction",
+    url: "https://pancard.lovable.app",
+    badge: "₹150",
+    badgeColor: "bg-amber-100 text-amber-700",
   },
 ];
 
@@ -66,8 +74,8 @@ function PanServices() {
                   </div>
                   <div className="text-base font-bold text-slate-900">{s.title}</div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase tracking-wide">
-                  Free
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${s.badgeColor}`}>
+                  {s.badge}
                 </span>
               </div>
 
