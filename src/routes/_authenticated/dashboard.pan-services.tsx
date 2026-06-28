@@ -74,8 +74,8 @@ function PanServices() {
                   </div>
                   <div className="text-base font-bold text-slate-900">{s.title}</div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase tracking-wide">
-                  Free
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${s.badgeColor}`}>
+                  {s.badge}
                 </span>
               </div>
 
