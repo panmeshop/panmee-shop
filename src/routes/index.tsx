@@ -93,7 +93,7 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PAN Finder — Verify PAN & Aadhaar" },
+      { title: "Instant Aadhar to Pan Finder" },
       { name: "description", content: "Find & verify PAN and Aadhaar details instantly." },
     ],
   }),
