@@ -140,6 +140,9 @@ function AuthPage() {
 
         <HeroPanel />
 
+        <div className="mt-4 flex justify-center">
+          <WhatsAppContact />
+        </div>
       </div>
 
       {/* RIGHT PANEL */}
