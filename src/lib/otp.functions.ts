@@ -3,8 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "Panme Shop";
 const COMPANY_LINE = "Panme Shop is a service operated by CashMax Solutions.";
-const SENDER_DOMAIN = "notify.panme.shop";
-const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
@@ -109,65 +107,16 @@ export const sendOtp = createServerFn({ method: "POST" })
       : `Reset your ${APP_NAME} password`;
 
     try {
-      // Get or create an unsubscribe token for this email (required by Lovable Email).
-      const normalized = data.email.toLowerCase();
-      let unsubscribeToken: string | undefined;
-      const { data: existing } = await supabaseAdmin
-        .from("email_unsubscribe_tokens")
-        .select("token, used_at")
-        .eq("email", normalized)
-        .maybeSingle();
-      if (existing && !existing.used_at) {
-        unsubscribeToken = existing.token;
-      } else if (!existing) {
-        const bytes = new Uint8Array(32);
-        crypto.getRandomValues(bytes);
-        const newToken = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-        await supabaseAdmin
-          .from("email_unsubscribe_tokens")
-          .upsert({ token: newToken, email: normalized }, { onConflict: "email", ignoreDuplicates: true });
-        const { data: stored } = await supabaseAdmin
-          .from("email_unsubscribe_tokens")
-          .select("token")
-          .eq("email", normalized)
-          .maybeSingle();
-        unsubscribeToken = stored?.token ?? newToken;
-      }
-
-      const messageId = crypto.randomUUID();
-      const idempotencyKey = `otp-${data.purpose}-${messageId}`;
-      const html = otpEmailHtml(code, data.purpose);
-      const text = `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`;
-
-      // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-      await (supabaseAdmin.from("email_send_log" as any) as any).insert({
-        message_id: messageId,
-        template_name: data.purpose === "login" ? "otp-login" : "otp-reset",
-        recipient_email: data.email,
-        status: "pending",
+      const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
+      await sendViaHostinger({
+        to: data.email,
+        subject,
+        html: otpEmailHtml(code, data.purpose),
+        text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+        fromName: APP_NAME,
       });
-
-      const { error: enqueueError } = await supabaseAdmin.rpc("enqueue_email" as any, {
-        queue_name: "transactional_emails",
-        payload: {
-          message_id: messageId,
-          to: data.email,
-          from: `${APP_NAME} <${FROM_EMAIL}>`,
-          sender_domain: SENDER_DOMAIN,
-          subject,
-          html,
-          text,
-          purpose: "transactional",
-          label: data.purpose === "login" ? "otp-login" : "otp-reset",
-          idempotency_key: idempotencyKey,
-          unsubscribe_token: unsubscribeToken,
-          queued_at: new Date().toISOString(),
-        },
-      });
-
-      if (enqueueError) throw new Error(enqueueError.message || "enqueue_failed");
     } catch (e: any) {
-      console.error("[otp-email] enqueue failed", { message: e?.message });
+      console.error("[otp-email] gmail send failed", { message: e?.message });
       throw new Error("Could not send verification email. Please try again.");
     }
 
