@@ -81,20 +81,7 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
               return new Response("credit_failed", { status: 500 });
             }
 
-            // Real-time receipt email — only on first successful credit.
-            const credited = Array.isArray(creditResult) ? creditResult[0] : null;
-            if (credited?.credited && credited?.user_id) {
-              const { sendTopupNotifyForUserId } = await import(
-                "@/lib/tx-notify.server"
-              );
-              await sendTopupNotifyForUserId({
-                userId: String(credited.user_id),
-                amount: Number(evt?.amount ?? 0),
-                balance: credited.balance != null ? Number(credited.balance) : undefined,
-                orderId: merchantOrderId,
-                paidAt: new Date(paidAt),
-              });
-            }
+            // Top-up confirmation notifications (WhatsApp/Telegram) disabled per user request.
 
             // (credit is idempotent: DB returns credited=false on repeat webhooks).
           } else if (event === "payment.failed" || event === "payment.expired") {
