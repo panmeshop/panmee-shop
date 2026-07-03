@@ -107,18 +107,58 @@ export const sendOtp = createServerFn({ method: "POST" })
       : `Reset your ${APP_NAME} password`;
 
     try {
-      const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
-      await sendViaHostinger({
-        to: data.email,
-        subject,
-        html: otpEmailHtml(code, data.purpose),
-        text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
-        fromName: APP_NAME,
-      });
+      const apiKey = process.env.LOVABLE_API_KEY;
+      if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
+
+      // Ensure an unsubscribe token exists for this recipient (required by Lovable Email).
+      const normalizedEmail = data.email;
+      let unsubscribeToken: string | undefined;
+      const { data: existingTok } = await supabaseAdmin
+        .from("email_unsubscribe_tokens")
+        .select("token, used_at")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+
+      if (existingTok && !existingTok.used_at) {
+        unsubscribeToken = existingTok.token;
+      } else if (!existingTok) {
+        const newTok = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+        await supabaseAdmin
+          .from("email_unsubscribe_tokens")
+          .upsert({ token: newTok, email: normalizedEmail }, { onConflict: "email", ignoreDuplicates: true });
+        const { data: stored } = await supabaseAdmin
+          .from("email_unsubscribe_tokens")
+          .select("token")
+          .eq("email", normalizedEmail)
+          .maybeSingle();
+        unsubscribeToken = stored?.token ?? newTok;
+      } else {
+        throw new Error("Recipient has unsubscribed");
+      }
+
+      const messageId = `otp-${data.purpose}-${normalizedEmail}-${Date.now()}`;
+      const { sendLovableEmail } = await import("@lovable.dev/email-js");
+      await sendLovableEmail(
+        {
+          message_id: messageId,
+          to: normalizedEmail,
+          from: `${APP_NAME} <noreply@notify.panme.shop>`,
+          sender_domain: "notify.panme.shop",
+          subject,
+          html: otpEmailHtml(code, data.purpose),
+          text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+          purpose: "transactional",
+          label: `otp-${data.purpose}`,
+          idempotency_key: messageId,
+          unsubscribe_token: unsubscribeToken,
+        } as any,
+        { apiKey, idempotencyKey: messageId }
+      );
     } catch (e: any) {
-      console.error("[otp-email] gmail send failed", { message: e?.message });
+      console.error("[otp-email] lovable send failed", { message: e?.message });
       throw new Error("Could not send verification email. Please try again.");
     }
+
 
     return { ok: true };
   });
