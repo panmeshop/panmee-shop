@@ -1,28 +1,22 @@
-## Problem
+## Goal
+Remove the OTP step from registration. Keep everything else identical to the previous flow.
 
-Register pe "Failed to issue code" isliye aa raha hai kyunki `public.otp_codes` table pe purana CHECK constraint hai:
+## Changes
 
-```
-CHECK (purpose = ANY (ARRAY['login', 'reset']))
-```
+**`src/routes/index.tsx` (register form only)**
+- Remove the two-step register flow (SEND OTP → OTP boxes → Verify & Register).
+- Restore single-step register: fields (Name, WhatsApp, Email, Password) + Cloudflare Turnstile + "Register" button.
+- On submit: verify Turnstile, then call `supabase.auth.signUp` directly (same as previous pre-OTP flow), then auto-redirect to login with email prefilled.
+- Remove register-specific OTP state, handlers, and imports (`sendOtpFn`/`verifyOtpFn`) from the register section only.
 
-Naya register flow `purpose = 'register'` insert karta hai → constraint violation → insert fail → line 87 pe hum "Failed to issue code" throw karte hain.
+**Login flow** — untouched (already email + password only).
 
-Server logs bhi dikha rahe hain koi Lovable email failure nahi hai — matlab email tak pahoncha hi nahi, insert step pe hi ruk gaya.
+**Forgot Password flow** — untouched (OTP stays exactly as-is).
 
-## Fix
+**`src/lib/otp.functions.ts`** — leave as-is (still used by forgot password). No backend/DB changes.
 
-Ek migration jo `otp_codes_purpose_check` constraint ko drop karke naya banaye jo `'register'` bhi allow kare:
+**No other changes**: WhatsApp, transaction emails, wallet, PAN services, sidebar, admin, styling — all untouched.
 
-```sql
-ALTER TABLE public.otp_codes DROP CONSTRAINT otp_codes_purpose_check;
-ALTER TABLE public.otp_codes
-  ADD CONSTRAINT otp_codes_purpose_check
-  CHECK (purpose = ANY (ARRAY['login'::text, 'reset'::text, 'register'::text]));
-```
-
-Bas itna hi. Koi code, UI, ya doosri table touch nahi hogi. Login aur forgot password same-to-same chalte rahenge.
-
-## Verify
-
-Register form fill karke SEND OTP dabao → OTP inbox me aana chahiye, "Failed to issue code" nahi.
+## Out of scope
+- No DB migration (the `register` purpose in `otp_codes` constraint can stay; harmless).
+- No changes to email templates, WhatsApp, or any other feature.
