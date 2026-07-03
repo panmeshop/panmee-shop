@@ -176,12 +176,13 @@ export const sendOtp = createServerFn({ method: "POST" })
   });
 
 export const verifyOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; code: string; purpose: "login" | "reset" }) => {
+  .inputValidator((d: { email: string; code: string; purpose: "login" | "reset" | "register" }) => {
     if (!d || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
     if (!/^\d{6}$/.test(d.code)) throw new Error("Enter the 6-digit code");
-    if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
+    if (d.purpose !== "login" && d.purpose !== "reset" && d.purpose !== "register") throw new Error("Invalid purpose");
     return { email: d.email.toLowerCase().trim(), code: d.code, purpose: d.purpose };
   })
+
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const code_hash = await sha256(data.code);
