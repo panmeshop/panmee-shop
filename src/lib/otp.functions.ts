@@ -63,6 +63,11 @@ export const sendOtp = createServerFn({ method: "POST" })
       if (error) throw new Error("Unable to verify email");
       const exists = list.users.some((u) => (u.email ?? "").toLowerCase() === data.email);
       if (!exists) throw new Error("No account found with this email.");
+    } else if (data.purpose === "register") {
+      const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (error) throw new Error("Unable to verify email");
+      const exists = list.users.some((u) => (u.email ?? "").toLowerCase() === data.email);
+      if (exists) throw new Error("Email already registered.");
     }
 
     const code = genCode();
@@ -81,11 +86,15 @@ export const sendOtp = createServerFn({ method: "POST" })
       .insert({ email: data.email, code_hash, purpose: data.purpose, expires_at });
     if (insErr) throw new Error("Failed to issue code");
 
-    const otpEmailHtml = (c: string, purpose: "login" | "reset") => {
-      const title = purpose === "login" ? "Your login verification code" : "Your password reset code";
-      const sub = purpose === "login"
-        ? "Use this code to complete your sign-in."
-        : "Use this code to reset your password.";
+    const otpEmailHtml = (c: string, purpose: "login" | "reset" | "register") => {
+      const title =
+        purpose === "login" ? "Your login verification code" :
+        purpose === "register" ? "Your registration verification code" :
+        "Your password reset code";
+      const sub =
+        purpose === "login" ? "Use this code to complete your sign-in." :
+        purpose === "register" ? "Use this code to complete your registration." :
+        "Use this code to reset your password.";
       return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6f5;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;">
   <div style="max-width:520px;margin:32px auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3ebe8;">
     <div style="background:linear-gradient(135deg,#0d4a3c,#0f5d4a 60%,#126a54);padding:22px 28px;color:#fff;">
@@ -103,9 +112,11 @@ export const sendOtp = createServerFn({ method: "POST" })
   </div></body></html>`;
     };
 
-    const subject = data.purpose === "login"
-      ? `Verify your sign-in to ${APP_NAME}`
-      : `Reset your ${APP_NAME} password`;
+    const subject =
+      data.purpose === "login" ? `Verify your sign-in to ${APP_NAME}` :
+      data.purpose === "register" ? `Verify your ${APP_NAME} registration` :
+      `Reset your ${APP_NAME} password`;
+
 
     try {
       const apiKey = process.env.LOVABLE_API_KEY;
