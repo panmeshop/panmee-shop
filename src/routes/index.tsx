@@ -252,9 +252,6 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
     setLoading(true);
     try {
-      if (TURNSTILE_SITE_KEY) {
-        await verifyCaptchaFn({ data: { turnstileToken } });
-      }
       await sendOtpFn({ data: { email, purpose: "register", turnstileToken: turnstileToken || undefined } });
       setOtp(["", "", "", "", "", ""]);
       setStep("otp");
