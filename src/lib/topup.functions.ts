@@ -259,10 +259,10 @@ export const verifyTopup = createServerFn({ method: "POST" })
 
             // Real-time receipt email — only on the first successful credit.
             if (credited?.credited) {
-              const { sendTopupReceiptForUserId } = await import(
-                "@/lib/topup-email.server"
+              const { sendTopupNotifyForUserId } = await import(
+                "@/lib/tx-notify.server"
               );
-              await sendTopupReceiptForUserId({
+              await sendTopupNotifyForUserId({
                 userId: String(credited.user_id ?? (context as any).userId),
                 amount: Number(body?.amount ?? row.amount),
                 balance: newBalance,
