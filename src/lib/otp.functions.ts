@@ -158,7 +158,7 @@ export const sendOtp = createServerFn({ method: "POST" })
           sender_domain: "notify.panme.shop",
           subject,
           html: otpEmailHtml(code, data.purpose),
-          text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+          text: `Your ${APP_NAME} verification code is ${code}. This code is valid for 10 minutes.`,
           purpose: "transactional",
           label: `otp-${data.purpose}`,
           idempotency_key: messageId,
