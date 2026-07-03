@@ -219,10 +219,14 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
   );
 }
 
-/* ---------------- REGISTER ---------------- */
+/* ---------------- REGISTER (with OTP) ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const verifyCaptchaFn = useServerFn(verifyCaptcha);
+  const sendOtpFn = useServerFn(sendOtp);
+  const verifyOtpFn = useServerFn(verifyOtp);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
+
+  const [step, setStep] = useState<"details" | "otp">("details");
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
@@ -231,12 +235,16 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const [agree, setAgree] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState<string | null>(null);
 
-  const submit = async (e: React.FormEvent) => {
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [resending, setResending] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const sendOtpStep = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null); setOk(null);
+    setError(null);
     if (!agree) return setError("Please accept T&C and Privacy Policy.");
+    if (!name.trim()) return setError("Enter your name.");
     if (!/^\d{10}$/.test(mobile)) return setError("Enter a valid 10-digit whatsapp number.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
@@ -247,28 +255,91 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       if (TURNSTILE_SITE_KEY) {
         await verifyCaptchaFn({ data: { turnstileToken } });
       }
+      await sendOtpFn({ data: { email, purpose: "register", turnstileToken: turnstileToken || undefined } });
+      setOtp(["", "", "", "", "", ""]);
+      setStep("otp");
+      setInfo(`We sent a 6-digit code to ${maskEmail(email)}`);
     } catch (err: any) {
-      setLoading(false);
       resetTurnstile();
-      return setError(err?.message || "Security check failed.");
+      setError(err?.message || "Failed to send code");
+    } finally {
+      setLoading(false);
     }
-    const metaData: Record<string, any> = { full_name: name, mobile };
-    const { error } = await supabase.auth.signUp({
-      email, password,
-      options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
-    });
-    // Always sign out — never auto-login after registration
-    await supabase.auth.signOut().catch(() => {});
-    setLoading(false);
-    if (error) { resetTurnstile(); swalError(error.message); return setError(error.message); }
-    setName(""); setMobile(""); setPassword("");
-    resetTurnstile();
-    await swalSuccess("Account created successfully! Please login to continue.");
-    onSwitch();
   };
 
+  const verifyAndRegister = async () => {
+    setError(null);
+    const code = otp.join("");
+    if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
+    setLoading(true);
+    try {
+      await verifyOtpFn({ data: { email, code, purpose: "register" } });
+      const metaData: Record<string, any> = { full_name: name, mobile };
+      const { error } = await supabase.auth.signUp({
+        email, password,
+        options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
+      });
+      // Never auto-login after registration
+      await supabase.auth.signOut().catch(() => {});
+      if (error) throw error;
+      setName(""); setMobile(""); setPassword(""); setOtp(["", "", "", "", "", ""]);
+      resetTurnstile();
+      await swalSuccess("Account created successfully! Please login to continue.");
+      onSwitch();
+    } catch (err: any) {
+      setError(err?.message || "Registration failed");
+      swalError(err?.message || "Registration failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resend = async () => {
+    setError(null); setInfo(null); setResending(true);
+    try {
+      await sendOtpFn({ data: { email, purpose: "register", turnstileToken: turnstileToken || undefined, resend: true } });
+      setOtp(["", "", "", "", "", ""]);
+      setInfo(`A new code was sent to ${maskEmail(email)}. The previous code no longer works.`);
+    } catch (err: any) {
+      setError(err?.message || "Failed to resend");
+    } finally { setResending(false); }
+  };
+
+  if (step === "otp") {
+    return (
+      <div style={{ ["--brand" as any]: BRAND }}>
+        <button type="button" onClick={() => { setStep("details"); setError(null); setInfo(null); }}
+          className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
+          <ArrowLeft className="w-4 h-4" /> Edit details
+        </button>
+        <h2 className="text-xl font-extrabold text-slate-900 mb-4">Verify your email</h2>
+        <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${maskEmail(email)}`}</p>
+
+        <OtpBoxes value={otp} onChange={setOtp} />
+
+        {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
+
+        <div className="mt-5 space-y-3">
+          <PrimaryBtn type="button" onClick={verifyAndRegister} disabled={loading || otp.join("").length !== 6}>
+            {loading ? "REGISTERING…" : "REGISTER"}
+          </PrimaryBtn>
+
+          <button type="button" onClick={resend} disabled={resending}
+            className="w-full h-11 rounded-md font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            style={{ backgroundColor: "#d6ece4", color: BRAND }}>
+            {resending ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : "Resend OTP"}
+          </button>
+
+          <p className="text-[11px] text-center text-slate-400 leading-relaxed">
+            Can't find the email? Check your <span className="bg-yellow-200 text-yellow-900 font-semibold px-1 rounded">Spam or Promotions folder</span>.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
+    <form onSubmit={sendOtpStep} style={{ ["--brand" as any]: BRAND }}>
       <h2 className="text-xl font-extrabold text-slate-900 mb-4">Register new account</h2>
 
       <Field label="Name" compact>
@@ -312,9 +383,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       )}
 
       {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
-      {ok && <div className="text-sm text-green-700 mb-3">{ok}</div>}
 
-      <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)} compact>{loading ? "PLEASE WAIT…" : "REGISTER"}</PrimaryBtn>
+      <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)} compact>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
 
       <div className="text-center text-sm mt-4 text-slate-700">
         Have an account?{" "}
@@ -324,13 +394,11 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   );
 }
 
-/* ---------------- LOGIN with OTP + Turnstile ---------------- */
+/* ---------------- LOGIN (email + password only) ---------------- */
 function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; onForgot: () => void; onSuccess: () => void }) {
-  const sendOtpFn = useServerFn(sendOtp);
-  const verifyOtpFn = useServerFn(verifyOtp);
+  const verifyCaptchaFn = useServerFn(verifyCaptcha);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
-  const [step, setStep] = useState<"creds" | "otp">("creds");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -338,137 +406,77 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // OTP step state
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
-  const [otpVerified, setOtpVerified] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
-
-  const sendOtpStep = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (password.length < 6) return setError("Enter a valid password.");
     if (TURNSTILE_SITE_KEY && !turnstileToken) return setError("Please complete the security check.");
     setLoading(true);
-    const { error: sErr } = await supabase.auth.signInWithPassword({ email, password });
-    if (sErr) { setLoading(false); return setError(sErr.message); }
-    await supabase.auth.signOut();
     try {
-      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined } });
-      setStep("otp");
-      setOtp(["", "", "", "", "", ""]);
-      setOtpVerified(false);
-      setInfo(`We sent a 6-digit code to ${maskEmail(email)}`);
-    } catch (err: any) {
-      setError(err?.message || "Failed to send code");
-    } finally { setLoading(false); }
-  };
-
-  const verifyAndLogin = async () => {
-    setError(null);
-    const code = otp.join("");
-    if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
-    setLoading(true);
-    try {
-      await verifyOtpFn({ data: { email, code, purpose: "login" } });
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      if (TURNSTILE_SITE_KEY) {
+        await verifyCaptchaFn({ data: { turnstileToken } });
+      }
+      const { error: sErr } = await supabase.auth.signInWithPassword({ email, password });
+      if (sErr) throw sErr;
       if (!keep) window.addEventListener("beforeunload", () => supabase.auth.signOut(), { once: true });
-      setOtpVerified(true);
       await swalSuccess("Login successful! Welcome back.");
       onSuccess();
     } catch (err: any) {
-      setError(err?.message || "Invalid code");
-      swalError(err?.message || "Invalid code");
-    } finally { setLoading(false); }
-  };
-
-  const resend = async () => {
-    setError(null); setInfo(null); setResending(true);
-    try {
-      await sendOtpFn({ data: { email, purpose: "login", turnstileToken: turnstileToken || undefined, resend: true } });
-      setOtp(["", "", "", "", "", ""]);
-      setOtpVerified(false);
-      setInfo(`A new code was sent to ${maskEmail(email)}. The previous code no longer works.`);
-    } catch (err: any) {
-      setError(err?.message || "Failed to resend");
-    } finally { setResending(false); }
+      resetTurnstile();
+      setError(err?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div style={{ ["--brand" as any]: BRAND }}>
       <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Sign in to Account</h2>
 
-      {step === "creds" && (
-        <form onSubmit={sendOtpStep}>
-          <Field label="Email">
-            <input type="email" className={inputCls} placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </Field>
-          <Field label="Password" right={
-            <button type="button" onClick={onForgot} className="text-sm font-semibold cursor-pointer" style={{ color: BRAND }}>
-              Forgot Password ?
-            </button>
-          }>
-            <div className="relative">
-              <input type={showPw ? "text" : "password"} className={inputCls + " pr-10"}
-                placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
-                {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-          </Field>
-
-          {TURNSTILE_SITE_KEY && (
-            <div className="mb-3 flex justify-center">
-              <div ref={widgetRef} />
-            </div>
-          )}
-
-          {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
-
-          <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
-
-          <div className="text-center text-sm mt-5 text-slate-700">New to PAN Finder?</div>
-          <button type="button" onClick={onSwitch} className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
-            style={{ backgroundColor: "#d6ece4", color: BRAND }}>
-            CREATE NEW ACCOUNT
+      <form onSubmit={submit}>
+        <Field label="Email">
+          <input type="email" className={inputCls} placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </Field>
+        <Field label="Password" right={
+          <button type="button" onClick={onForgot} className="text-sm font-semibold cursor-pointer" style={{ color: BRAND }}>
+            Forgot Password ?
           </button>
-        </form>
-      )}
-
-      {step === "otp" && (
-        <div>
-          <button type="button" onClick={() => { setStep("creds"); setError(null); setInfo(null); resetTurnstile(); }}
-            className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
-          <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${maskEmail(email)}`}</p>
-
-          <OtpBoxes value={otp} onChange={setOtp} disabled={otpVerified} />
-
-          {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
-
-          <div className="mt-5 space-y-3">
-            <PrimaryBtn type="button" onClick={verifyAndLogin} disabled={loading || otp.join("").length !== 6}>
-              {loading ? "LOGGING IN…" : "VERIFY & LOGIN"}
-            </PrimaryBtn>
-
-            <button type="button" onClick={resend} disabled={resending}
-              className="w-full h-11 rounded-md font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              style={{ backgroundColor: "#d6ece4", color: BRAND }}>
-              {resending ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : "Resend OTP"}
+        }>
+          <div className="relative">
+            <input type={showPw ? "text" : "password"} className={inputCls + " pr-10"}
+              placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer">
+              {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
-
-            <p className="text-[11px] text-center text-slate-400 leading-relaxed">
-              Can't find the email? Check your <span className="bg-yellow-200 text-yellow-900 font-semibold px-1 rounded">Spam or Promotions folder</span>.
-            </p>
           </div>
-        </div>
-      )}
+        </Field>
+
+        <label className="flex items-center gap-2 text-sm text-slate-700 mb-4 select-none cursor-pointer">
+          <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
+          Keep me signed in
+        </label>
+
+        {TURNSTILE_SITE_KEY && (
+          <div className="mb-3 flex justify-center">
+            <div ref={widgetRef} />
+          </div>
+        )}
+
+        {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
+
+        <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>{loading ? "LOGGING IN…" : "LOGIN"}</PrimaryBtn>
+
+        <div className="text-center text-sm mt-5 text-slate-700">New to PAN Finder?</div>
+        <button type="button" onClick={onSwitch} className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
+          style={{ backgroundColor: "#d6ece4", color: BRAND }}>
+          CREATE NEW ACCOUNT
+        </button>
+      </form>
     </div>
   );
 }
+
 
 /* ---------------- FORGOT PASSWORD ---------------- */
 function ForgotForm({ onBack, onSuccess }: { onBack: () => void; onSuccess: () => void }) {
