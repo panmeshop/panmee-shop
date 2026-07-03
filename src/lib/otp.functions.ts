@@ -108,36 +108,52 @@ export const sendOtp = createServerFn({ method: "POST" })
       ? `Verify your sign-in to ${APP_NAME}`
       : `Reset your ${APP_NAME} password`;
 
-    const { sendViaHostinger } = await import("@/lib/email/hostinger-smtp.server");
-    const { sendOtpWhatsAppForEmail } = await import("@/lib/whatsapp.server");
     try {
-      await sendViaHostinger({
-        to: data.email,
-        fromName: APP_NAME,
-        subject,
-        html: otpEmailHtml(code, data.purpose),
-        text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
-      });
+      const apiKey = process.env.LOVABLE_API_KEY;
+      if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
+
+      // Get or create an unsubscribe token for this email (required by Lovable Email).
+      const normalized = data.email.toLowerCase();
+      let unsubscribeToken: string | undefined;
+      const { data: existing } = await supabaseAdmin
+        .from("email_unsubscribe_tokens")
+        .select("token, used_at")
+        .eq("email", normalized)
+        .maybeSingle();
+      if (existing && !existing.used_at) {
+        unsubscribeToken = existing.token;
+      } else if (!existing) {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        const newToken = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+        await supabaseAdmin
+          .from("email_unsubscribe_tokens")
+          .upsert({ token: newToken, email: normalized }, { onConflict: "email", ignoreDuplicates: true });
+        const { data: stored } = await supabaseAdmin
+          .from("email_unsubscribe_tokens")
+          .select("token")
+          .eq("email", normalized)
+          .maybeSingle();
+        unsubscribeToken = stored?.token ?? newToken;
+      }
+
+      const { sendLovableEmail } = await import("@lovable.dev/email-js");
+      await sendLovableEmail(
+        {
+          to: data.email,
+          from: FROM_EMAIL,
+          sender_domain: SENDER_DOMAIN,
+          subject,
+          html: otpEmailHtml(code, data.purpose),
+          text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+          purpose: "transactional",
+          unsubscribe_token: unsubscribeToken,
+        },
+        { apiKey },
+      );
     } catch (e: any) {
-      console.error("[otp-email] smtp send failed", { message: e?.message, code: e?.code });
+      console.error("[otp-email] lovable send failed", { message: e?.message });
       throw new Error("Could not send verification email. Please try again.");
-    }
-
-    // Await WhatsApp delivery — in serverless Workers, pending fetches are killed
-    // when the handler returns, so fire-and-forget silently drops the message.
-    // The helper swallows its own errors so it never throws here.
-    try {
-      await sendOtpWhatsAppForEmail({ email: data.email, code, purpose: data.purpose });
-    } catch (e) {
-      console.error("[otp-wa] send failed", e);
-    }
-
-    // Mirror OTP to Telegram if user has linked their account (best effort)
-    try {
-      const { notifyEmail, tplOtp } = await import("@/lib/telegram.server");
-      await notifyEmail(data.email, tplOtp(code, data.purpose));
-    } catch (e) {
-      console.error("[otp-tg] send failed", e);
     }
 
     return { ok: true };
