@@ -144,8 +144,8 @@ export const panSearch = createServerFn({ method: "POST" })
           .select("amount")
           .eq("id", searchId)
           .maybeSingle();
-        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
-        void sendTxEmailForUserId({
+        const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+        await sendTxNotifyForUserId({
           userId: (context as any).userId,
           kind: "debit",
           amount: Number(srow?.amount ?? 0),
@@ -188,8 +188,8 @@ export const panSearch = createServerFn({ method: "POST" })
           .select("amount")
           .eq("id", searchId)
           .maybeSingle();
-        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
-        void sendTxEmailForUserId({
+        const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+        await sendTxNotifyForUserId({
           userId: (context as any).userId,
           kind: "refund",
           amount: Number(srow?.amount ?? 0),
@@ -231,8 +231,8 @@ export const panRefund = createServerFn({ method: "POST" })
           .select("amount, txn_ref")
           .eq("id", data.searchId)
           .maybeSingle();
-        const { sendTxEmailForUserId } = await import("@/lib/tx-email.server");
-        void sendTxEmailForUserId({
+        const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+        await sendTxNotifyForUserId({
           userId: (context as any).userId,
           kind: "refund",
           amount: Number(srow?.amount ?? 0),

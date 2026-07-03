@@ -84,10 +84,10 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
             // Real-time receipt email — only on first successful credit.
             const credited = Array.isArray(creditResult) ? creditResult[0] : null;
             if (credited?.credited && credited?.user_id) {
-              const { sendTopupReceiptForUserId } = await import(
-                "@/lib/topup-email.server"
+              const { sendTopupNotifyForUserId } = await import(
+                "@/lib/tx-notify.server"
               );
-              await sendTopupReceiptForUserId({
+              await sendTopupNotifyForUserId({
                 userId: String(credited.user_id),
                 amount: Number(evt?.amount ?? 0),
                 balance: credited.balance != null ? Number(credited.balance) : undefined,
