@@ -3,8 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_NAME = "Panme Shop";
 const COMPANY_LINE = "Panme Shop is a service operated by CashMax Solutions.";
-const SENDER_DOMAIN = "notify.panme.shop";
-const FROM_EMAIL = `noreply@${SENDER_DOMAIN}`;
 
 async function sha256(s: string) {
   const data = new TextEncoder().encode(s);
