@@ -257,19 +257,7 @@ export const verifyTopup = createServerFn({ method: "POST" })
             const credited = Array.isArray(creditRows) ? creditRows[0] : null;
             const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
 
-            // Real-time receipt email — only on the first successful credit.
-            if (credited?.credited) {
-              const { sendTopupNotifyForUserId } = await import(
-                "@/lib/tx-notify.server"
-              );
-              await sendTopupNotifyForUserId({
-                userId: String(credited.user_id ?? (context as any).userId),
-                amount: Number(body?.amount ?? row.amount),
-                balance: newBalance,
-                orderId: row.merchant_order_id,
-                paidAt: new Date(paidAt),
-              });
-            }
+            // Top-up confirmation notifications (WhatsApp/Telegram) disabled per user request.
 
             return {
               status: "paid",
