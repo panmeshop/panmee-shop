@@ -219,14 +219,11 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
   );
 }
 
-/* ---------------- REGISTER (with OTP) ---------------- */
+/* ---------------- REGISTER (no OTP) ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const verifyCaptchaFn = useServerFn(verifyCaptcha);
-  const sendOtpFn = useServerFn(sendOtp);
-  const verifyOtpFn = useServerFn(verifyOtp);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
-  const [step, setStep] = useState<"details" | "otp">("details");
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
@@ -236,11 +233,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
-  const [resending, setResending] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
-
-  const sendOtpStep = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!agree) return setError("Please accept T&C and Privacy Policy.");
@@ -252,38 +245,23 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
     setLoading(true);
     try {
-      await sendOtpFn({ data: { email, purpose: "register", turnstileToken: turnstileToken || undefined } });
-      setOtp(["", "", "", "", "", ""]);
-      setStep("otp");
-      setInfo(`We sent a 6-digit code to ${maskEmail(email)}`);
-    } catch (err: any) {
-      resetTurnstile();
-      setError(err?.message || "Failed to send code");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const verifyAndRegister = async () => {
-    setError(null);
-    const code = otp.join("");
-    if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code.");
-    setLoading(true);
-    try {
-      await verifyOtpFn({ data: { email, code, purpose: "register" } });
+      if (TURNSTILE_SITE_KEY) {
+        await verifyCaptchaFn({ data: { turnstileToken } });
+      }
       const metaData: Record<string, any> = { full_name: name, mobile };
-      const { error } = await supabase.auth.signUp({
+      const { error: sErr } = await supabase.auth.signUp({
         email, password,
         options: { data: metaData, emailRedirectTo: `${window.location.origin}/` },
       });
       // Never auto-login after registration
       await supabase.auth.signOut().catch(() => {});
-      if (error) throw error;
-      setName(""); setMobile(""); setPassword(""); setOtp(["", "", "", "", "", ""]);
+      if (sErr) throw sErr;
+      setName(""); setMobile(""); setPassword("");
       resetTurnstile();
       await swalSuccess("Account created successfully! Please login to continue.");
       onSwitch();
     } catch (err: any) {
+      resetTurnstile();
       setError(err?.message || "Registration failed");
       swalError(err?.message || "Registration failed");
     } finally {
@@ -291,52 +269,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     }
   };
 
-  const resend = async () => {
-    setError(null); setInfo(null); setResending(true);
-    try {
-      await sendOtpFn({ data: { email, purpose: "register", turnstileToken: turnstileToken || undefined, resend: true } });
-      setOtp(["", "", "", "", "", ""]);
-      setInfo(`A new code was sent to ${maskEmail(email)}. The previous code no longer works.`);
-    } catch (err: any) {
-      setError(err?.message || "Failed to resend");
-    } finally { setResending(false); }
-  };
-
-  if (step === "otp") {
-    return (
-      <div style={{ ["--brand" as any]: BRAND }}>
-        <button type="button" onClick={() => { setStep("details"); setError(null); setInfo(null); }}
-          className="flex items-center gap-1.5 text-sm font-semibold mb-4 cursor-pointer" style={{ color: BRAND }}>
-          <ArrowLeft className="w-4 h-4" /> Edit details
-        </button>
-        <h2 className="text-xl font-extrabold text-slate-900 mb-4">Verify your email</h2>
-        <p className="text-sm text-slate-700 mb-4">{info ?? `Enter the 6-digit code sent to ${maskEmail(email)}`}</p>
-
-        <OtpBoxes value={otp} onChange={setOtp} />
-
-        {error && <div className="text-sm text-red-600 mt-3">{error}</div>}
-
-        <div className="mt-5 space-y-3">
-          <PrimaryBtn type="button" onClick={verifyAndRegister} disabled={loading || otp.join("").length !== 6}>
-            {loading ? "REGISTERING…" : "REGISTER"}
-          </PrimaryBtn>
-
-          <button type="button" onClick={resend} disabled={resending}
-            className="w-full h-11 rounded-md font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            style={{ backgroundColor: "#d6ece4", color: BRAND }}>
-            {resending ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : "Resend OTP"}
-          </button>
-
-          <p className="text-[11px] text-center text-slate-400 leading-relaxed">
-            Can't find the email? Check your <span className="bg-yellow-200 text-yellow-900 font-semibold px-1 rounded">Spam or Promotions folder</span>.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={sendOtpStep} style={{ ["--brand" as any]: BRAND }}>
+    <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
       <h2 className="text-xl font-extrabold text-slate-900 mb-4">Register new account</h2>
 
       <Field label="Name" compact>
@@ -381,7 +315,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
       {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
 
-      <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)} compact>{loading ? "SENDING OTP…" : "SEND OTP"}</PrimaryBtn>
+      <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)} compact>{loading ? "REGISTERING…" : "REGISTER"}</PrimaryBtn>
 
       <div className="text-center text-sm mt-4 text-slate-700">
         Have an account?{" "}
@@ -390,6 +324,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     </form>
   );
 }
+
 
 /* ---------------- LOGIN (email + password only) ---------------- */
 function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; onForgot: () => void; onSuccess: () => void }) {
