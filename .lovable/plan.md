@@ -1,10 +1,15 @@
-Replace the hero image on the login/register page with the uploaded WhatsApp PAN Card Finder banner.
+**Problem found**
+- `notify.panme.shop` is verified and ready.
+- The current OTP send code is trying to use the Lovable email queue directly.
+- Your database does not currently have the required email queue functions/tables (`enqueue_email`, `email_send_log`, `suppressed_emails`), so the server logs show: `Could not find the function public.enqueue_email(...)`.
+- That is why users see: `Could not send verification email. Please try again.`
 
-Steps:
-1. Upload the uploaded image (WhatsApp_Image_2026-06-28_at_3.25.59_PM.jpeg) to Lovable CDN using `lovable-assets create`, creating `src/assets/login-hero.asset.json`.
-2. In `src/routes/index.tsx`:
-   - Replace the import `import heroImage from "@/assets/find-pan-hero.asset.json";` with the new asset import.
-   - Keep the exact same `<img>` position, sizing, classes, and animation (`animate-in fade-in zoom-in-95 duration-700`, `max-h-[420px]`, `object-contain`, `rounded-2xl`, `drop-shadow-2xl`).
-3. No other changes to the login/register page, forms, animations, colors, or layout.
+**Plan**
+1. Update only `src/lib/otp.functions.ts`.
+2. Replace the broken direct queue call with the existing working project email sender helper, so OTP emails go out through the already connected Gmail/Google Mail path.
+3. Keep the OTP UI, OTP code generation, database OTP storage, verification, reset password logic, and all other features unchanged.
+4. Verify by checking server logs after the change so the previous `enqueue_email` error is gone.
 
-Acceptance: the new image displays in the left panel hero area exactly where the old image was, with identical styling and animation.
+**Technical note**
+- I will not touch any database schema, auth flow, dashboard, PAN search, wallet, WhatsApp, Telegram, or transaction code.
+- The root cause is not the email domain DNS; it is missing Lovable queue infrastructure in the database while the OTP code is calling that queue.
