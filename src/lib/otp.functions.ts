@@ -109,9 +109,6 @@ export const sendOtp = createServerFn({ method: "POST" })
       : `Reset your ${APP_NAME} password`;
 
     try {
-      const apiKey = process.env.LOVABLE_API_KEY;
-      if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
-
       // Get or create an unsubscribe token for this email (required by Lovable Email).
       const normalized = data.email.toLowerCase();
       let unsubscribeToken: string | undefined;
@@ -137,22 +134,40 @@ export const sendOtp = createServerFn({ method: "POST" })
         unsubscribeToken = stored?.token ?? newToken;
       }
 
-      const { sendLovableEmail } = await import("@lovable.dev/email-js");
-      await sendLovableEmail(
-        {
+      const messageId = crypto.randomUUID();
+      const idempotencyKey = `otp-${data.purpose}-${messageId}`;
+      const html = otpEmailHtml(code, data.purpose);
+      const text = `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`;
+
+      // Log pending BEFORE enqueue so we have a record even if enqueue crashes
+      await supabaseAdmin.from("email_send_log").insert({
+        message_id: messageId,
+        template_name: data.purpose === "login" ? "otp-login" : "otp-reset",
+        recipient_email: data.email,
+        status: "pending",
+      });
+
+      const { error: enqueueError } = await supabaseAdmin.rpc("enqueue_email" as any, {
+        queue_name: "transactional_emails",
+        payload: {
+          message_id: messageId,
           to: data.email,
-          from: FROM_EMAIL,
+          from: `${APP_NAME} <${FROM_EMAIL}>`,
           sender_domain: SENDER_DOMAIN,
           subject,
-          html: otpEmailHtml(code, data.purpose),
-          text: `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`,
+          html,
+          text,
           purpose: "transactional",
+          label: data.purpose === "login" ? "otp-login" : "otp-reset",
+          idempotency_key: idempotencyKey,
           unsubscribe_token: unsubscribeToken,
+          queued_at: new Date().toISOString(),
         },
-        { apiKey },
-      );
+      });
+
+      if (enqueueError) throw new Error(enqueueError.message || "enqueue_failed");
     } catch (e: any) {
-      console.error("[otp-email] lovable send failed", { message: e?.message });
+      console.error("[otp-email] enqueue failed", { message: e?.message });
       throw new Error("Could not send verification email. Please try again.");
     }
 
