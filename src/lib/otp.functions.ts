@@ -140,7 +140,7 @@ export const sendOtp = createServerFn({ method: "POST" })
       const text = `Your ${APP_NAME} ${data.purpose === "login" ? "login" : "password reset"} verification code is ${code}. This code is valid for 10 minutes.`;
 
       // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-      await supabaseAdmin.from("email_send_log").insert({
+      await (supabaseAdmin.from("email_send_log" as any) as any).insert({
         message_id: messageId,
         template_name: data.purpose === "login" ? "otp-login" : "otp-reset",
         recipient_email: data.email,
