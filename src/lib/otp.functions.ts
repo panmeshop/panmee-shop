@@ -32,11 +32,12 @@ async function verifyTurnstile(token?: string) {
 
 
 export const sendOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; purpose: "login" | "reset"; turnstileToken?: string; resend?: boolean }) => {
+  .inputValidator((d: { email: string; purpose: "login" | "reset" | "register"; turnstileToken?: string; resend?: boolean }) => {
     if (!d || typeof d.email !== "string" || !EMAIL_RE.test(d.email)) throw new Error("Invalid email");
-    if (d.purpose !== "login" && d.purpose !== "reset") throw new Error("Invalid purpose");
+    if (d.purpose !== "login" && d.purpose !== "reset" && d.purpose !== "register") throw new Error("Invalid purpose");
     return { email: d.email.toLowerCase().trim(), purpose: d.purpose, turnstileToken: d.turnstileToken, resend: !!d.resend };
   })
+
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
