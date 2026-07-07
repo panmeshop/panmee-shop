@@ -25,9 +25,9 @@ export const adminListUsers = createServerFn({ method: "POST" })
   .inputValidator((d: { search?: string }) => ({ search: (d?.search ?? "").slice(0, 100) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { data: rows, error } = await (context as any).supabase.rpc("admin_list_users", {
-      p_search: data.search || null,
-    });
+    const { data: rows, error } = await (context as any).supabase
+      .rpc("admin_list_users", { p_search: data.search || null })
+      .limit(100000);
     if (error) throw new Error(error.message);
     return { users: rows ?? [] };
   });
