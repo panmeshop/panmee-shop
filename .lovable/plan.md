@@ -1,16 +1,7 @@
-## Fix: Admin users list capped at 1000
+Plan:
 
-**Problem:** Admin panel me sirf 1000 users tak dikh rahe hain, chahe zyada ho. RPC `admin_list_users` internally 5000 tak return karta hai, lekin Supabase PostgREST ka default max-rows 1000 hai, isliye response 1000 pe cut ho jata hai.
-
-**Fix (minimal, only this):**
-`src/lib/admin.functions.ts` → `adminListUsers` handler me RPC call pe `.limit(100000)` add karna, taaki PostgREST ka 1000-row cap override ho jaye.
-
-```ts
-const { data: rows, error } = await (context as any).supabase
-  .rpc("admin_list_users", { p_search: data.search || null })
-  .limit(100000);
-```
-
-Bas. Koi aur file, UI, ya logic touch nahi hoga.
-
-**Verify:** Admin panel refresh → saare users count sahi dikhega (badge me actual number).
+1. Update only the admin user listing path.
+2. Replace the current `adminListUsers` data fetch so it does not rely on the Supabase RPC row response that is being capped at 1000.
+3. Fetch all auth users in pages on the server after admin verification, then load matching wallet/profile data in safe batches and return the complete list to the existing admin UI.
+4. Keep the UI, payment, notification, email, wallet adjustment, PAN charge, and all other logic untouched.
+5. Verify the admin badge uses the full returned user list count instead of stopping at 1000.
