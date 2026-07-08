@@ -169,13 +169,17 @@ export const panSearch = createServerFn({ method: "POST" })
     }
 
     // Non-success → atomic refund
-    const reason =
+    const rawReason =
       providerJson?.message ??
       providerJson?.error ??
       `Provider returned non-success (HTTP ${providerStatusCode})`;
+    const reason = String(rawReason).replace(
+      /Sanjana Digital Service Tech Team/g,
+      "Panme Shop Tech Team",
+    );
     const { data: refundData } = await supabase.rpc("pan_search_refund", {
       p_search_id: searchId,
-      p_reason: String(reason).slice(0, 200),
+      p_reason: reason.slice(0, 200),
     });
     const refundRow = Array.isArray(refundData) ? refundData[0] : refundData;
 
@@ -195,7 +199,7 @@ export const panSearch = createServerFn({ method: "POST" })
           amount: Number(srow?.amount ?? 0),
           balance: finalBalance,
           reference: effectiveTxnRef + ":REFUND",
-          note: "PAN Finder refund · " + String(reason).slice(0, 80),
+          note: "PAN Finder refund · " + reason.slice(0, 80),
         });
       } catch {}
     }
@@ -206,7 +210,7 @@ export const panSearch = createServerFn({ method: "POST" })
       balance: finalBalance,
       reused: false,
       status: "rejected" as const,
-      message: String(reason).slice(0, 200),
+      message: reason.slice(0, 200),
     };
   });
 

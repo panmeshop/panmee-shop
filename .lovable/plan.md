@@ -1,7 +1,10 @@
-Plan:
+Only change: when the PAN Finder provider returns a failure response containing the message "Please contact our Sanjana Digital Service Tech Team", replace that exact text with "Please contact our Panme Shop Tech Team" before it is returned to the frontend and before it is stored in the refund reason.
 
-1. Update only the admin user listing path.
-2. Replace the current `adminListUsers` data fetch so it does not rely on the Supabase RPC row response that is being capped at 1000.
-3. Fetch all auth users in pages on the server after admin verification, then load matching wallet/profile data in safe batches and return the complete list to the existing admin UI.
-4. Keep the UI, payment, notification, email, wallet adjustment, PAN charge, and all other logic untouched.
-5. Verify the admin badge uses the full returned user list count instead of stopping at 1000.
+Implementation:
+- Edit src/lib/pan.functions.ts
+- In the provider non-success branch (after the provider API call, before building the refund reason and the returned message), check the provider response message for the exact text "Sanjana Digital Service Tech Team" and replace it with "Panme Shop Tech Team"
+- No other files, UI, logic, or constants will be changed
+
+Verification:
+- Run tsgo typecheck to confirm no TypeScript errors
+- Search the codebase to ensure no other "Sanjana" user-facing strings remain
