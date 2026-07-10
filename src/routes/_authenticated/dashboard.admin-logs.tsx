@@ -51,7 +51,15 @@ function AdminLogsPage() {
     setLoading(true);
     try {
       const r = await listFn();
-      setRows(r.rows);
+      const seen = new Set<string>();
+      const deduped: Row[] = [];
+      for (const row of r.rows) {
+        const key = row.aadhaar_last4 || row.aadhaar_full || row.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        deduped.push(row);
+      }
+      setRows(deduped);
     } catch (e: any) {
       Swal.fire({ icon: "error", title: "Error", text: e?.message || "Failed to load" });
     } finally {
