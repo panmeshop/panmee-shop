@@ -23,6 +23,7 @@ import { Route as AuthenticatedDashboardProfileRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardPanServicesRouteImport } from './routes/_authenticated/dashboard.pan-services'
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
+import { Route as AuthenticatedDashboardAdminLogsRouteImport } from './routes/_authenticated/dashboard.admin-logs'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -105,6 +106,12 @@ const AuthenticatedDashboardPanFinderRoute =
     path: '/pan-finder',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardAdminLogsRoute =
+  AuthenticatedDashboardAdminLogsRouteImport.update({
+    id: '/admin-logs',
+    path: '/admin-logs',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardAdminRoute =
   AuthenticatedDashboardAdminRouteImport.update({
     id: '/admin',
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
+  '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/dashboard/pan-services': typeof AuthenticatedDashboardPanServicesRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
+  '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/dashboard/pan-services': typeof AuthenticatedDashboardPanServicesRoute
@@ -184,6 +193,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
+  '/_authenticated/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
   '/_authenticated/dashboard/pan-services': typeof AuthenticatedDashboardPanServicesRoute
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/email/unsubscribe'
     | '/dashboard/admin'
+    | '/dashboard/admin-logs'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
     | '/dashboard/pan-services'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/dashboard/admin'
+    | '/dashboard/admin-logs'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
     | '/dashboard/pan-services'
@@ -246,6 +258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/email/unsubscribe'
     | '/_authenticated/dashboard/admin'
+    | '/_authenticated/dashboard/admin-logs'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
     | '/_authenticated/dashboard/pan-services'
@@ -373,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardPanFinderRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/admin-logs': {
+      id: '/_authenticated/dashboard/admin-logs'
+      path: '/admin-logs'
+      fullPath: '/dashboard/admin-logs'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminLogsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/admin': {
       id: '/_authenticated/dashboard/admin'
       path: '/admin'
@@ -413,6 +433,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
+  AuthenticatedDashboardAdminLogsRoute: typeof AuthenticatedDashboardAdminLogsRoute
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
   AuthenticatedDashboardPanServicesRoute: typeof AuthenticatedDashboardPanServicesRoute
@@ -425,6 +446,7 @@ interface AuthenticatedDashboardRouteChildren {
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
+    AuthenticatedDashboardAdminLogsRoute: AuthenticatedDashboardAdminLogsRoute,
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
     AuthenticatedDashboardPanListRoute: AuthenticatedDashboardPanListRoute,
     AuthenticatedDashboardPanServicesRoute:
