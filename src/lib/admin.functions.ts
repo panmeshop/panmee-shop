@@ -20,6 +20,22 @@ export const adminCheck = createServerFn({ method: "GET" })
     return { isAdmin: !!data };
   });
 
+export const adminListFailedToday = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_failed_searches_today");
+    if (error) throw new Error(error.message || "Failed to load logs");
+    return { rows: (data ?? []) as Array<{
+      id: string;
+      full_name: string;
+      phone: string;
+      aadhaar_full: string | null;
+      aadhaar_last4: string | null;
+      reason: string;
+      created_at: string;
+    }> };
+
 export const adminListUsers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { search?: string }) => ({ search: (d?.search ?? "").slice(0, 100) }))
