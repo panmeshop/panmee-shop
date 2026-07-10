@@ -19,9 +19,9 @@ type Row = {
   created_at: string;
 };
 
-function formatAadhaar(full: string | null, last4: string | null) {
-  if (full && /^\d{12}$/.test(full)) return `${full.slice(0, 4)} ${full.slice(4, 8)} ${full.slice(8, 12)}`;
+function formatAadhaar(_full: string | null, last4: string | null) {
   if (last4) return `XXXX XXXX ${last4}`;
+  if (_full && /^\d{12}$/.test(_full)) return `XXXX XXXX ${_full.slice(8, 12)}`;
   return "—";
 }
 
