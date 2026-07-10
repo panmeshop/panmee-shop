@@ -35,6 +35,9 @@ export const adminListFailedToday = createServerFn({ method: "GET" })
       reason: string;
       created_at: string;
     }> };
+  });
+
+
 
 export const adminListUsers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
