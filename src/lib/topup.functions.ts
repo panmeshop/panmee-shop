@@ -117,9 +117,13 @@ export const createTopup = createServerFn({ method: "POST" })
         (typeof body?.message === "string" && body.message) ||
         (typeof body?.msg === "string" && body.msg) ||
         `payment_gateway_error_${resp.status}`;
-      const missing = Array.isArray(body?.missingFields) && body.missingFields.length
-        ? ` (missing: ${body.missingFields.join(", ")})`
-        : "";
+      const missingFields = Array.isArray(body?.missingFields) ? body.missingFields.map(String) : [];
+      if (missingFields.includes("webhookUrl")) {
+        throw new Error(
+          "Payment gateway setup incomplete: webhook URL is missing in the PanManagerAI API Client dashboard. Set it to https://panme.shop/api/public/webhooks/panmanager",
+        );
+      }
+      const missing = missingFields.length ? ` (missing: ${missingFields.join(", ")})` : "";
       throw new Error(`${gatewayMsg}${missing}`);
     }
 
