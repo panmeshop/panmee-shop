@@ -58,16 +58,16 @@ export const sendOtp = createServerFn({ method: "POST" })
     }
     if (!skipCaptcha) await verifyTurnstile(data.turnstileToken);
 
-    if (data.purpose === "reset") {
-      const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (error) throw new Error("Unable to verify email");
-      const exists = list.users.some((u) => (u.email ?? "").toLowerCase() === data.email);
-      if (!exists) throw new Error("No account found with this email.");
-    } else if (data.purpose === "register") {
-      const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (error) throw new Error("Unable to verify email");
-      const exists = list.users.some((u) => (u.email ?? "").toLowerCase() === data.email);
-      if (exists) throw new Error("Email already registered.");
+    if (data.purpose === "reset" || data.purpose === "register") {
+      let exists = false;
+      for (let page = 1; page <= 50; page++) {
+        const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (error) throw new Error("Unable to verify email");
+        if (list.users.some((u) => (u.email ?? "").toLowerCase() === data.email)) { exists = true; break; }
+        if (list.users.length < 1000) break;
+      }
+      if (data.purpose === "reset" && !exists) throw new Error("No account found with this email.");
+      if (data.purpose === "register" && exists) throw new Error("Email already registered.");
     }
 
     const code = genCode();
