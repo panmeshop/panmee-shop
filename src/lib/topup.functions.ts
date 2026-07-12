@@ -81,6 +81,7 @@ export const createTopup = createServerFn({ method: "POST" })
           customer_name: customerName,
           customer_mobile: customerMobile,
           udf1: userId.slice(0, 25),
+          webhookUrl: "https://panme.shop/api/public/webhooks/panmanager",
           redirect_url: `https://panme.shop/dashboard/wallet?topup=success&mid=${merchantOrderId}`,
         }),
 

@@ -1,37 +1,46 @@
-## Plan
+## What I found
 
-1. **Confirm the required webhook URL**
-   - Use this exact URL in PanManagerAI / UPI Gateway API Client settings:
-     ```text
-     https://panme.shop/api/public/webhooks/panmanager
-     ```
+- The live server is still receiving PanManagerAI’s exact error:
+  ```text
+  403 API client configuration incomplete
+  missingFields: ["webhookUrl"]
+  ```
+- Your webhook endpoint itself is reachable: production logs show successful POSTs to:
+  ```text
+  https://panme.shop/api/public/webhooks/panmanager → 200
+  ```
+- So this is not a broken webhook route in the app. The gateway is rejecting order creation before payment starts because the API Client connected to the saved API key still reports `webhookUrl` missing.
 
-2. **Fix the PanManagerAI dashboard configuration**
-   - Open the PanManagerAI dashboard.
-   - Go to **API Clients**.
-   - Select the **same API Client** whose key/secret are saved in the app as `PANMANAGER_API_KEY` and `PANMANAGER_API_SECRET`.
-   - Fill the **Webhook URL** field with the URL above.
-   - Save changes.
-   - Also confirm the redirect/return URL is:
-     ```text
-     https://panme.shop/dashboard/wallet
-     ```
+## Why this can happen even after you set it
 
-3. **Verify merchant setup**
-   - Confirm the UPI merchant account is connected and active/green for that same API Client.
-   - If no UPI merchant is connected, create-order can still fail even when credentials are correct.
+Most likely one of these:
 
-4. **Retest Add Money**
-   - Try the Add Money flow again after saving the dashboard settings.
-   - If it still fails, the improved app error should now show the exact gateway message and missing field.
+1. The webhook URL was added to a different PanManagerAI API Client than the one whose key/secret are saved in this app.
+2. PanManagerAI requires the webhook URL in API Client settings, but also accepts/needs `webhookUrl` in the create-order request. Earlier we removed it to match the pasted docs, but the live gateway response still specifically asks for it.
+3. The app’s production deployment may still be using old saved credentials or an older build.
 
-5. **Optional app-side improvement if still needed**
-   - Add a clearer user-facing message when the gateway returns `missingFields: ["webhookUrl"]`, such as:
-     ```text
-     Payment gateway setup incomplete: webhook URL is missing in the PanManagerAI API Client dashboard.
-     ```
-   - This will not fix the gateway configuration by itself, but it will make the cause obvious in the app.
+## Fix plan
 
-## Technical note
+1. Re-add `webhookUrl` to the create-order payload while keeping all official doc fields intact.
+2. Keep `udf1` limited to 25 characters as required by PanManagerAI docs.
+3. Do not change UI, wallet logic, database, webhook handler, or any other app behavior.
+4. Validate TypeScript only.
+5. After deployment, retest Add Money. If the same error remains, the remaining cause is definitely the PanManagerAI API Client dashboard/credentials mismatch, not app code.
 
-The gateway is rejecting order creation before payment starts because its API Client record is missing `webhookUrl`. Since this value lives inside PanManagerAI’s dashboard, the app cannot set it at runtime unless the gateway provides an API endpoint for updating API Client configuration. The code can only surface the error clearly; the actual fix is saving the webhook URL on the correct API Client.
+## Exact intended payload
+
+```json
+{
+  "client_txn_id": "...",
+  "amount": "100",
+  "customer_name": "...",
+  "customer_mobile": "...",
+  "udf1": "first 25 chars of user id",
+  "webhookUrl": "https://panme.shop/api/public/webhooks/panmanager",
+  "redirect_url": "https://panme.shop/dashboard/wallet?topup=success&mid=..."
+}
+```
+
+## No other changes
+
+Only `src/lib/topup.functions.ts` will be updated.
