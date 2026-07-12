@@ -1,46 +1,24 @@
-## What I found
+## Revert payment gateway to AutoUPI
 
-- The live server is still receiving PanManagerAI’s exact error:
-  ```text
-  403 API client configuration incomplete
-  missingFields: ["webhookUrl"]
-  ```
-- Your webhook endpoint itself is reachable: production logs show successful POSTs to:
-  ```text
-  https://panme.shop/api/public/webhooks/panmanager → 200
-  ```
-- So this is not a broken webhook route in the app. The gateway is rejecting order creation before payment starts because the API Client connected to the saved API key still reports `webhookUrl` missing.
+Roll back the wallet top-up gateway to the original AutoUPI integration and remove all PanManagerAI gateway code. Keep the unrelated PanManagerAI **PAN-lookup** service (`src/lib/pan.functions.ts`) untouched — that is a different API, not the payment gateway.
 
-## Why this can happen even after you set it
+### Changes
 
-Most likely one of these:
+1. **`src/lib/topup.functions.ts`** — restore the pre-swap AutoUPI version (from commit before `4a69603`):
+   - `GATEWAY_BASE = "https://autoupi.lovable.app"`
+   - Use `AUTOUPI_API_KEY` (no api-secret needed)
+   - Webhook URL: `${origin}/api/public/webhooks/autoupi`
+   - Remove all PanManagerAI create-order fields, "webhook URL missing" error text, etc.
 
-1. The webhook URL was added to a different PanManagerAI API Client than the one whose key/secret are saved in this app.
-2. PanManagerAI requires the webhook URL in API Client settings, but also accepts/needs `webhookUrl` in the create-order request. Earlier we removed it to match the pasted docs, but the live gateway response still specifically asks for it.
-3. The app’s production deployment may still be using old saved credentials or an older build.
+2. **`src/routes/api/public/webhooks/panmanager.ts`** — delete the file.
 
-## Fix plan
+3. **`src/routeTree.gen.ts`** — auto-regenerates on next build; no manual edit.
 
-1. Re-add `webhookUrl` to the create-order payload while keeping all official doc fields intact.
-2. Keep `udf1` limited to 25 characters as required by PanManagerAI docs.
-3. Do not change UI, wallet logic, database, webhook handler, or any other app behavior.
-4. Validate TypeScript only.
-5. After deployment, retest Add Money. If the same error remains, the remaining cause is definitely the PanManagerAI API Client dashboard/credentials mismatch, not app code.
+### Not touched
+- `src/lib/pan.functions.ts` (PAN lookup — different service, keep as-is)
+- `src/routes/api/public/webhooks/autoupi.ts` (already exists, still correct)
+- `src/routes/trust.tsx`, `src/lib/tx-notify.server.ts` (already say AutoUPI)
+- No other files, no UI, no schema changes
 
-## Exact intended payload
-
-```json
-{
-  "client_txn_id": "...",
-  "amount": "100",
-  "customer_name": "...",
-  "customer_mobile": "...",
-  "udf1": "first 25 chars of user id",
-  "webhookUrl": "https://panme.shop/api/public/webhooks/panmanager",
-  "redirect_url": "https://panme.shop/dashboard/wallet?topup=success&mid=..."
-}
-```
-
-## No other changes
-
-Only `src/lib/topup.functions.ts` will be updated.
+### Secret required
+`AUTOUPI_API_KEY` must be set in the project secrets for the reverted flow to work. If it was removed during the swap, you'll need to re-add it.
