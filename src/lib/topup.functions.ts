@@ -100,7 +100,11 @@ export const createTopup = createServerFn({ method: "POST" })
 
     const body = await resp.json().catch(() => ({} as any));
     if (!resp.ok || !body?.status || !body?.data?.payment_url) {
-      console.error("[topup] gateway error", resp.status, body);
+      console.error("[topup] gateway error", {
+        url: `${GATEWAY_BASE}/service-api/v1/upi-gateway/qr/create`,
+        status: resp.status,
+        body,
+      });
       await supabaseAdmin
         .from("wallet_topups")
         .update({
@@ -109,9 +113,14 @@ export const createTopup = createServerFn({ method: "POST" })
           response_data: body,
         })
         .eq("merchant_order_id", merchantOrderId);
-      throw new Error(
-        typeof body?.msg === "string" ? body.msg : `payment_gateway_error_${resp.status}`,
-      );
+      const gatewayMsg =
+        (typeof body?.message === "string" && body.message) ||
+        (typeof body?.msg === "string" && body.msg) ||
+        `payment_gateway_error_${resp.status}`;
+      const missing = Array.isArray(body?.missingFields) && body.missingFields.length
+        ? ` (missing: ${body.missingFields.join(", ")})`
+        : "";
+      throw new Error(`${gatewayMsg}${missing}`);
     }
 
     const orderId = String(body.data.order_id ?? "");
