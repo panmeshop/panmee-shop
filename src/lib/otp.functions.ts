@@ -232,9 +232,14 @@ export const resetPassword = createServerFn({ method: "POST" })
     if (row.consumed) throw new Error("This code has already been used");
     if (new Date(row.expires_at).getTime() < Date.now()) throw new Error("This code has expired");
 
-    const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listErr) throw new Error("Unable to update password");
-    const user = list.users.find((u) => (u.email ?? "").toLowerCase() === data.email);
+    let user: { id: string; email?: string | null } | undefined;
+    for (let page = 1; page <= 50; page++) {
+      const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (listErr) throw new Error("Unable to update password");
+      user = list.users.find((u) => (u.email ?? "").toLowerCase() === data.email);
+      if (user) break;
+      if (list.users.length < 1000) break;
+    }
     if (!user) throw new Error("Account not found");
 
     const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password: data.newPassword });
