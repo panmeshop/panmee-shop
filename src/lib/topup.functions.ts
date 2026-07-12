@@ -1,17 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY_BASE = "https://www.panmanagerai.in";
 
-function originFromRequest(): string {
-  const host =
-    getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "";
-  const proto =
-    getRequestHeader("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
-  return host ? `${proto}://${host}` : "https://panmee-shop.lovable.app";
-}
 
 function ddmmyyyy(d: Date): string {
   const dd = String(d.getUTCDate()).padStart(2, "0");
