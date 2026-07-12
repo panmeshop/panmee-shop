@@ -81,7 +81,9 @@ export const createTopup = createServerFn({ method: "POST" })
           customer_name: customerName,
           customer_mobile: customerMobile,
           udf1: userId,
+          redirect_url: `https://panme.shop/dashboard/wallet?topup=success&mid=${merchantOrderId}`,
         }),
+
       });
     } catch (e) {
       console.error("[topup] gateway network error", e);
