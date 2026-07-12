@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const GATEWAY_BASE = "https://autoupi.lovable.app";
+const GATEWAY_BASE = "https://www.panmanagerai.in";
 
 function originFromRequest(): string {
   const host =
@@ -13,68 +13,14 @@ function originFromRequest(): string {
   return host ? `${proto}://${host}` : "https://panmee-shop.lovable.app";
 }
 
-// Prepare a wallet top-up: insert pending row and return params for the
-// AutoUPI popup SDK (which creates the gateway order from the client side).
-export const prepareTopup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { amount: number }) => {
-    const amt = Number(input?.amount);
-    if (!Number.isFinite(amt) || amt < 1 || amt > 100000) {
-      throw new Error("invalid_amount");
-    }
-    return { amount: Math.round(amt) };
-  })
-  .handler(async ({ data, context }) => {
-    const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+function ddmmyyyy(d: Date): string {
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = d.getUTCFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
 
-    const { data: minRaw } = await (context as any).supabase.rpc("get_min_topup");
-    const minAmt = Math.max(1, Math.round(Number(minRaw ?? 1)));
-    if (data.amount < minAmt) {
-      throw new Error(`min_topup_${minAmt}`);
-    }
-
-    const { userId, claims } = context as any;
-    const email = (claims?.email as string | undefined) ?? "user@example.com";
-
-    const rand =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID().replace(/-/g, "")
-        : Math.random().toString(36).slice(2) + Date.now().toString(36);
-    const merchantOrderId = `topup_${userId.slice(0, 8)}_${rand.slice(0, 16)}`;
-
-    const origin = originFromRequest();
-    const successUrl = `${origin}/dashboard/wallet?topup=success&mid=${merchantOrderId}`;
-    const failureUrl = `${origin}/dashboard/wallet?topup=failed&mid=${merchantOrderId}`;
-    const webhookUrl = `${origin}/api/public/webhooks/autoupi`;
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: insertErr } = await supabaseAdmin
-      .from("wallet_topups")
-      .insert({
-        user_id: userId,
-        merchant_order_id: merchantOrderId,
-        amount: data.amount,
-        status: "pending",
-      });
-    if (insertErr) {
-      console.error("[topup] insert failed", insertErr);
-      throw new Error("topup_create_failed");
-    }
-
-    return {
-      publicKey: apiKey,
-      merchantOrderId,
-      amount: data.amount,
-      email,
-      successUrl,
-      failureUrl,
-      webhookUrl,
-    };
-  });
-
-// Create a wallet top-up order on AutoUPI and return the hosted payment URL.
-// Kept as a fallback (redirect mode) — popup mode uses prepareTopup instead.
+// Create a wallet top-up order on PanManagerAI UPI Gateway and return the hosted payment URL.
 export const createTopup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { amount: number }) => {
@@ -85,8 +31,9 @@ export const createTopup = createServerFn({ method: "POST" })
     return { amount: Math.round(amt) };
   })
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    const apiKey = process.env.PANMANAGER_API_KEY;
+    const apiSecret = process.env.PANMANAGER_API_SECRET;
+    if (!apiKey || !apiSecret) throw new Error("payment_gateway_not_configured");
 
     // Enforce admin-defined minimum top-up amount
     const { data: minRaw } = await (context as any).supabase.rpc("get_min_topup");
@@ -98,16 +45,21 @@ export const createTopup = createServerFn({ method: "POST" })
     const { userId, claims } = context as any;
     const email = (claims?.email as string | undefined) ?? "user@example.com";
 
+    // Fetch profile for name/phone
+    const { data: prof } = await (context as any).supabase
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const customerName = (prof?.full_name as string | undefined) || email.split("@")[0] || "Customer";
+    const rawPhone = String(prof?.phone ?? "").replace(/\D/g, "");
+    const customerMobile = rawPhone.length >= 10 ? rawPhone.slice(-10) : "9999999999";
+
     const rand =
       typeof crypto !== "undefined" && "randomUUID" in crypto
         ? crypto.randomUUID().replace(/-/g, "")
         : Math.random().toString(36).slice(2) + Date.now().toString(36);
     const merchantOrderId = `topup_${userId.slice(0, 8)}_${rand.slice(0, 16)}`;
-
-    const origin = originFromRequest();
-    const successUrl = `${origin}/dashboard/wallet?topup=success&mid=${merchantOrderId}`;
-    const failureUrl = `${origin}/dashboard/wallet?topup=failed&mid=${merchantOrderId}`;
-    const webhookUrl = `${origin}/api/public/webhooks/autoupi`;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: insertErr } = await supabaseAdmin
@@ -125,19 +77,19 @@ export const createTopup = createServerFn({ method: "POST" })
 
     let resp: Response;
     try {
-      resp = await fetch(`${GATEWAY_BASE}/api/public/v1/orders`, {
+      resp = await fetch(`${GATEWAY_BASE}/service-api/v1/upi-gateway/qr/create`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          "x-api-key": apiKey,
+          "x-api-secret": apiSecret,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: data.amount,
-          merchant_order_id: merchantOrderId,
-          success_url: successUrl,
-          failure_url: failureUrl,
-          webhook_url: webhookUrl,
-          customer: { email },
+          client_txn_id: merchantOrderId,
+          amount: String(data.amount),
+          customer_name: customerName,
+          customer_mobile: customerMobile,
+          udf1: userId,
         }),
       });
     } catch (e) {
@@ -153,8 +105,8 @@ export const createTopup = createServerFn({ method: "POST" })
       throw new Error("payment_gateway_unreachable");
     }
 
-    const body = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
+    const body = await resp.json().catch(() => ({} as any));
+    if (!resp.ok || !body?.status || !body?.data?.payment_url) {
       console.error("[topup] gateway error", resp.status, body);
       await supabaseAdmin
         .from("wallet_topups")
@@ -165,31 +117,31 @@ export const createTopup = createServerFn({ method: "POST" })
         })
         .eq("merchant_order_id", merchantOrderId);
       throw new Error(
-        typeof body?.error === "string"
-          ? body.error
-          : `payment_gateway_error_${resp.status}`,
+        typeof body?.msg === "string" ? body.msg : `payment_gateway_error_${resp.status}`,
       );
     }
+
+    const orderId = String(body.data.order_id ?? "");
+    const paymentUrl = String(body.data.payment_url);
 
     await supabaseAdmin
       .from("wallet_topups")
       .update({
-        gateway_order_id: String(body.order_id ?? ""),
-        payable_amount: body.payable_amount ?? null,
-        payment_url: body.payment_url ?? null,
+        gateway_order_id: orderId,
+        payable_amount: data.amount,
+        payment_url: paymentUrl,
       })
       .eq("merchant_order_id", merchantOrderId);
 
     return {
       merchantOrderId,
-      orderId: String(body.order_id ?? ""),
-      paymentUrl: body.payment_url as string,
-      payableAmount: Number(body.payable_amount ?? data.amount),
-      expiresAt: body.expires_at as string | undefined,
+      orderId,
+      paymentUrl,
+      payableAmount: data.amount,
     };
   });
 
-// Verify a top-up by re-checking the gateway (used by success page).
+// Verify a top-up by re-checking the gateway (used by success page + webhook).
 export const verifyTopup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { merchantOrderId: string }) => {
@@ -199,8 +151,9 @@ export const verifyTopup = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    const apiKey = process.env.PANMANAGER_API_KEY;
+    const apiSecret = process.env.PANMANAGER_API_SECRET;
+    if (!apiKey || !apiSecret) throw new Error("payment_gateway_not_configured");
 
     const { supabase, userId } = context as any;
     const { data: row, error } = await supabase
@@ -216,83 +169,74 @@ export const verifyTopup = createServerFn({ method: "POST" })
       return { status: "paid", amount: Number(row.amount) };
     }
 
-    if (row.gateway_order_id) {
-      try {
-        const resp = await fetch(
-          `${GATEWAY_BASE}/api/public/v1/orders/${row.gateway_order_id}`,
-          { headers: { Authorization: `Bearer ${apiKey}` } },
-        );
-        const body = await resp.json().catch(() => ({}));
-        if (resp.ok) {
-          const status = String(body?.status ?? row.status);
-          const returnedMerchantOrderId = body?.merchant_order_id;
-          if (
-            returnedMerchantOrderId &&
-            String(returnedMerchantOrderId) !== row.merchant_order_id
-          ) {
-            throw new Error("gateway_order_mismatch");
+    try {
+      const txnDate = ddmmyyyy(new Date(row.created_at));
+      const url = new URL(`${GATEWAY_BASE}/service-api/v1/upi-gateway/qr/status`);
+      url.searchParams.set("client_txn_id", row.merchant_order_id);
+      url.searchParams.set("txn_date", txnDate);
+      const resp = await fetch(url.toString(), {
+        method: "GET",
+        headers: {
+          "x-api-key": apiKey,
+          "x-api-secret": apiSecret,
+        },
+      });
+      const body = await resp.json().catch(() => ({} as any));
+      if (resp.ok && body?.status && body?.data) {
+        const gwStatus = String(body.data.status ?? "").toUpperCase();
+
+        if (gwStatus === "PAID") {
+          const { supabaseAdmin } = await import(
+            "@/integrations/supabase/client.server"
+          );
+          const paidAt = new Date().toISOString();
+          const { data: creditRows, error: creditError } = await supabaseAdmin.rpc(
+            "wallet_topup_credit",
+            {
+              p_merchant_order_id: row.merchant_order_id,
+              p_gateway_order_id: String(body.data.order_id ?? row.gateway_order_id ?? ""),
+              p_amount: Number(body.data.amount ?? row.amount),
+              p_paid_at: paidAt,
+              p_response: body,
+            },
+          );
+          if (creditError) {
+            console.error("[topup] wallet credit failed", creditError);
+            throw new Error("wallet_credit_failed");
           }
-
-          if (status === "paid") {
-            const { supabaseAdmin } = await import(
-              "@/integrations/supabase/client.server"
-            );
-            const paidAt = body?.paid_at
-              ? new Date(body.paid_at).toISOString()
-              : new Date().toISOString();
-            const { data: creditRows, error: creditError } = await supabaseAdmin.rpc(
-              "wallet_topup_credit",
-              {
-                p_merchant_order_id: row.merchant_order_id,
-                p_gateway_order_id: String(body?.order_id ?? row.gateway_order_id),
-                p_amount: Number(body?.amount ?? row.amount),
-                p_paid_at: paidAt,
-                p_response: body,
-              },
-            );
-            if (creditError) {
-              console.error("[topup] wallet credit failed", creditError);
-              throw new Error("wallet_credit_failed");
-            }
-            const credited = Array.isArray(creditRows) ? creditRows[0] : null;
-            const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
-
-            // Top-up confirmation notifications (WhatsApp/Telegram) disabled per user request.
-
-            return {
-              status: "paid",
-              amount: Number(row.amount),
-              balance: newBalance,
-              gateway: body,
-            };
-          }
-
-          if (status === "failed" || status === "expired") {
-            const { supabaseAdmin } = await import(
-              "@/integrations/supabase/client.server"
-            );
-            const { error: markError } = await supabaseAdmin.rpc(
-              "wallet_topup_mark_status",
-              {
-                p_merchant_order_id: row.merchant_order_id,
-                p_status: status,
-                p_response: body,
-              },
-            );
-            if (markError) {
-              console.error("[topup] mark status failed", markError);
-            }
-          }
-
+          const credited = Array.isArray(creditRows) ? creditRows[0] : null;
+          const newBalance = credited?.balance != null ? Number(credited.balance) : undefined;
           return {
-            status,
+            status: "paid",
             amount: Number(row.amount),
+            balance: newBalance,
             gateway: body,
           };
         }
-      } catch (e) {
-        console.error("[topup] verify error", e);
+
+        if (gwStatus === "FAILED" || gwStatus === "EXPIRED" || gwStatus === "CLOSED") {
+          const mapped = gwStatus === "EXPIRED" ? "expired" : "failed";
+          const { supabaseAdmin } = await import(
+            "@/integrations/supabase/client.server"
+          );
+          const { error: markError } = await supabaseAdmin.rpc(
+            "wallet_topup_mark_status",
+            {
+              p_merchant_order_id: row.merchant_order_id,
+              p_status: mapped,
+              p_response: body,
+            },
+          );
+          if (markError) {
+            console.error("[topup] mark status failed", markError);
+          }
+          return { status: mapped, amount: Number(row.amount), gateway: body };
+        }
+
+        return { status: row.status as string, amount: Number(row.amount), gateway: body };
       }
+    } catch (e) {
+      console.error("[topup] verify error", e);
     }
     return { status: row.status as string, amount: Number(row.amount) };
   });
