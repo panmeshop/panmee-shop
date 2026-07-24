@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /unsubscribe
+Disallow: /email/
+
+Sitemap: https://panme.shop/sitemap.xml

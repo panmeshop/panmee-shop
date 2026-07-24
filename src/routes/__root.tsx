@@ -78,18 +78,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Instant Aadhaar to PAN Finder" },
-      { name: "description", content: "Instant Aadhaar to PAN Finder — find PAN details quickly and securely with a seamless experience." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Instant Aadhaar to PAN Finder" },
-      { property: "og:description", content: "Instant Aadhaar to PAN Finder — find PAN details quickly and securely with a seamless experience." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Instant Aadhaar to PAN Finder" },
-      { name: "twitter:description", content: "Instant Aadhaar to PAN Finder — find PAN details quickly and securely with a seamless experience." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0e56e629-5d62-460b-a507-ccc159e764ce/id-preview-51c66429--8d64e235-3585-4cc6-9351-c0da356183ff.lovable.app-1781417888882.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0e56e629-5d62-460b-a507-ccc159e764ce/id-preview-51c66429--8d64e235-3585-4cc6-9351-c0da356183ff.lovable.app-1781417888882.png" },
+      { name: "theme-color", content: "#0f5d4a" },
+      { name: "author", content: "Panme Shop" },
+      { property: "og:site_name", content: "Panme Shop" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:locale:alternate", content: "hi_IN" },
+      { name: "twitter:site", content: "@panmeshop" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -101,7 +95,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Panme Shop",
+          url: "https://panme.shop",
+          logo: "https://panme.shop/favicon.ico",
+        }),
+      },
+    ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -110,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>

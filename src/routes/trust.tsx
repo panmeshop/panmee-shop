@@ -4,15 +4,25 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () => ({
     meta: [
-      { title: "Trust & Security — PAN Finder" },
+      { title: "Trust & Security — Panme Shop PAN Finder" },
       {
         name: "description",
         content:
-          "How PAN Finder handles account security, data, and privacy. This page is maintained by the PAN Finder team.",
+          "How Panme Shop PAN Finder handles account security, Aadhaar data privacy, and NSDL PAN lookups. Learn how we protect your identity data.",
       },
+      { property: "og:title", content: "Trust & Security — Panme Shop PAN Finder" },
+      {
+        property: "og:description",
+        content:
+          "How Panme Shop PAN Finder handles account security, Aadhaar data privacy, and NSDL PAN lookups.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://panme.shop/trust" },
     ],
+    links: [{ rel: "canonical", href: "https://panme.shop/trust" }],
   }),
 });
+
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
