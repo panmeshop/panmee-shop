@@ -58,17 +58,27 @@ export const sendOtp = createServerFn({ method: "POST" })
     }
     if (!skipCaptcha) await verifyTurnstile(data.turnstileToken);
 
+    // Look up whether the email exists, but DO NOT reveal existence to the
+    // caller — that would allow account enumeration. For `register` we still
+    // need to short-circuit if the email is already registered, but we return
+    // `{ ok: true }` in both cases so responses are indistinguishable. Actual
+    // sign-up will fail naturally at Supabase's own duplicate-email check.
+    // For `reset`, if no account exists we silently skip issuing a code but
+    // still return `{ ok: true }` so an attacker can't tell the difference.
+    let exists = false;
     if (data.purpose === "reset" || data.purpose === "register") {
-      let exists = false;
       for (let page = 1; page <= 50; page++) {
         const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
-        if (error) throw new Error("Unable to verify email");
+        if (error) throw new Error("Unable to process request");
         if (list.users.some((u) => (u.email ?? "").toLowerCase() === data.email)) { exists = true; break; }
         if (list.users.length < 1000) break;
       }
-      if (data.purpose === "reset" && !exists) throw new Error("No account found with this email.");
-      if (data.purpose === "register" && exists) throw new Error("Email already registered.");
+      // register: email already taken → return generic ok, skip sending code
+      if (data.purpose === "register" && exists) return { ok: true };
+      // reset: email not registered → return generic ok, skip sending code
+      if (data.purpose === "reset" && !exists) return { ok: true };
     }
+
 
     const code = genCode();
     const code_hash = await sha256(code);
