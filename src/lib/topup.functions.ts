@@ -13,65 +13,12 @@ function originFromRequest(): string {
   return host ? `${proto}://${host}` : "https://panmee-shop.lovable.app";
 }
 
-// Prepare a wallet top-up: insert pending row and return params for the
-// AutoUPI popup SDK (which creates the gateway order from the client side).
-export const prepareTopup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { amount: number }) => {
-    const amt = Number(input?.amount);
-    if (!Number.isFinite(amt) || amt < 1 || amt > 100000) {
-      throw new Error("invalid_amount");
-    }
-    return { amount: Math.round(amt) };
-  })
-  .handler(async ({ data, context }) => {
-    const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+// NOTE: A previous `prepareTopup` server function returned the AutoUPI secret
+// API key to the client (as `publicKey`) so a popup SDK could create orders
+// from the browser. That leaked the merchant secret. It has been removed —
+// all order creation goes through `createTopup` below, which keeps the key
+// server-side and returns only a hosted payment URL.
 
-    const { data: minRaw } = await (context as any).supabase.rpc("get_min_topup");
-    const minAmt = Math.max(1, Math.round(Number(minRaw ?? 1)));
-    if (data.amount < minAmt) {
-      throw new Error(`min_topup_${minAmt}`);
-    }
-
-    const { userId, claims } = context as any;
-    const email = (claims?.email as string | undefined) ?? "user@example.com";
-
-    const rand =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID().replace(/-/g, "")
-        : Math.random().toString(36).slice(2) + Date.now().toString(36);
-    const merchantOrderId = `topup_${userId.slice(0, 8)}_${rand.slice(0, 16)}`;
-
-    const origin = originFromRequest();
-    const successUrl = `${origin}/dashboard/wallet?topup=success&mid=${merchantOrderId}`;
-    const failureUrl = `${origin}/dashboard/wallet?topup=failed&mid=${merchantOrderId}`;
-    const webhookUrl = `${origin}/api/public/webhooks/autoupi`;
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: insertErr } = await supabaseAdmin
-      .from("wallet_topups")
-      .insert({
-        user_id: userId,
-        merchant_order_id: merchantOrderId,
-        amount: data.amount,
-        status: "pending",
-      });
-    if (insertErr) {
-      console.error("[topup] insert failed", insertErr);
-      throw new Error("topup_create_failed");
-    }
-
-    return {
-      publicKey: apiKey,
-      merchantOrderId,
-      amount: data.amount,
-      email,
-      successUrl,
-      failureUrl,
-      webhookUrl,
-    };
-  });
 
 // Create a wallet top-up order on AutoUPI and return the hosted payment URL.
 // Kept as a fallback (redirect mode) — popup mode uses prepareTopup instead.
