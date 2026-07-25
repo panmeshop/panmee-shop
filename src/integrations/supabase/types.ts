@@ -369,6 +369,14 @@ export type Database = {
           version: number
         }[]
       }
+      admin_get_panfinder: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          message: string
+          version: number
+        }[]
+      }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -390,6 +398,14 @@ export type Database = {
         Returns: boolean
       }
       admin_set_pan_charge: { Args: { p_amount: number }; Returns: number }
+      admin_set_panfinder_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: boolean
+      }
+      admin_set_panfinder_message: {
+        Args: { p_message: string }
+        Returns: number
+      }
       admin_wallet_adjust: {
         Args: {
           p_amount: number
@@ -411,6 +427,14 @@ export type Database = {
         }[]
       }
       get_pan_charge: { Args: never; Returns: number }
+      get_panfinder_gate: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          message: string
+          version: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
