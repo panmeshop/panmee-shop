@@ -9,7 +9,7 @@ import {
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2, Bell } from "lucide-react";
+import { Save, Power, PowerOff, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
