@@ -16,6 +16,9 @@ function Home() {
   const [stats, setStats] = useState({ success: 0, rejected: 0, balance: 0 });
   const [activity, setActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notif, setNotif] = useState<{ enabled: boolean; banner: string; version: number } | null>(null);
+  const [showNotif, setShowNotif] = useState(false);
+  const getNotifFn = useServerFn(getNotification);
 
   useEffect(() => {
     (async () => {
@@ -32,6 +35,59 @@ function Home() {
       setLoading(false);
     })();
   }, []);
+
+  // Notification banner: fetch + realtime + 1s delayed popup
+  useEffect(() => {
+    let cancelled = false;
+    let popupTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const load = async () => {
+      try {
+        const n = await getNotifFn();
+        if (cancelled) return;
+        setNotif(n);
+        if (n.enabled && n.banner) {
+          if (popupTimer) clearTimeout(popupTimer);
+          popupTimer = setTimeout(() => {
+            if (!cancelled) setShowNotif(true);
+          }, 1000);
+        } else {
+          setShowNotif(false);
+        }
+      } catch {
+        // silent
+      }
+    };
+
+    load();
+
+    const channel = supabase
+      .channel("app_settings_notif")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "app_settings" },
+        (payload: any) => {
+          const key = payload?.new?.key ?? payload?.old?.key;
+          if (key === "notif_enabled" || key === "notif_banner" || key === "notif_version") {
+            load();
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      if (popupTimer) clearTimeout(popupTimer);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Hide popup immediately if admin disables while it's open
+  useEffect(() => {
+    if (!notif?.enabled || !notif?.banner) setShowNotif(false);
+  }, [notif?.enabled, notif?.banner]);
+
 
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
