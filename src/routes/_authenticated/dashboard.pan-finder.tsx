@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Search, Copy, Check, BadgeCheck, XCircle } from "lucide-react";
+import { Search, Copy, Check, BadgeCheck, XCircle, AlertTriangle } from "lucide-react";
 import { swalError } from "@/lib/swal";
 import { panSearch } from "@/lib/pan.functions";
+import { getPanFinderGate } from "@/lib/notification.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
   component: PanFinder,
@@ -30,10 +32,49 @@ function PanFinder() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ResultState>(null);
   const [copied, setCopied] = useState(false);
+  const [gate, setGate] = useState<{ enabled: boolean; message: string }>({ enabled: true, message: "" });
   const runSearch = useServerFn(panSearch);
+  const getGateFn = useServerFn(getPanFinderGate);
   const keyRef = useRef<string>(newIdempotencyKey());
 
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const g = await getGateFn();
+        if (cancelled) return;
+        setGate({ enabled: g.enabled, message: g.message });
+      } catch {
+        // fail-open: keep enabled true
+      }
+    };
+    load();
+
+    const channel = supabase
+      .channel("app_settings_panfinder")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "app_settings" },
+        (payload: any) => {
+          const key = payload?.new?.key ?? payload?.old?.key;
+          if (key === "panfinder_enabled" || key === "panfinder_message" || key === "panfinder_version") {
+            load();
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const disabled = !gate.enabled;
+
   const search = async () => {
+    if (disabled) return;
     if (!/^\d{12}$/.test(aadhaar)) return swalError("Enter a valid 12-digit Aadhaar number");
     if (loading) return;
     setLoading(true);
@@ -83,20 +124,38 @@ function PanFinder() {
           value={aadhaar}
           onChange={(e) => setAadhaar(e.target.value.replace(/\D/g, "").slice(0, 12))}
           placeholder="Enter 12-digit Aadhaar number"
-          className="w-full h-12 px-4 rounded-lg border border-slate-300 outline-none text-base text-center tracking-[0.25em] font-semibold focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20"
+          disabled={disabled}
+          readOnly={disabled}
+          aria-disabled={disabled}
+          className={`w-full h-12 px-4 rounded-lg border outline-none text-base text-center tracking-[0.25em] font-semibold focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20 ${
+            disabled
+              ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed select-none"
+              : "border-slate-300"
+          }`}
           style={{ ["--b" as any]: BRAND }}
         />
         <button
           onClick={search}
-          disabled={loading || aadhaar.length !== 12}
-          className="mt-4 w-full h-12 rounded-lg font-bold text-white cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          disabled={disabled || loading || aadhaar.length !== 12}
+          className={`mt-4 w-full h-12 rounded-lg font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60 ${
+            disabled ? "cursor-not-allowed" : "cursor-pointer disabled:cursor-not-allowed"
+          }`}
           style={{ background: BRAND }}
         >
           <Search className="w-4 h-4" />
           {loading ? "SEARCHING…" : "SEARCH"}
         </button>
 
-        {result?.kind === "success" && (
+        {disabled && (
+          <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700 flex items-start gap-2 animate-in fade-in slide-in-from-top-1 duration-300">
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+            <div className="whitespace-pre-wrap font-medium leading-relaxed">
+              {gate.message || "PAN Finder service is temporarily unavailable. Please try again later."}
+            </div>
+          </div>
+        )}
+
+        {!disabled && result?.kind === "success" && (
           <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-emerald-700 font-bold">
@@ -138,7 +197,7 @@ function PanFinder() {
           </div>
         )}
 
-        {result?.kind === "rejected" && (
+        {!disabled && result?.kind === "rejected" && (
           <div className="mt-6 rounded-xl border border-red-200 bg-red-50/60 p-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
             <div className="flex items-center gap-2 text-red-700 font-bold">
               <XCircle className="w-5 h-5" /> No PAN Record Found
@@ -148,7 +207,7 @@ function PanFinder() {
           </div>
         )}
 
-        {result?.kind === "reused" && (
+        {!disabled && result?.kind === "reused" && (
           <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/60 p-5 text-sm text-slate-700">
             This request was already submitted. Check your PAN List for the result. Ref: <span className="font-mono">{result.txnRef}</span>
           </div>

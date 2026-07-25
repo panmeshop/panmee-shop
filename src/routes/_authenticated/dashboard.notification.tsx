@@ -6,6 +6,9 @@ import {
   adminGetNotification,
   adminSetNotificationEnabled,
   adminSetNotificationBanner,
+  adminGetPanFinder,
+  adminSetPanFinderEnabled,
+  adminSetPanFinderMessage,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
@@ -16,14 +19,23 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 });
 
 const MAX_LEN = 2000;
+const MAX_LEN_PF = 2000;
+
+type Tab = "notification" | "panfinder";
 
 function NotificationAdminPage() {
   const checkFn = useServerFn(adminCheck);
   const getFn = useServerFn(adminGetNotification);
   const setEnabledFn = useServerFn(adminSetNotificationEnabled);
   const setBannerFn = useServerFn(adminSetNotificationBanner);
+  const getPfFn = useServerFn(adminGetPanFinder);
+  const setPfEnabledFn = useServerFn(adminSetPanFinderEnabled);
+  const setPfMessageFn = useServerFn(adminSetPanFinderMessage);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
+  const [tab, setTab] = useState<Tab>("notification");
+
+  // Notification state
   const [enabled, setEnabled] = useState(false);
   const [saved, setSaved] = useState("");
   const [text, setText] = useState("");
@@ -31,18 +43,28 @@ function NotificationAdminPage() {
   const [savingText, setSavingText] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // PAN Finder gate state
+  const [pfEnabled, setPfEnabled] = useState(true);
+  const [pfSaved, setPfSaved] = useState("");
+  const [pfText, setPfText] = useState("");
+  const [pfSaving, setPfSaving] = useState(false);
+  const [pfSavingText, setPfSavingText] = useState(false);
+  const [pfDeleting, setPfDeleting] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const n = await getFn();
+          const [n, pf] = await Promise.all([getFn(), getPfFn()]);
           setEnabled(n.enabled);
-          // If old base64 image was stored, ignore for editing (show empty)
           const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
           setSaved(val);
           setText(val);
+          setPfEnabled(pf.enabled);
+          setPfSaved(pf.message);
+          setPfText(pf.message);
         }
       } catch {
         setAllowed(false);
@@ -106,6 +128,61 @@ function NotificationAdminPage() {
     }
   };
 
+  const togglePf = async () => {
+    setPfSaving(true);
+    try {
+      const r = await setPfEnabledFn({ data: { enabled: !pfEnabled } });
+      setPfEnabled(r.enabled);
+      await swalSuccess(r.enabled ? "PAN Finder enabled" : "PAN Finder disabled");
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setPfSaving(false);
+    }
+  };
+
+  const savePfText = async () => {
+    const val = pfText.trim();
+    if (!val) {
+      Swal.fire({ icon: "error", title: "Empty", text: "Kuch message likho pehle." });
+      return;
+    }
+    setPfSavingText(true);
+    try {
+      await setPfMessageFn({ data: { message: val } });
+      setPfSaved(val);
+      await swalSuccess("Message saved");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Save failed", text: err?.message || "Error" });
+    } finally {
+      setPfSavingText(false);
+    }
+  };
+
+  const deletePfText = async () => {
+    const r = await Swal.fire({
+      icon: "warning",
+      title: "Delete message?",
+      text: "Ye message permanently database se delete ho jayega.",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626",
+    });
+    if (!r.isConfirmed) return;
+    setPfDeleting(true);
+    try {
+      await setPfMessageFn({ data: { message: "" } });
+      setPfSaved("");
+      setPfText("");
+      await swalSuccess("Message deleted");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Delete failed", text: err?.message || "Error" });
+    } finally {
+      setPfDeleting(false);
+    }
+  };
+
   if (allowed !== true) {
     return (
       <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
@@ -122,81 +199,182 @@ function NotificationAdminPage() {
         <p className="text-sm text-gray-600">Users ko dashboard par popup dikhega jab enabled hoga.</p>
       </div>
 
-      <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <div className="text-xs text-gray-500">Status</div>
-            <div className={`text-lg font-bold ${enabled ? "text-emerald-600" : "text-gray-500"}`}>
-              {enabled ? "Enabled" : "Disabled"}
+      {/* Tab switcher */}
+      <div className="inline-flex rounded-lg bg-gray-100 p-1 gap-1 flex-wrap">
+        <button
+          onClick={() => setTab("notification")}
+          className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            tab === "notification" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          Notification
+        </button>
+        <button
+          onClick={() => setTab("panfinder")}
+          className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            tab === "panfinder" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          PAN Finder
+        </button>
+      </div>
+
+      {tab === "notification" && (
+        <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="text-xs text-gray-500">Status</div>
+              <div className={`text-lg font-bold ${enabled ? "text-emerald-600" : "text-gray-500"}`}>
+                {enabled ? "Enabled" : "Disabled"}
+              </div>
             </div>
-          </div>
-          <button
-            onClick={toggle}
-            disabled={saving}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
-              enabled ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
-            }`}
-          >
-            {saving ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : enabled ? (
-              <PowerOff className="w-4 h-4" />
-            ) : (
-              <Power className="w-4 h-4" />
-            )}
-            {saving ? "Saving…" : enabled ? "Disable" : "Enable"}
-          </button>
-        </div>
-
-        <div className="border-t pt-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              Notification text
-            </label>
-            <span className={`text-xs ${text.length > MAX_LEN ? "text-red-600" : "text-gray-400"}`}>
-              {text.length}/{MAX_LEN}
-            </span>
-          </div>
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value.slice(0, MAX_LEN))}
-            rows={6}
-            placeholder="Yaha apna notification message likho... (multi-line supported)"
-            className="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none p-3 text-sm resize-y font-medium text-gray-800 leading-relaxed transition-colors"
-          />
-
-          <div className="flex flex-wrap items-center gap-3">
             <button
-              onClick={saveText}
-              disabled={savingText || text.trim() === saved.trim()}
-              className="inline-flex items-center gap-2 bg-[#104e3d] text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
+              onClick={toggle}
+              disabled={saving}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                enabled ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+              }`}
             >
-              {savingText ? (
+              {saving ? (
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : enabled ? (
+                <PowerOff className="w-4 h-4" />
               ) : (
-                <Save className="w-4 h-4" />
+                <Power className="w-4 h-4" />
               )}
-              {savingText ? "Saving…" : saved ? "Update" : "Save"}
+              {saving ? "Saving…" : enabled ? "Disable" : "Enable"}
             </button>
-            {saved && (
+          </div>
+
+          <div className="border-t pt-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                Notification text
+              </label>
+              <span className={`text-xs ${text.length > MAX_LEN ? "text-red-600" : "text-gray-400"}`}>
+                {text.length}/{MAX_LEN}
+              </span>
+            </div>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value.slice(0, MAX_LEN))}
+              rows={6}
+              placeholder="Yaha apna notification message likho... (multi-line supported)"
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none p-3 text-sm resize-y font-medium text-gray-800 leading-relaxed transition-colors"
+            />
+
+            <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={deleteText}
-                disabled={deleting}
-                aria-label="Delete notification permanently"
-                title="Delete notification permanently"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+                onClick={saveText}
+                disabled={savingText || text.trim() === saved.trim()}
+                className="inline-flex items-center gap-2 bg-[#104e3d] text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
               >
-                {deleting ? (
+                {savingText ? (
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
-                  <Trash2 className="w-4 h-4" />
+                  <Save className="w-4 h-4" />
                 )}
+                {savingText ? "Saving…" : saved ? "Update" : "Save"}
               </button>
-            )}
+              {saved && (
+                <button
+                  onClick={deleteText}
+                  disabled={deleting}
+                  aria-label="Delete notification permanently"
+                  title="Delete notification permanently"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+                >
+                  {deleting ? (
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
+      )}
 
-      </section>
+      {tab === "panfinder" && (
+        <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="text-xs text-gray-500">PAN Finder Service</div>
+              <div className={`text-lg font-bold ${pfEnabled ? "text-emerald-600" : "text-red-600"}`}>
+                {pfEnabled ? "Enabled" : "Disabled"}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Disable karne per user Aadhaar input nahi kar payega aur niche red message dikhega.
+              </p>
+            </div>
+            <button
+              onClick={togglePf}
+              disabled={pfSaving}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                pfEnabled ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+              }`}
+            >
+              {pfSaving ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : pfEnabled ? (
+                <PowerOff className="w-4 h-4" />
+              ) : (
+                <Power className="w-4 h-4" />
+              )}
+              {pfSaving ? "Saving…" : pfEnabled ? "Disable" : "Enable"}
+            </button>
+          </div>
+
+          <div className="border-t pt-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                Disable message (red)
+              </label>
+              <span className={`text-xs ${pfText.length > MAX_LEN_PF ? "text-red-600" : "text-gray-400"}`}>
+                {pfText.length}/{MAX_LEN_PF}
+              </span>
+            </div>
+            <textarea
+              value={pfText}
+              onChange={(e) => setPfText(e.target.value.slice(0, MAX_LEN_PF))}
+              rows={5}
+              placeholder="Yaha message likho jo disable hone per user ko dikhe... (e.g. Service temporarily unavailable)"
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none p-3 text-sm resize-y font-medium text-gray-800 leading-relaxed transition-colors"
+            />
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={savePfText}
+                disabled={pfSavingText || pfText.trim() === pfSaved.trim()}
+                className="inline-flex items-center gap-2 bg-[#104e3d] text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
+              >
+                {pfSavingText ? (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
+                {pfSavingText ? "Saving…" : pfSaved ? "Update" : "Save"}
+              </button>
+              {pfSaved && (
+                <button
+                  onClick={deletePfText}
+                  disabled={pfDeleting}
+                  aria-label="Delete message permanently"
+                  title="Delete message permanently"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+                >
+                  {pfDeleting ? (
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

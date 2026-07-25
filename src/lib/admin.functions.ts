@@ -224,3 +224,45 @@ export const adminSetNotificationBanner = createServerFn({ method: "POST" })
     return { version: Number(res ?? 0) };
   });
 
+export const adminGetPanFinder = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_panfinder");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      enabled: row?.enabled == null ? true : !!row.enabled,
+      message: String(row?.message ?? ""),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetPanFinderEnabled = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { enabled: boolean }) => ({ enabled: !!d?.enabled }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_panfinder_enabled", {
+      p_enabled: data.enabled,
+    });
+    if (error) throw new Error(error.message);
+    return { enabled: !!res };
+  });
+
+export const adminSetPanFinderMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { message: string }) => {
+    const m = String(d?.message ?? "");
+    if (m.length > 5000) throw new Error("message_too_large");
+    return { message: m };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_panfinder_message", {
+      p_message: data.message,
+    });
+    if (error) throw new Error(error.message);
+    return { version: Number(res ?? 0) };
+  });
+
