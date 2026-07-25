@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Wallet as WalletIcon } from "lucide-react";
+import { CheckCircle2, XCircle, Wallet as WalletIcon, Bell } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNotification } from "@/lib/notification.functions";
 
