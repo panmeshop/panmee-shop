@@ -196,26 +196,6 @@ function NotificationAdminPage() {
           </div>
         </div>
 
-        <div className="border-t pt-4">
-          <div className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">
-            Live preview
-          </div>
-          <div className="rounded-2xl overflow-hidden border shadow-sm bg-white">
-            <div className="bg-gradient-to-r from-[#104e3d] to-[#1a7a5e] px-5 py-3 flex items-center gap-2 text-white">
-              <Bell className="w-5 h-5" />
-              <span className="font-bold text-base">Notification</span>
-            </div>
-            <div className="p-5 min-h-24 bg-gradient-to-b from-white to-emerald-50/40">
-              {text.trim() ? (
-                <p className="text-gray-800 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
-                  {text}
-                </p>
-              ) : (
-                <p className="text-sm text-gray-400 italic">Preview will appear here…</p>
-              )}
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );
