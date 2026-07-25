@@ -185,6 +185,21 @@ function NotificationAdminPage() {
             )}
             {uploading ? "Uploading…" : banner ? "Replace banner" : "Upload banner"}
           </button>
+          {banner && (
+            <button
+              onClick={deleteBanner}
+              disabled={deleting}
+              aria-label="Delete banner permanently"
+              title="Delete banner permanently"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+            >
+              {deleting ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
+            </button>
+          )}
           <span className="text-xs text-gray-500">Max 1.5 MB · PNG / JPG</span>
         </div>
       </section>
