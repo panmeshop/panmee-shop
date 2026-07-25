@@ -13,3 +13,16 @@ export const getNotification = createServerFn({ method: "GET" })
       version: Number(row?.version ?? 0),
     };
   });
+
+export const getPanFinderGate = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context as any).supabase.rpc("get_panfinder_gate");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      enabled: row?.enabled == null ? true : !!row.enabled,
+      message: String(row?.message ?? ""),
+      version: Number(row?.version ?? 0),
+    };
+  });
