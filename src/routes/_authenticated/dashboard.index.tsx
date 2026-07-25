@@ -173,29 +173,32 @@ function Home() {
         </div>
       </div>
 
-      {showNotif && notif?.enabled && notif?.banner && (
+      {(showNotif || closingNotif) && notif?.banner && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+          className={`fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm ${
+            closingNotif ? "animate-out fade-out duration-200" : "animate-in fade-in duration-200"
+          }`}
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
-            <button
-              onClick={() => setShowNotif(false)}
-              aria-label="Close"
-              className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          <div
+            className={`relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden ${
+              closingNotif ? "animate-out zoom-out-95 fade-out duration-200" : "animate-in zoom-in-95 duration-200"
+            }`}
+          >
             <img
               src={notif.banner}
               alt="Notification"
               className="w-full h-auto max-h-[60vh] object-contain bg-gray-50"
             />
-            <div className="p-4 flex justify-end">
+            <div className="p-4 flex justify-center">
               <button
-                onClick={() => setShowNotif(false)}
-                className="bg-[#104e3d] text-white px-6 py-2 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
+                onClick={() => {
+                  setClosingNotif(true);
+                  setShowNotif(false);
+                  setTimeout(() => setClosingNotif(false), 200);
+                }}
+                className="bg-[#104e3d] text-white px-8 py-2 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
               >
                 OK
               </button>
