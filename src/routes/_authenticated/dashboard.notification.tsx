@@ -9,7 +9,7 @@ import {
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Upload, Power, PowerOff } from "lucide-react";
+import { Upload, Power, PowerOff, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -26,6 +26,7 @@ function NotificationAdminPage() {
   const [banner, setBanner] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -85,6 +86,29 @@ function NotificationAdminPage() {
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const deleteBanner = async () => {
+    const r = await Swal.fire({
+      icon: "warning",
+      title: "Delete banner?",
+      text: "Ye banner permanently database se delete ho jayega.",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626",
+    });
+    if (!r.isConfirmed) return;
+    setDeleting(true);
+    try {
+      await setBannerFn({ data: { banner: "" } });
+      setBanner("");
+      await swalSuccess("Banner deleted");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Delete failed", text: err?.message || "Error" });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -161,6 +185,21 @@ function NotificationAdminPage() {
             )}
             {uploading ? "Uploading…" : banner ? "Replace banner" : "Upload banner"}
           </button>
+          {banner && (
+            <button
+              onClick={deleteBanner}
+              disabled={deleting}
+              aria-label="Delete banner permanently"
+              title="Delete banner permanently"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+            >
+              {deleting ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
+            </button>
+          )}
           <span className="text-xs text-gray-500">Max 1.5 MB · PNG / JPG</span>
         </div>
       </section>
