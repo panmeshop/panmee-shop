@@ -1,58 +1,41 @@
-# Notification Banner Feature
+## Goal
+Replace image-based notification banner with a text-based system. Same real-time logic, same enable/disable flow, same popup animation — only the content type changes from Base64 image to plain text.
 
-Admin-only "Notification" section that lets admin upload/replace a banner image and toggle it enabled/disabled. When enabled, every logged-in user sees the banner as a popup on the dashboard 1 second after opening the site, with an OK button that dismisses it. Realtime — if admin disables it, popup disappears for open users instantly.
+## Changes
 
-## Scope guarantee
-Only these files touched. No changes to payments, PAN, wallet, OTP, SEO, or any other logic.
+### 1. Database migration
+- Rename/repurpose `notif_banner` key in `app_settings` to store **plain text** (instead of Base64 image). Keep the same key name `notif_banner` so existing enable/disable + version logic keeps working untouched.
+- No schema changes needed (it's a JSONB value).
+- Existing image data (if any) will be cleared once admin saves new text.
 
-## Backend
+### 2. Admin Notification page (`src/routes/_authenticated/dashboard.notification.tsx`)
+Replace image upload UI with:
+- A **textarea** (notepad-style) for admin to type the notification message (multi-line, ~5-6 rows)
+- **Save** button → calls existing `setBannerFn` with the text string
+- **Delete/Clear** button (trash icon) → clears the text
+- **Enable/Disable** toggle (unchanged)
+- Live preview card showing how the text will appear in the popup
+- Same color scheme and card styling as current admin panel
 
-**Storage bucket** `notification-banner` (public read): holds the current banner image at a fixed key like `banner.jpg` (overwrite on replace, so URL stays stable — with a `?v=timestamp` cache-buster stored in settings).
+### 3. Dashboard popup (`src/routes/_authenticated/dashboard.index.tsx`)
+Replace `<img>` rendering with a **beautifully styled text card**:
+- Gradient/subtle background matching site theme
+- Rounded shape, soft shadow, proper padding
+- Text rendered with `whitespace-pre-wrap` so line breaks from admin are preserved
+- Same 1-second delay on load, same center-aligned OK button, same zoom-in/zoom-out animation
+- Same Realtime auto-hide when admin disables
+- Fully responsive (mobile + PC)
 
-**`app_settings` rows** (existing table, same pattern as `pan_charge` / `min_topup`):
-- `notif_enabled` — `"true"` / `"false"`
-- `notif_banner_url` — public URL of uploaded banner (with `?v=...`)
-- `notif_version` — incremented on every change (used as realtime trigger key)
+### 4. Server functions (`src/lib/notification.functions.ts` or wherever `setBannerFn` lives)
+- `setBanner` already accepts a string — no signature change needed
+- Remove any Base64/image-size validation, keep a reasonable text length cap (e.g. 2000 chars, already in RPC)
 
-**Migration**: create the storage bucket + public read policy + admin-only write policy. No schema changes to existing tables.
+## What stays untouched
+- Enable/Disable logic
+- Realtime subscription + version bumping
+- Popup timing (1s delay), OK button behavior, animations
+- Admin sidebar entry
+- All other pages, payment flows, PAN finder, logs, SEO, right-click block, etc.
 
-**Server functions** (added to `src/lib/admin.functions.ts`):
-- `adminGetNotification()` — returns `{ enabled, bannerUrl, version }` (admin-gated)
-- `adminSetNotificationEnabled({ enabled })` — toggle
-- `adminUploadNotificationBanner({ base64, mime })` — uploads via `supabaseAdmin.storage`, overwrites, returns new URL
-
-**Public server function** (added to a new `src/lib/notification.functions.ts`, no auth required so it also works for the dashboard read):
-- `getNotification()` — returns `{ enabled, bannerUrl, version }` for any signed-in user; reads from `app_settings` via `supabaseAdmin` (server-only) or a `TO authenticated` SELECT policy on the two setting keys.
-
-## Frontend
-
-**Sidebar** (`src/routes/_authenticated/dashboard.tsx`): add one admin-only entry `Notification` with a `Bell` icon, same styling as `Admin` / `Logs`. Nothing else changed.
-
-**New route** `src/routes/_authenticated/dashboard.notification.tsx`:
-- Same theme (`#104e3d`, white card, rounded-xl, matches admin page layout).
-- Current banner preview.
-- File input → uploads (client reads file → base64 → server fn).
-- Enable / Disable toggle button (green when enabled, gray when disabled).
-- Loading + saving states with the same spinner pattern already used in `dashboard.admin.tsx`.
-- Fully responsive (same `p-4 sm:p-6 md:p-8 max-w-6xl mx-auto` frame).
-
-**Popup on dashboard** (`src/routes/_authenticated/dashboard.index.tsx`):
-- On mount, fetch `getNotification()`.
-- If `enabled && bannerUrl && !sessionStorage.getItem('notif_seen_' + version)`:
-  - After 1000ms, show a centered modal (fixed inset-0, backdrop, rounded card, close on OK).
-  - OK button sets `sessionStorage.notif_seen_<version> = 1` and closes.
-- Subscribe to Supabase Realtime on `app_settings` (rows for `notif_enabled` / `notif_version`). If disabled changes to false, close popup immediately. If version changes, clear session flag so next open shows new banner.
-- Responsive: max-w-md on desktop, full-width padded on mobile, image `object-contain` capped height.
-
-"Every website open per ayega" is scoped to per-browser-session per-version (so it shows once per session, and again when admin uploads a new banner). Confirm below if you want it to appear on **every page load** even within the same tab session — that's a one-line change (`localStorage` → nothing, or drop the seen-flag entirely).
-
-## Files touched
-- `supabase/migrations/*` (new — bucket + policies + settings keys defaults)
-- `src/lib/admin.functions.ts` (append 3 fns)
-- `src/lib/notification.functions.ts` (new — public read)
-- `src/routes/_authenticated/dashboard.tsx` (one sidebar entry)
-- `src/routes/_authenticated/dashboard.notification.tsx` (new page)
-- `src/routes/_authenticated/dashboard.index.tsx` (popup only; stats/activity untouched)
-
-## One clarification before build
-Popup frequency: **once per browser session per banner version** (recommended, less annoying), or **every single page load until admin disables**? Say "session" or "every load".
+## Deliverable
+Admin types text in a notepad-style textarea → saves → all logged-in users see a beautifully styled text popup on dashboard with smooth animation → click OK to dismiss → admin can disable/delete to remove instantly via Realtime.

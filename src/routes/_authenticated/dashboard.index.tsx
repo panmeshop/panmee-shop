@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Wallet as WalletIcon } from "lucide-react";
+import { CheckCircle2, XCircle, Wallet as WalletIcon, Bell } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNotification } from "@/lib/notification.functions";
 
@@ -173,7 +173,7 @@ function Home() {
         </div>
       </div>
 
-      {(showNotif || closingNotif) && notif?.banner && (
+      {(showNotif || closingNotif) && notif?.banner && !notif.banner.startsWith("data:") && (
         <div
           className={`fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm ${
             closingNotif ? "animate-out fade-out duration-200" : "animate-in fade-in duration-200"
@@ -186,19 +186,23 @@ function Home() {
               closingNotif ? "animate-out zoom-out-95 fade-out duration-200" : "animate-in zoom-in-95 duration-200"
             }`}
           >
-            <img
-              src={notif.banner}
-              alt="Notification"
-              className="w-full h-auto max-h-[60vh] object-contain bg-gray-50"
-            />
-            <div className="p-4 flex justify-center">
+            <div className="bg-gradient-to-r from-[#104e3d] to-[#1a7a5e] px-5 py-4 flex items-center gap-2 text-white">
+              <Bell className="w-5 h-5" />
+              <span className="font-bold text-lg">Notification</span>
+            </div>
+            <div className="p-6 bg-gradient-to-b from-white to-emerald-50/40 max-h-[60vh] overflow-y-auto">
+              <p className="text-gray-800 text-[15px] sm:text-base leading-relaxed whitespace-pre-wrap break-words">
+                {notif.banner}
+              </p>
+            </div>
+            <div className="p-4 flex justify-center border-t bg-white">
               <button
                 onClick={() => {
                   setClosingNotif(true);
                   setShowNotif(false);
                   setTimeout(() => setClosingNotif(false), 200);
                 }}
-                className="bg-[#104e3d] text-white px-8 py-2 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
+                className="bg-[#104e3d] text-white px-10 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
               >
                 OK
               </button>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   adminCheck,
@@ -9,11 +9,13 @@ import {
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Upload, Power, PowerOff, Trash2 } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Bell } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
 });
+
+const MAX_LEN = 2000;
 
 function NotificationAdminPage() {
   const checkFn = useServerFn(adminCheck);
@@ -23,11 +25,11 @@ function NotificationAdminPage() {
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [enabled, setEnabled] = useState(false);
-  const [banner, setBanner] = useState("");
+  const [saved, setSaved] = useState("");
+  const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [savingText, setSavingText] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -37,7 +39,10 @@ function NotificationAdminPage() {
         if (r.isAdmin) {
           const n = await getFn();
           setEnabled(n.enabled);
-          setBanner(n.banner);
+          // If old base64 image was stored, ignore for editing (show empty)
+          const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
+          setSaved(val);
+          setText(val);
         }
       } catch {
         setAllowed(false);
@@ -59,41 +64,29 @@ function NotificationAdminPage() {
     }
   };
 
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!f.type.startsWith("image/")) {
-      Swal.fire({ icon: "error", title: "Invalid", text: "Only image file allowed" });
+  const saveText = async () => {
+    const val = text.trim();
+    if (!val) {
+      Swal.fire({ icon: "error", title: "Empty", text: "Kuch text likho pehle." });
       return;
     }
-    if (f.size > 1500000) {
-      Swal.fire({ icon: "error", title: "Too big", text: "Max 1.5 MB image use karo" });
-      return;
-    }
-    setUploading(true);
+    setSavingText(true);
     try {
-      const dataUrl: string = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error("read_failed"));
-        reader.readAsDataURL(f);
-      });
-      await setBannerFn({ data: { banner: dataUrl } });
-      setBanner(dataUrl);
-      await swalSuccess("Banner updated");
+      await setBannerFn({ data: { banner: val } });
+      setSaved(val);
+      await swalSuccess("Notification saved");
     } catch (err: any) {
-      Swal.fire({ icon: "error", title: "Upload failed", text: err?.message || "Error" });
+      Swal.fire({ icon: "error", title: "Save failed", text: err?.message || "Error" });
     } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
+      setSavingText(false);
     }
   };
 
-  const deleteBanner = async () => {
+  const deleteText = async () => {
     const r = await Swal.fire({
       icon: "warning",
-      title: "Delete banner?",
-      text: "Ye banner permanently database se delete ho jayega.",
+      title: "Delete notification?",
+      text: "Ye text permanently database se delete ho jayega.",
       showCancelButton: true,
       confirmButtonText: "Yes, delete",
       cancelButtonText: "Cancel",
@@ -103,8 +96,9 @@ function NotificationAdminPage() {
     setDeleting(true);
     try {
       await setBannerFn({ data: { banner: "" } });
-      setBanner("");
-      await swalSuccess("Banner deleted");
+      setSaved("");
+      setText("");
+      await swalSuccess("Notification deleted");
     } catch (err: any) {
       Swal.fire({ icon: "error", title: "Delete failed", text: err?.message || "Error" });
     } finally {
@@ -124,7 +118,7 @@ function NotificationAdminPage() {
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#104e3d]">Notification Banner</h1>
+        <h1 className="text-2xl font-extrabold text-[#104e3d]">Notification</h1>
         <p className="text-sm text-gray-600">Users ko dashboard par popup dikhega jab enabled hoga.</p>
       </div>
 
@@ -154,53 +148,73 @@ function NotificationAdminPage() {
           </button>
         </div>
 
-        <div className="border-t pt-4">
-          <div className="text-xs text-gray-500 mb-2">Current banner</div>
-          <div className="rounded-lg border bg-gray-50 min-h-40 flex items-center justify-center p-3 overflow-hidden">
-            {banner ? (
-              <img src={banner} alt="banner" className="max-h-64 w-auto object-contain rounded" />
-            ) : (
-              <div className="text-sm text-gray-400">No banner uploaded yet</div>
+        <div className="border-t pt-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+              Notification text
+            </label>
+            <span className={`text-xs ${text.length > MAX_LEN ? "text-red-600" : "text-gray-400"}`}>
+              {text.length}/{MAX_LEN}
+            </span>
+          </div>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value.slice(0, MAX_LEN))}
+            rows={6}
+            placeholder="Yaha apna notification message likho... (multi-line supported)"
+            className="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none p-3 text-sm resize-y font-medium text-gray-800 leading-relaxed transition-colors"
+          />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={saveText}
+              disabled={savingText || text.trim() === saved.trim()}
+              className="inline-flex items-center gap-2 bg-[#104e3d] text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
+            >
+              {savingText ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {savingText ? "Saving…" : saved ? "Update" : "Save"}
+            </button>
+            {saved && (
+              <button
+                onClick={deleteText}
+                disabled={deleting}
+                aria-label="Delete notification permanently"
+                title="Delete notification permanently"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
+              >
+                {deleting ? (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+              </button>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            onChange={onFile}
-            className="hidden"
-          />
-          <button
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading}
-            className="inline-flex items-center gap-2 bg-[#104e3d] text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60"
-          >
-            {uploading ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            {uploading ? "Uploading…" : banner ? "Replace banner" : "Upload banner"}
-          </button>
-          {banner && (
-            <button
-              onClick={deleteBanner}
-              disabled={deleting}
-              aria-label="Delete banner permanently"
-              title="Delete banner permanently"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-red-600 text-white cursor-pointer hover:bg-red-700 transition-colors disabled:opacity-60"
-            >
-              {deleting ? (
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+        <div className="border-t pt-4">
+          <div className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">
+            Live preview
+          </div>
+          <div className="rounded-2xl overflow-hidden border shadow-sm bg-white">
+            <div className="bg-gradient-to-r from-[#104e3d] to-[#1a7a5e] px-5 py-3 flex items-center gap-2 text-white">
+              <Bell className="w-5 h-5" />
+              <span className="font-bold text-base">Notification</span>
+            </div>
+            <div className="p-5 min-h-24 bg-gradient-to-b from-white to-emerald-50/40">
+              {text.trim() ? (
+                <p className="text-gray-800 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+                  {text}
+                </p>
               ) : (
-                <Trash2 className="w-4 h-4" />
+                <p className="text-sm text-gray-400 italic">Preview will appear here…</p>
               )}
-            </button>
-          )}
-          <span className="text-xs text-gray-500">Max 1.5 MB · PNG / JPG</span>
+            </div>
+          </div>
         </div>
       </section>
     </div>
