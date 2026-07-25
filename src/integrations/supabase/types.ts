@@ -361,6 +361,14 @@ export type Database = {
           reason: string
         }[]
       }
+      admin_get_notification: {
+        Args: never
+        Returns: {
+          banner: string
+          enabled: boolean
+          version: number
+        }[]
+      }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -373,6 +381,14 @@ export type Database = {
         }[]
       }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
+      admin_set_notification_banner: {
+        Args: { p_banner: string }
+        Returns: number
+      }
+      admin_set_notification_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: boolean
+      }
       admin_set_pan_charge: { Args: { p_amount: number }; Returns: number }
       admin_wallet_adjust: {
         Args: {
@@ -386,6 +402,14 @@ export type Database = {
         }[]
       }
       get_min_topup: { Args: never; Returns: number }
+      get_notification: {
+        Args: never
+        Returns: {
+          banner: string
+          enabled: boolean
+          version: number
+        }[]
+      }
       get_pan_charge: { Args: never; Returns: number }
       has_role: {
         Args: {

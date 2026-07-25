@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Wallet as WalletIcon } from "lucide-react";
+import { CheckCircle2, XCircle, Wallet as WalletIcon, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getNotification } from "@/lib/notification.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Home,
@@ -14,6 +16,9 @@ function Home() {
   const [stats, setStats] = useState({ success: 0, rejected: 0, balance: 0 });
   const [activity, setActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notif, setNotif] = useState<{ enabled: boolean; banner: string; version: number } | null>(null);
+  const [showNotif, setShowNotif] = useState(false);
+  const getNotifFn = useServerFn(getNotification);
 
   useEffect(() => {
     (async () => {
@@ -30,6 +35,59 @@ function Home() {
       setLoading(false);
     })();
   }, []);
+
+  // Notification banner: fetch + realtime + 1s delayed popup
+  useEffect(() => {
+    let cancelled = false;
+    let popupTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const load = async () => {
+      try {
+        const n = await getNotifFn();
+        if (cancelled) return;
+        setNotif(n);
+        if (n.enabled && n.banner) {
+          if (popupTimer) clearTimeout(popupTimer);
+          popupTimer = setTimeout(() => {
+            if (!cancelled) setShowNotif(true);
+          }, 1000);
+        } else {
+          setShowNotif(false);
+        }
+      } catch {
+        // silent
+      }
+    };
+
+    load();
+
+    const channel = supabase
+      .channel("app_settings_notif")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "app_settings" },
+        (payload: any) => {
+          const key = payload?.new?.key ?? payload?.old?.key;
+          if (key === "notif_enabled" || key === "notif_banner" || key === "notif_version") {
+            load();
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      if (popupTimer) clearTimeout(popupTimer);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Hide popup immediately if admin disables while it's open
+  useEffect(() => {
+    if (!notif?.enabled || !notif?.banner) setShowNotif(false);
+  }, [notif?.enabled, notif?.banner]);
+
 
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
@@ -113,6 +171,37 @@ function Home() {
           </table>
         </div>
       </div>
+
+      {showNotif && notif?.enabled && notif?.banner && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setShowNotif(false)}
+              aria-label="Close"
+              className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img
+              src={notif.banner}
+              alt="Notification"
+              className="w-full h-auto max-h-[60vh] object-contain bg-gray-50"
+            />
+            <div className="p-4 flex justify-end">
+              <button
+                onClick={() => setShowNotif(false)}
+                className="bg-[#104e3d] text-white px-6 py-2 rounded-lg font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

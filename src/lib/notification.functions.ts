@@ -1,0 +1,15 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export const getNotification = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context as any).supabase.rpc("get_notification");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      enabled: !!row?.enabled,
+      banner: String(row?.banner ?? ""),
+      version: Number(row?.version ?? 0),
+    };
+  });
