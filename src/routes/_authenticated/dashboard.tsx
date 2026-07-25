@@ -45,6 +45,7 @@ function DashboardLayout() {
     { to: "/dashboard/support", label: "Support", icon: Headset },
     ...(isAdmin ? [{ to: "/dashboard/admin", label: "Admin", icon: Shield }] : []),
     ...(isAdmin ? [{ to: "/dashboard/admin-logs", label: "Logs", icon: ScrollText }] : []),
+    ...(isAdmin ? [{ to: "/dashboard/notification", label: "Notification", icon: Bell }] : []),
   ];
 
   const isActive = (to: string, exact?: boolean) => (exact ? path === to : path.startsWith(to));
