@@ -18,6 +18,7 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [notif, setNotif] = useState<{ enabled: boolean; banner: string; version: number } | null>(null);
   const [showNotif, setShowNotif] = useState(false);
+  const [closingNotif, setClosingNotif] = useState(false);
   const getNotifFn = useServerFn(getNotification);
 
   useEffect(() => {
