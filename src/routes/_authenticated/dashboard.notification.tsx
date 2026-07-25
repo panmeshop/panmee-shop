@@ -89,6 +89,29 @@ function NotificationAdminPage() {
     }
   };
 
+  const deleteBanner = async () => {
+    const r = await Swal.fire({
+      icon: "warning",
+      title: "Delete banner?",
+      text: "Ye banner permanently database se delete ho jayega.",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626",
+    });
+    if (!r.isConfirmed) return;
+    setDeleting(true);
+    try {
+      await setBannerFn({ data: { banner: "" } });
+      setBanner("");
+      await swalSuccess("Banner deleted");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Delete failed", text: err?.message || "Error" });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (allowed !== true) {
     return (
       <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
