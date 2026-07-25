@@ -181,3 +181,46 @@ export const adminSetMinTopup = createServerFn({ method: "POST" })
     return { amount: Number(res ?? data.amount) };
   });
 
+export const adminGetNotification = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_notification");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      enabled: !!row?.enabled,
+      banner: String(row?.banner ?? ""),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetNotificationEnabled = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { enabled: boolean }) => ({ enabled: !!d?.enabled }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_notification_enabled", {
+      p_enabled: data.enabled,
+    });
+    if (error) throw new Error(error.message);
+    return { enabled: !!res };
+  });
+
+export const adminSetNotificationBanner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { banner: string }) => {
+    const b = String(d?.banner ?? "");
+    if (!b) throw new Error("empty_banner");
+    if (b.length > 2000000) throw new Error("banner_too_large");
+    return { banner: b };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_notification_banner", {
+      p_banner: data.banner,
+    });
+    if (error) throw new Error(error.message);
+    return { version: Number(res ?? 0) };
+  });
+
