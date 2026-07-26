@@ -211,7 +211,6 @@ export const adminSetNotificationBanner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { banner: string }) => {
     const b = String(d?.banner ?? "");
-    if (!b) throw new Error("empty_banner");
     if (b.length > 2000000) throw new Error("banner_too_large");
     return { banner: b };
   })
