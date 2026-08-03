@@ -31,27 +31,38 @@ function SupportPage() {
         </p>
 
         <div className="rounded-2xl border border-[#d6ece4] bg-gradient-to-br from-white to-[#f4faf7] p-6 shadow-sm">
-          <div className="flex items-start gap-4 mb-5">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-              style={{ background: `${BRAND}15` }}
-            >
-              <Mail className="h-5 w-5" style={{ color: BRAND }} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                Email
-              </p>
-              <p className="text-lg font-bold text-slate-800 truncate">
-                cashmaxsolutions@gmail.com
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5">
-                We usually reply within 24 hours.
-              </p>
-            </div>
+        <div className="flex flex-col items-center text-center">
+          <div
+            className="flex h-16 w-16 items-center justify-center rounded-2xl mb-4 transition-transform duration-300 hover:scale-110"
+            style={{ background: `${BRAND}15`, color: BRAND }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.13-.31-1.08-.66.02-.18.27-.36.74-.55 2.91-1.27 4.85-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .33z"/>
+            </svg>
           </div>
 
-          <div className="h-px bg-[#d6ece4] mb-5" />
+          <h3 className="text-xl font-bold text-slate-800 mb-2">Join our telegram</h3>
+          <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+            Get instant updates, offers, and direct support from our official channel.
+          </p>
+
+          <a
+            href="https://t.me/panmeshop"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center w-full py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+            style={{ background: BRAND }}
+          >
+            Join
+          </a>
+
+          <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-widest">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Official Channel
+          </div>
+        </div>
+
+        <div className="h-px bg-[#d6ece4] mb-5" />
 
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50">
