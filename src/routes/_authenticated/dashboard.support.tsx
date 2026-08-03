@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Headset } from "lucide-react";
+import { Headset } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/support")({
   component: SupportPage,
