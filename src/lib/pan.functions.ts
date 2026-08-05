@@ -94,6 +94,131 @@ export const panSearch = createServerFn({ method: "POST" })
       activeRoute = "A";
     }
 
+    // Route B = APIZONE Instant PAN Find (Aadhaar → PAN)
+    if (activeRoute === "B") {
+      const azKey = process.env.APIZONE_API_KEY;
+      if (!azKey) {
+        await supabase.rpc("pan_search_refund", {
+          p_search_id: searchId,
+          p_reason: "APIZONE provider not configured",
+        });
+        throw new Error(
+          "PAN provider not configured. Amount refunded. Please contact our Panme Shop Tech Team.",
+        );
+      }
+
+      let azJson: any = null;
+      let azOk = false;
+      let azStatusCode = 0;
+      try {
+        const url =
+          "https://www.apicentre.in/api/aadhaar_to_pan?api_key=" +
+          encodeURIComponent(azKey) +
+          "&aadhaar_no=" +
+          encodeURIComponent(data.aadhaar);
+        const resp = await fetch(url, { method: "GET", headers: { Accept: "application/json" } });
+        azStatusCode = resp.status;
+        const text = await resp.text();
+        try {
+          azJson = text ? JSON.parse(text) : null;
+        } catch {
+          azJson = { raw: text };
+        }
+        const st = String(azJson?.status ?? "");
+        azOk = resp.ok && st === "200" && !!(azJson?.pan_no ?? azJson?.pan);
+      } catch (e: any) {
+        azJson = { error: e?.message ?? "Network error" };
+        azOk = false;
+      }
+
+      if (azOk) {
+        const pan: string = String(azJson?.pan_no ?? azJson?.pan ?? "");
+        const tracking: string = String(azJson?.application_no ?? effectiveTxnRef);
+
+        const { error: completeErr } = await supabase.rpc("pan_search_complete", {
+          p_search_id: searchId,
+          p_pan: pan,
+          p_tracking: tracking,
+          p_response: azJson,
+        });
+        if (completeErr) {
+          throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
+        }
+
+        const successBalance = Number(row.balance ?? 0);
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "debit",
+            amount: Number(srow?.amount ?? 0),
+            balance: successBalance,
+            reference: effectiveTxnRef,
+            note: "PAN Finder search",
+          });
+        } catch {}
+
+        return {
+          ok: true,
+          searchId,
+          txnRef: effectiveTxnRef,
+          balance: successBalance,
+          reused: false,
+          status: "success" as const,
+          pan,
+          tracking,
+          source: "api" as const,
+        };
+      }
+
+      const azRawReason =
+        azJson?.message ??
+        azJson?.error ??
+        `Provider returned non-success (HTTP ${azStatusCode})`;
+      const azReason = String(azRawReason).replace(
+        /Sanjana Digital Service Tech Team/g,
+        "Panme Shop Tech Team",
+      );
+      const { data: azRefundData } = await supabase.rpc("pan_search_refund", {
+        p_search_id: searchId,
+        p_reason: azReason.slice(0, 200),
+      });
+      const azRefundRow = Array.isArray(azRefundData) ? azRefundData[0] : azRefundData;
+      const azFinalBalance = Number(azRefundRow?.balance ?? row.balance ?? 0);
+      if (!azRefundRow?.already_refunded) {
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "refund",
+            amount: Number(srow?.amount ?? 0),
+            balance: azFinalBalance,
+            reference: effectiveTxnRef + ":REFUND",
+            note: "PAN Finder refund · " + azReason.slice(0, 80),
+          });
+        } catch {}
+      }
+      return {
+        ok: false,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: azFinalBalance,
+        reused: false,
+        status: "rejected" as const,
+        message: azReason.slice(0, 200),
+      };
+    }
+
     if (activeRoute !== "A") {
       await supabase.rpc("pan_search_refund", {
         p_search_id: searchId,
@@ -103,6 +228,7 @@ export const panSearch = createServerFn({ method: "POST" })
         `API Route ${activeRoute} is not configured yet. Amount refunded. Please contact our Panme Shop Tech Team.`,
       );
     }
+
 
     // 3. Provider call
     const apiKey = process.env.PANMANAGER_API_KEY;
