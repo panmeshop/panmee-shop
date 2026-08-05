@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell, Network } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
