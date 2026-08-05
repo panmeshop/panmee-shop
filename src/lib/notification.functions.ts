@@ -26,3 +26,16 @@ export const getPanFinderGate = createServerFn({ method: "GET" })
       version: Number(row?.version ?? 0),
     };
   });
+
+export const getApiRoute = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context as any).supabase.rpc("get_api_route");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      route: String(row?.route ?? "A"),
+      version: Number(row?.version ?? 0),
+    };
+  });
+

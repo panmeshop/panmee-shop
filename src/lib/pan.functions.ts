@@ -84,9 +84,30 @@ export const panSearch = createServerFn({ method: "POST" })
 
 
 
-    // 2. Provider call
+    // 2. Active API route (admin switchable). 'A' = PanManager (default).
+    let activeRoute = "A";
+    try {
+      const { data: routeRow } = await supabase.rpc("get_api_route");
+      const r = Array.isArray(routeRow) ? routeRow[0] : routeRow;
+      activeRoute = String(r?.route ?? "A").toUpperCase();
+    } catch {
+      activeRoute = "A";
+    }
+
+    if (activeRoute !== "A") {
+      await supabase.rpc("pan_search_refund", {
+        p_search_id: searchId,
+        p_reason: `API Route ${activeRoute} not configured`,
+      });
+      throw new Error(
+        `API Route ${activeRoute} is not configured yet. Amount refunded. Please contact our Panme Shop Tech Team.`,
+      );
+    }
+
+    // 3. Provider call
     const apiKey = process.env.PANMANAGER_API_KEY;
     const apiSecret = process.env.PANMANAGER_API_SECRET;
+
 
     if (!apiKey || !apiSecret) {
       // No provider configured — refund and surface a clean error

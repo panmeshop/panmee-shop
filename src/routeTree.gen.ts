@@ -26,6 +26,7 @@ import { Route as AuthenticatedDashboardPanServicesRouteImport } from './routes/
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
 import { Route as AuthenticatedDashboardNotificationRouteImport } from './routes/_authenticated/dashboard.notification'
+import { Route as AuthenticatedDashboardApiRouteRouteImport } from './routes/_authenticated/dashboard.api-route'
 import { Route as AuthenticatedDashboardAdminLogsRouteImport } from './routes/_authenticated/dashboard.admin-logs'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
@@ -125,6 +126,12 @@ const AuthenticatedDashboardNotificationRoute =
     path: '/notification',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardApiRouteRoute =
+  AuthenticatedDashboardApiRouteRouteImport.update({
+    id: '/api-route',
+    path: '/api-route',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardAdminLogsRoute =
   AuthenticatedDashboardAdminLogsRouteImport.update({
     id: '/admin-logs',
@@ -172,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
+  '/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
   '/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -195,6 +203,7 @@ export interface FileRoutesByTo {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
+  '/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
   '/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -221,6 +230,7 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
+  '/_authenticated/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
   '/_authenticated/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/dashboard/admin'
     | '/dashboard/admin-logs'
+    | '/dashboard/api-route'
     | '/dashboard/notification'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/dashboard/admin'
     | '/dashboard/admin-logs'
+    | '/dashboard/api-route'
     | '/dashboard/notification'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
@@ -295,6 +307,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/admin-logs'
+    | '/_authenticated/dashboard/api-route'
     | '/_authenticated/dashboard/notification'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
@@ -446,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardNotificationRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/api-route': {
+      id: '/_authenticated/dashboard/api-route'
+      path: '/api-route'
+      fullPath: '/dashboard/api-route'
+      preLoaderRoute: typeof AuthenticatedDashboardApiRouteRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/admin-logs': {
       id: '/_authenticated/dashboard/admin-logs'
       path: '/admin-logs'
@@ -494,6 +514,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardAdminLogsRoute: typeof AuthenticatedDashboardAdminLogsRoute
+  AuthenticatedDashboardApiRouteRoute: typeof AuthenticatedDashboardApiRouteRoute
   AuthenticatedDashboardNotificationRoute: typeof AuthenticatedDashboardNotificationRoute
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
@@ -508,6 +529,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
     AuthenticatedDashboardAdminLogsRoute: AuthenticatedDashboardAdminLogsRoute,
+    AuthenticatedDashboardApiRouteRoute: AuthenticatedDashboardApiRouteRoute,
     AuthenticatedDashboardNotificationRoute:
       AuthenticatedDashboardNotificationRoute,
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
@@ -553,13 +575,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -265,3 +265,33 @@ export const adminSetPanFinderMessage = createServerFn({ method: "POST" })
     return { version: Number(res ?? 0) };
   });
 
+export const adminGetApiRoute = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_api_route");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      route: String(row?.route ?? "A"),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetApiRoute = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { route: string }) => {
+    const r = String(d?.route ?? "").toUpperCase();
+    if (!["A", "B", "C"].includes(r)) throw new Error("invalid_route");
+    return { route: r };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_api_route", {
+      p_route: data.route,
+    });
+    if (error) throw new Error(error.message);
+    return { route: data.route, version: Number(res ?? 0) };
+  });
+
+
