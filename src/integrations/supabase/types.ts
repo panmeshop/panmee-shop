@@ -361,6 +361,13 @@ export type Database = {
           reason: string
         }[]
       }
+      admin_get_api_route: {
+        Args: never
+        Returns: {
+          route: string
+          version: number
+        }[]
+      }
       admin_get_notification: {
         Args: never
         Returns: {
@@ -388,6 +395,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_set_api_route: { Args: { p_route: string }; Returns: number }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_notification_banner: {
         Args: { p_banner: string }
@@ -415,6 +423,13 @@ export type Database = {
         }
         Returns: {
           balance: number
+        }[]
+      }
+      get_api_route: {
+        Args: never
+        Returns: {
+          route: string
+          version: number
         }[]
       }
       get_min_topup: { Args: never; Returns: number }
