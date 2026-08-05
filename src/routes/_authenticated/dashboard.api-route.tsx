@@ -13,9 +13,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/api-route")({
 const BRAND = "#0f5d4a";
 
 const ROUTES = [
-  { id: "A", name: "Route A", provider: "PanManager API", note: "Default provider — currently live." },
-  { id: "B", name: "Route B", provider: "APIZONE Instant PAN Find", note: "Live provider — ready to use." },
-  { id: "C", name: "Route C", provider: "Backup provider", note: "Slot ready — API details pending." },
+  { id: "A", name: "Route A", provider: "PanManager API", note: "Live" },
+  { id: "B", name: "Route B", provider: "APIZONE Instant PAN Find", note: "Live" },
+  { id: "C", name: "Route C", provider: "Backup provider", note: "Not Configured" },
 ];
 
 function ApiRoutePage() {
@@ -78,9 +78,6 @@ function ApiRoutePage() {
         <Network className="w-5 h-5" style={{ color: BRAND }} />
         <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Api Route</h1>
       </div>
-      <p className="text-sm text-slate-500 mb-5">
-        Choose which API provider handles all PAN Finder searches. Switching applies instantly to every new request.
-      </p>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
         {loading ? (
