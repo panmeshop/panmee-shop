@@ -14,7 +14,7 @@ const BRAND = "#0f5d4a";
 
 const ROUTES = [
   { id: "A", name: "Route A", provider: "PanManager API", note: "Default provider — currently live." },
-  { id: "B", name: "Route B", provider: "Backup provider", note: "Slot ready — API details pending." },
+  { id: "B", name: "Route B", provider: "APIZONE Instant PAN Find", note: "Live provider — ready to use." },
   { id: "C", name: "Route C", provider: "Backup provider", note: "Slot ready — API details pending." },
 ];
 
