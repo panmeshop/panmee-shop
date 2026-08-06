@@ -15,7 +15,7 @@ const BRAND = "#0f5d4a";
 const ROUTES = [
   { id: "A", name: "Route A", provider: "PanManager API", note: "Live" },
   { id: "B", name: "Route B", provider: "APIZONE Instant PAN Find", note: "Live" },
-  { id: "C", name: "Route C", provider: "Backup provider", note: "Not Configured" },
+  { id: "C", name: "Route C", provider: "FinPayUltra Aadhaar to PAN", note: "Live" },
 ];
 
 function ApiRoutePage() {

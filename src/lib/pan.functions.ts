@@ -219,6 +219,138 @@ export const panSearch = createServerFn({ method: "POST" })
       };
     }
 
+    // Route C = FinPayUltra Aadhaar → PAN
+    if (activeRoute === "C") {
+      const fpKey = process.env.FINPAYULTRA_API_KEY;
+      if (!fpKey) {
+        await supabase.rpc("pan_search_refund", {
+          p_search_id: searchId,
+          p_reason: "FinPayUltra provider not configured",
+        });
+        throw new Error(
+          "PAN provider not configured. Amount refunded. Please contact our Panme Shop Tech Team.",
+        );
+      }
+
+      let fpJson: any = null;
+      let fpOk = false;
+      let fpStatusCode = 0;
+      try {
+        const url =
+          "https://api.finpayultra.com/api/aadhartopanfind.php?api_key=" +
+          encodeURIComponent(fpKey) +
+          "&orderid=" +
+          encodeURIComponent(effectiveTxnRef) +
+          "&Aadhaarid=" +
+          encodeURIComponent(data.aadhaar);
+        const resp = await fetch(url, { method: "GET", headers: { Accept: "application/json" } });
+        fpStatusCode = resp.status;
+        const text = await resp.text();
+        try {
+          fpJson = text ? JSON.parse(text) : null;
+        } catch {
+          fpJson = { raw: text };
+        }
+        const sc = String(fpJson?.status_code ?? "");
+        const st = String(fpJson?.status ?? "").toUpperCase();
+        const panVal = fpJson?.data?.PanNumber ?? fpJson?.data?.pan_number ?? fpJson?.PanNumber;
+        fpOk = resp.ok && sc === "200" && st === "SUCCESS" && !!panVal;
+      } catch (e: any) {
+        fpJson = { error: e?.message ?? "Network error" };
+        fpOk = false;
+      }
+
+      if (fpOk) {
+        const pan: string = String(
+          fpJson?.data?.PanNumber ?? fpJson?.data?.pan_number ?? fpJson?.PanNumber ?? "",
+        );
+        const tracking: string = String(fpJson?.orderid ?? fpJson?.data?.orderid ?? effectiveTxnRef);
+
+        const { error: completeErr } = await supabase.rpc("pan_search_complete", {
+          p_search_id: searchId,
+          p_pan: pan,
+          p_tracking: tracking,
+          p_response: fpJson,
+        });
+        if (completeErr) {
+          throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
+        }
+
+        const successBalance = Number(row.balance ?? 0);
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "debit",
+            amount: Number(srow?.amount ?? 0),
+            balance: successBalance,
+            reference: effectiveTxnRef,
+            note: "PAN Finder search",
+          });
+        } catch {}
+
+        return {
+          ok: true,
+          searchId,
+          txnRef: effectiveTxnRef,
+          balance: successBalance,
+          reused: false,
+          status: "success" as const,
+          pan,
+          tracking,
+          source: "api" as const,
+        };
+      }
+
+      const fpRawReason =
+        fpJson?.data?.Message ??
+        fpJson?.message ??
+        fpJson?.error ??
+        `Provider returned non-success (HTTP ${fpStatusCode})`;
+      const fpReason = String(fpRawReason).replace(
+        /Sanjana Digital Service Tech Team/g,
+        "Panme Shop Tech Team",
+      );
+      const { data: fpRefundData } = await supabase.rpc("pan_search_refund", {
+        p_search_id: searchId,
+        p_reason: fpReason.slice(0, 200),
+      });
+      const fpRefundRow = Array.isArray(fpRefundData) ? fpRefundData[0] : fpRefundData;
+      const fpFinalBalance = Number(fpRefundRow?.balance ?? row.balance ?? 0);
+      if (!fpRefundRow?.already_refunded) {
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "refund",
+            amount: Number(srow?.amount ?? 0),
+            balance: fpFinalBalance,
+            reference: effectiveTxnRef + ":REFUND",
+            note: "PAN Finder refund · " + fpReason.slice(0, 80),
+          });
+        } catch {}
+      }
+      return {
+        ok: false,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: fpFinalBalance,
+        reused: false,
+        status: "rejected" as const,
+        message: fpReason.slice(0, 200),
+      };
+    }
+
     if (activeRoute !== "A") {
       await supabase.rpc("pan_search_refund", {
         p_search_id: searchId,
