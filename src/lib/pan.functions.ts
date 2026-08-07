@@ -103,7 +103,7 @@ export const panSearch = createServerFn({ method: "POST" })
       autoRoute = false;
     }
 
-    const { recordApiRoute, callApizone, callFinpayultra } = await import("@/lib/pan-providers.server");
+    const { recordApiRoute, callApizone, callFinpayultra, normalizeReason } = await import("@/lib/pan-providers.server");
 
     if (autoRoute) {
       const order: Array<"B" | "C"> = Math.random() < 0.5 ? ["B", "C"] : ["C", "B"];
@@ -303,10 +303,7 @@ export const panSearch = createServerFn({ method: "POST" })
         azJson?.message ??
         azJson?.error ??
         `Provider returned non-success (HTTP ${azStatusCode})`;
-      const azReason = String(azRawReason).replace(
-        /Sanjana Digital Service Tech Team/g,
-        "Panme Shop Tech Team",
-      );
+      const azReason = normalizeReason(azRawReason);
       const { data: azRefundData } = await supabase.rpc("pan_search_refund", {
         p_search_id: searchId,
         p_reason: azReason.slice(0, 200),
@@ -435,10 +432,7 @@ export const panSearch = createServerFn({ method: "POST" })
         fpJson?.message ??
         fpJson?.error ??
         `Provider returned non-success (HTTP ${fpStatusCode})`;
-      const fpReason = String(fpRawReason).replace(
-        /Sanjana Digital Service Tech Team/g,
-        "Panme Shop Tech Team",
-      );
+      const fpReason = normalizeReason(fpRawReason);
       const { data: fpRefundData } = await supabase.rpc("pan_search_refund", {
         p_search_id: searchId,
         p_reason: fpReason.slice(0, 200),
@@ -580,10 +574,7 @@ export const panSearch = createServerFn({ method: "POST" })
       providerJson?.message ??
       providerJson?.error ??
       `Provider returned non-success (HTTP ${providerStatusCode})`;
-    const reason = String(rawReason).replace(
-      /Sanjana Digital Service Tech Team/g,
-      "Panme Shop Tech Team",
-    );
+    const reason = normalizeReason(rawReason);
     const { data: refundData } = await supabase.rpc("pan_search_refund", {
       p_search_id: searchId,
       p_reason: reason.slice(0, 200),

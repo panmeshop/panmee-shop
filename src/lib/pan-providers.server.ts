@@ -10,8 +10,17 @@ export type ProviderResult = {
   configured: boolean;
 };
 
-const cleanReason = (r: unknown) =>
-  String(r ?? "").replace(/Sanjana Digital Service Tech Team/g, "Panme Shop Tech Team");
+export const normalizeReason = (r: unknown) => {
+  const msg = String(r ?? "").replace(
+    /Sanjana Digital Service Tech Team/g,
+    "Panme Shop Tech Team",
+  );
+  if (/temporarily unavailable|server down/i.test(msg)) return "Aadhaar not linked with PAN";
+  if (/no record found/i.test(msg)) return "Aadhaar not linked with PAN";
+  return msg;
+};
+
+const cleanReason = normalizeReason;
 
 /** Route B — APIZONE Instant PAN Find */
 export async function callApizone(aadhaar: string, fallbackTracking: string): Promise<ProviderResult> {
