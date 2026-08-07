@@ -2,7 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Network, Check, Save, RefreshCw } from "lucide-react";
-import { adminGetApiRoute, adminSetApiRoute } from "@/lib/admin.functions";
+import {
+  adminGetApiRoute,
+  adminSetApiRoute,
+  adminGetRouteAuto,
+  adminSetRouteAuto,
+} from "@/lib/admin.functions";
 import { swalError, swalSuccess } from "@/lib/swal";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,17 +26,22 @@ const ROUTES = [
 function ApiRoutePage() {
   const getFn = useServerFn(adminGetApiRoute);
   const setFn = useServerFn(adminSetApiRoute);
+  const getAutoFn = useServerFn(adminGetRouteAuto);
+  const setAutoFn = useServerFn(adminSetRouteAuto);
 
   const [active, setActive] = useState("A");
   const [selected, setSelected] = useState("A");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const [autoSaving, setAutoSaving] = useState(false);
 
   const load = async () => {
     try {
-      const r = await getFn();
+      const [r, a] = await Promise.all([getFn(), getAutoFn()]);
       setActive(r.route);
       setSelected(r.route);
+      setAuto(a.enabled);
     } catch (e: any) {
       swalError(e?.message ?? "Failed to load API route");
     } finally {
@@ -48,7 +58,12 @@ function ApiRoutePage() {
         { event: "*", schema: "public", table: "app_settings" },
         (payload: any) => {
           const key = payload?.new?.key ?? payload?.old?.key;
-          if (key === "api_route_active" || key === "api_route_version") load();
+          if (
+            key === "api_route_active" ||
+            key === "api_route_version" ||
+            key === "api_route_auto"
+          )
+            load();
         },
       )
       .subscribe();
@@ -72,6 +87,24 @@ function ApiRoutePage() {
     }
   };
 
+  const toggleAuto = async () => {
+    if (autoSaving) return;
+    setAutoSaving(true);
+    try {
+      const r = await setAutoFn({ data: { enabled: !auto } });
+      setAuto(r.enabled);
+      await swalSuccess(
+        r.enabled
+          ? "Auto Route enabled — searches will run on Route B / C automatically"
+          : "Auto Route disabled — manual route is active again",
+      );
+    } catch (e: any) {
+      swalError(e?.message ?? "Failed to update Auto Route");
+    } finally {
+      setAutoSaving(false);
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-3xl mx-auto animate-in fade-in duration-500">
       <div className="flex items-center gap-2 mb-1">
@@ -86,7 +119,27 @@ function ApiRoutePage() {
           </div>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
+              <div className="min-w-0">
+                <p className="font-bold text-slate-900 text-sm">Auto Route (B + C)</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {auto
+                    ? "Enabled — B / C randomly, auto retry on failure"
+                    : "Disabled — manual route is used"}
+                </p>
+              </div>
+              <button
+                onClick={toggleAuto}
+                disabled={autoSaving}
+                className="h-10 px-5 rounded-lg font-bold text-white text-sm flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                style={{ background: auto ? "#b42318" : BRAND }}
+              >
+                {autoSaving && <RefreshCw className="w-4 h-4 animate-spin" />}
+                {auto ? "DISABLE" : "ENABLE"}
+              </button>
+            </div>
+
+            <div className={`space-y-3 ${auto ? "opacity-50 pointer-events-none" : ""}`}>
               {ROUTES.map((r) => {
                 const isSelected = selected === r.id;
                 const isActive = active === r.id;
@@ -129,6 +182,11 @@ function ApiRoutePage() {
               })}
             </div>
 
+            {auto ? (
+              <p className="mt-5 text-xs text-center font-semibold text-slate-600">
+                Auto Route active — manual selection locked. Disable Auto Route to switch manually.
+              </p>
+            ) : (
             <button
               onClick={save}
               disabled={saving || selected === active}
@@ -138,9 +196,13 @@ function ApiRoutePage() {
               {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {saving ? "SWITCHING…" : selected === active ? "SAVED" : `SWITCH TO ROUTE ${selected}`}
             </button>
+            )}
 
             <p className="mt-3 text-xs text-slate-500 text-center">
-              Currently active: <span className="font-bold text-slate-800">Route {active}</span>
+              Currently active:{" "}
+              <span className="font-bold text-slate-800">
+                {auto ? "Auto (B + C)" : `Route ${active}`}
+              </span>
             </p>
           </>
         )}

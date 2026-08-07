@@ -94,20 +94,130 @@ export const panSearch = createServerFn({ method: "POST" })
       activeRoute = "A";
     }
 
-    // Record which provider route handled this search (admin History page only).
+    // Auto Route (B + C) — random pick with silent failover to the other one.
+    let autoRoute = false;
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin
-        .from("pan_searches")
-        .update({ api_route: activeRoute })
-        .eq("id", searchId);
+      const { data: autoVal } = await supabase.rpc("get_api_route_auto");
+      autoRoute = autoVal === true;
     } catch {
-      // non-fatal
+      autoRoute = false;
     }
 
+    const { recordApiRoute, callApizone, callFinpayultra } = await import("@/lib/pan-providers.server");
+
+    if (autoRoute) {
+      const order: Array<"B" | "C"> = Math.random() < 0.5 ? ["B", "C"] : ["C", "B"];
+      const run = (r: "B" | "C") =>
+        r === "B" ? callApizone(data.aadhaar, effectiveTxnRef) : callFinpayultra(data.aadhaar, effectiveTxnRef);
+
+      let last: Awaited<ReturnType<typeof callApizone>> | null = null;
+      let lastRoute: "B" | "C" = order[0];
+      let anyConfigured = false;
+
+      for (const r of order) {
+        const res = await run(r);
+        if (!res.configured) continue;
+        anyConfigured = true;
+        last = res;
+        lastRoute = r;
+        if (res.ok) break;
+      }
+
+      if (!anyConfigured || !last) {
+        await recordApiRoute(searchId, "AUTO");
+        await supabase.rpc("pan_search_refund", {
+          p_search_id: searchId,
+          p_reason: "Auto route providers not configured",
+        });
+        throw new Error(
+          "PAN provider not configured. Amount refunded. Please contact our Panme Shop Tech Team.",
+        );
+      }
+
+      await recordApiRoute(searchId, lastRoute);
+
+      if (last.ok) {
+        const { error: completeErr } = await supabase.rpc("pan_search_complete", {
+          p_search_id: searchId,
+          p_pan: last.pan,
+          p_tracking: last.tracking,
+          p_response: last.json,
+        });
+        if (completeErr) {
+          throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
+        }
+
+        const successBalance = Number(row.balance ?? 0);
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "debit",
+            amount: Number(srow?.amount ?? 0),
+            balance: successBalance,
+            reference: effectiveTxnRef,
+            note: "PAN Finder search",
+          });
+        } catch {}
+
+        return {
+          ok: true,
+          searchId,
+          txnRef: effectiveTxnRef,
+          balance: successBalance,
+          reused: false,
+          status: "success" as const,
+          pan: last.pan,
+          tracking: last.tracking,
+          source: "api" as const,
+        };
+      }
+
+      const autoReason = last.reason || "PAN not found";
+      const { data: autoRefundData } = await supabase.rpc("pan_search_refund", {
+        p_search_id: searchId,
+        p_reason: autoReason.slice(0, 200),
+      });
+      const autoRefundRow = Array.isArray(autoRefundData) ? autoRefundData[0] : autoRefundData;
+      const autoFinalBalance = Number(autoRefundRow?.balance ?? row.balance ?? 0);
+      if (!autoRefundRow?.already_refunded) {
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "refund",
+            amount: Number(srow?.amount ?? 0),
+            balance: autoFinalBalance,
+            reference: effectiveTxnRef + ":REFUND",
+            note: "PAN Finder refund · " + autoReason.slice(0, 80),
+          });
+        } catch {}
+      }
+      return {
+        ok: false,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: autoFinalBalance,
+        reused: false,
+        status: "rejected" as const,
+        message: autoReason.slice(0, 200),
+      };
+    }
+
+    // Record which provider route handled this search (admin History page only).
+    await recordApiRoute(searchId, activeRoute);
 
 
-    // Route B = APIZONE Instant PAN Find (Aadhaar → PAN)
     if (activeRoute === "B") {
       const azKey = process.env.APIZONE_API_KEY;
       if (!azKey) {

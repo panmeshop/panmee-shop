@@ -341,3 +341,23 @@ export const adminSetApiRoute = createServerFn({ method: "POST" })
   });
 
 
+export const adminGetRouteAuto = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_route_auto");
+    if (error) throw new Error(error.message);
+    return { enabled: data === true };
+  });
+
+export const adminSetRouteAuto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { enabled: boolean }) => ({ enabled: !!d?.enabled }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_route_auto", {
+      p_enabled: data.enabled,
+    });
+    if (error) throw new Error(error.message);
+    return { enabled: res === true };
+  });
