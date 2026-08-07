@@ -53,7 +53,7 @@ function AdminLogsPage() {
       const seen = new Set<string>();
       const deduped: Row[] = [];
       for (const row of r.rows) {
-        const key = row.aadhaar_last4 || row.aadhaar_full || row.id;
+        const key = row.aadhaar_last4 || row.id;
         if (seen.has(key)) continue;
         seen.add(key);
         deduped.push(row);
@@ -152,7 +152,7 @@ function AdminLogsPage() {
                     <td className="py-2 px-2">{r.full_name || "—"}</td>
                     <td className="py-2 px-2 whitespace-nowrap">{formatPhone(r.phone)}</td>
                     <td className="py-2 px-2 font-mono whitespace-nowrap">
-                      {formatAadhaar(r.aadhaar_full, r.aadhaar_last4)}
+                      {formatAadhaar(r.aadhaar_last4)}
                     </td>
                     <td className="py-2 px-2 text-red-600">{r.reason || "failed"}</td>
                     <td className="py-2 px-2 whitespace-nowrap text-gray-600">{formatTime(r.created_at)}</td>
