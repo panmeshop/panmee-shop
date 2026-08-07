@@ -97,6 +97,7 @@ export type Database = {
           aadhaar_full: string | null
           aadhaar_last4: string
           amount: number | null
+          api_route: string | null
           client_txn_id: string | null
           completed_at: string | null
           created_at: string
@@ -116,6 +117,7 @@ export type Database = {
           aadhaar_full?: string | null
           aadhaar_last4: string
           amount?: number | null
+          api_route?: string | null
           client_txn_id?: string | null
           completed_at?: string | null
           created_at?: string
@@ -135,6 +137,7 @@ export type Database = {
           aadhaar_full?: string | null
           aadhaar_last4?: string
           amount?: number | null
+          api_route?: string | null
           client_txn_id?: string | null
           completed_at?: string | null
           created_at?: string
@@ -413,6 +416,28 @@ export type Database = {
       admin_set_panfinder_message: {
         Args: { p_message: string }
         Returns: number
+      }
+      admin_today_history: {
+        Args: never
+        Returns: {
+          aadhaar_last4: string
+          api_route: string
+          created_at: string
+          full_name: string
+          id: string
+          pan_number: string
+          phone: string
+          refund_status: string
+          status: string
+        }[]
+      }
+      admin_today_provider_stats: {
+        Args: never
+        Returns: {
+          api_route: string
+          success_count: number
+          total_count: number
+        }[]
       }
       admin_wallet_adjust: {
         Args: {

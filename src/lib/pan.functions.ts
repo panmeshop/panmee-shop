@@ -94,6 +94,19 @@ export const panSearch = createServerFn({ method: "POST" })
       activeRoute = "A";
     }
 
+    // Record which provider route handled this search (admin History page only).
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin
+        .from("pan_searches")
+        .update({ api_route: activeRoute })
+        .eq("id", searchId);
+    } catch {
+      // non-fatal
+    }
+
+
+
     // Route B = APIZONE Instant PAN Find (Aadhaar → PAN)
     if (activeRoute === "B") {
       const azKey = process.env.APIZONE_API_KEY;
