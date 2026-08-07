@@ -123,8 +123,7 @@ function HistoryPage() {
     <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#104e3d]">History — Today</h1>
-          <p className="text-sm text-gray-600">Aaj ke saare PAN Finder searches (raat 12 baje auto delete).</p>
+          <h1 className="text-2xl font-extrabold text-[#104e3d]">History</h1>
         </div>
         <button
           onClick={() => load()}
