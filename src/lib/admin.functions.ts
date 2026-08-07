@@ -20,6 +20,39 @@ export const adminCheck = createServerFn({ method: "GET" })
     return { isAdmin: !!data };
   });
 
+export const adminTodayHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const sb = (context as any).supabase;
+    const [{ data: rows, error: rowsErr }, { data: stats, error: statsErr }] = await Promise.all([
+      sb.rpc("admin_today_history"),
+      sb.rpc("admin_today_provider_stats"),
+    ]);
+    if (rowsErr) throw new Error(rowsErr.message || "Failed to load history");
+    if (statsErr) throw new Error(statsErr.message || "Failed to load stats");
+    return {
+      rows: (rows ?? []) as Array<{
+        id: string;
+        full_name: string;
+        phone: string;
+        aadhaar_last4: string | null;
+        status: string;
+        refund_status: string;
+        api_route: string;
+        pan_number: string | null;
+        created_at: string;
+      }>,
+      stats: (stats ?? []) as Array<{
+        api_route: string;
+        success_count: number;
+        total_count: number;
+      }>,
+    };
+  });
+
+
+
 export const adminListFailedToday = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
