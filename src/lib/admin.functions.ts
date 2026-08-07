@@ -59,7 +59,7 @@ export const adminListFailedToday = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { data, error } = await (context as any).supabase.rpc("admin_failed_searches_today");
     if (error) throw new Error(error.message || "Failed to load logs");
-    return { rows: (data ?? []) as Array<{
+    type RawRow = {
       id: string;
       full_name: string;
       phone: string;
@@ -67,7 +67,20 @@ export const adminListFailedToday = createServerFn({ method: "GET" })
       aadhaar_last4: string | null;
       reason: string;
       created_at: string;
-    }> };
+    };
+    // Never send the full 12-digit Aadhaar to the browser; only the last 4 digits.
+    const rows = ((data ?? []) as RawRow[]).map((r) => ({
+      id: r.id,
+      full_name: r.full_name,
+      phone: r.phone,
+      aadhaar_last4:
+        r.aadhaar_last4 ||
+        (r.aadhaar_full && /^\d{12}$/.test(r.aadhaar_full) ? r.aadhaar_full.slice(8, 12) : null),
+      reason: r.reason,
+      created_at: r.created_at,
+    }));
+    return { rows };
+
   });
 
 
