@@ -481,6 +481,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      pan_reconcile_stuck_searches: {
+        Args: { p_older_than_minutes?: number }
+        Returns: number
+      }
       pan_search_complete: {
         Args: {
           p_pan: string
