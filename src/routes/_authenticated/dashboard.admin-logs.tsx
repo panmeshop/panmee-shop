@@ -13,17 +13,16 @@ type Row = {
   id: string;
   full_name: string;
   phone: string;
-  aadhaar_full: string | null;
   aadhaar_last4: string | null;
   reason: string;
   created_at: string;
 };
 
-function formatAadhaar(_full: string | null, last4: string | null) {
+function formatAadhaar(last4: string | null) {
   if (last4) return `XXXX XXXX ${last4}`;
-  if (_full && /^\d{12}$/.test(_full)) return `XXXX XXXX ${_full.slice(8, 12)}`;
   return "—";
 }
+
 
 function formatPhone(p: string) {
   if (!p) return "—";
@@ -54,7 +53,7 @@ function AdminLogsPage() {
       const seen = new Set<string>();
       const deduped: Row[] = [];
       for (const row of r.rows) {
-        const key = row.aadhaar_last4 || row.aadhaar_full || row.id;
+        const key = row.aadhaar_last4 || row.id;
         if (seen.has(key)) continue;
         seen.add(key);
         deduped.push(row);
@@ -153,7 +152,7 @@ function AdminLogsPage() {
                     <td className="py-2 px-2">{r.full_name || "—"}</td>
                     <td className="py-2 px-2 whitespace-nowrap">{formatPhone(r.phone)}</td>
                     <td className="py-2 px-2 font-mono whitespace-nowrap">
-                      {formatAadhaar(r.aadhaar_full, r.aadhaar_last4)}
+                      {formatAadhaar(r.aadhaar_last4)}
                     </td>
                     <td className="py-2 px-2 text-red-600">{r.reason || "failed"}</td>
                     <td className="py-2 px-2 whitespace-nowrap text-gray-600">{formatTime(r.created_at)}</td>
