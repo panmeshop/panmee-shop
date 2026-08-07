@@ -26,6 +26,7 @@ import { Route as AuthenticatedDashboardPanServicesRouteImport } from './routes/
 import { Route as AuthenticatedDashboardPanListRouteImport } from './routes/_authenticated/dashboard.pan-list'
 import { Route as AuthenticatedDashboardPanFinderRouteImport } from './routes/_authenticated/dashboard.pan-finder'
 import { Route as AuthenticatedDashboardNotificationRouteImport } from './routes/_authenticated/dashboard.notification'
+import { Route as AuthenticatedDashboardHistoryRouteImport } from './routes/_authenticated/dashboard.history'
 import { Route as AuthenticatedDashboardApiRouteRouteImport } from './routes/_authenticated/dashboard.api-route'
 import { Route as AuthenticatedDashboardAdminLogsRouteImport } from './routes/_authenticated/dashboard.admin-logs'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
@@ -126,6 +127,12 @@ const AuthenticatedDashboardNotificationRoute =
     path: '/notification',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardHistoryRoute =
+  AuthenticatedDashboardHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardApiRouteRoute =
   AuthenticatedDashboardApiRouteRouteImport.update({
     id: '/api-route',
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
+  '/dashboard/history': typeof AuthenticatedDashboardHistoryRoute
   '/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -204,6 +212,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
+  '/dashboard/history': typeof AuthenticatedDashboardHistoryRoute
   '/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -231,6 +240,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/admin-logs': typeof AuthenticatedDashboardAdminLogsRoute
   '/_authenticated/dashboard/api-route': typeof AuthenticatedDashboardApiRouteRoute
+  '/_authenticated/dashboard/history': typeof AuthenticatedDashboardHistoryRoute
   '/_authenticated/dashboard/notification': typeof AuthenticatedDashboardNotificationRoute
   '/_authenticated/dashboard/pan-finder': typeof AuthenticatedDashboardPanFinderRoute
   '/_authenticated/dashboard/pan-list': typeof AuthenticatedDashboardPanListRoute
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/admin-logs'
     | '/dashboard/api-route'
+    | '/dashboard/history'
     | '/dashboard/notification'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/admin-logs'
     | '/dashboard/api-route'
+    | '/dashboard/history'
     | '/dashboard/notification'
     | '/dashboard/pan-finder'
     | '/dashboard/pan-list'
@@ -308,6 +320,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/admin-logs'
     | '/_authenticated/dashboard/api-route'
+    | '/_authenticated/dashboard/history'
     | '/_authenticated/dashboard/notification'
     | '/_authenticated/dashboard/pan-finder'
     | '/_authenticated/dashboard/pan-list'
@@ -459,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardNotificationRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/history': {
+      id: '/_authenticated/dashboard/history'
+      path: '/history'
+      fullPath: '/dashboard/history'
+      preLoaderRoute: typeof AuthenticatedDashboardHistoryRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/api-route': {
       id: '/_authenticated/dashboard/api-route'
       path: '/api-route'
@@ -515,6 +535,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardAdminLogsRoute: typeof AuthenticatedDashboardAdminLogsRoute
   AuthenticatedDashboardApiRouteRoute: typeof AuthenticatedDashboardApiRouteRoute
+  AuthenticatedDashboardHistoryRoute: typeof AuthenticatedDashboardHistoryRoute
   AuthenticatedDashboardNotificationRoute: typeof AuthenticatedDashboardNotificationRoute
   AuthenticatedDashboardPanFinderRoute: typeof AuthenticatedDashboardPanFinderRoute
   AuthenticatedDashboardPanListRoute: typeof AuthenticatedDashboardPanListRoute
@@ -530,6 +551,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
     AuthenticatedDashboardAdminLogsRoute: AuthenticatedDashboardAdminLogsRoute,
     AuthenticatedDashboardApiRouteRoute: AuthenticatedDashboardApiRouteRoute,
+    AuthenticatedDashboardHistoryRoute: AuthenticatedDashboardHistoryRoute,
     AuthenticatedDashboardNotificationRoute:
       AuthenticatedDashboardNotificationRoute,
     AuthenticatedDashboardPanFinderRoute: AuthenticatedDashboardPanFinderRoute,
@@ -575,13 +597,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
