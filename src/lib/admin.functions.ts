@@ -63,23 +63,21 @@ export const adminListFailedToday = createServerFn({ method: "GET" })
       id: string;
       full_name: string;
       phone: string;
-      aadhaar_full: string | null;
       aadhaar_last4: string | null;
       reason: string;
       created_at: string;
     };
-    // Never send the full 12-digit Aadhaar to the browser; only the last 4 digits.
+    // Only the masked last 4 digits ever leave the server.
     const rows = ((data ?? []) as RawRow[]).map((r) => ({
       id: r.id,
       full_name: r.full_name,
       phone: r.phone,
-      aadhaar_last4:
-        r.aadhaar_last4 ||
-        (r.aadhaar_full && /^\d{12}$/.test(r.aadhaar_full) ? r.aadhaar_full.slice(8, 12) : null),
+      aadhaar_last4: r.aadhaar_last4,
       reason: r.reason,
       created_at: r.created_at,
     }));
     return { rows };
+
 
   });
 

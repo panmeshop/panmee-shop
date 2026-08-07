@@ -64,10 +64,8 @@ export const panSearch = createServerFn({ method: "POST" })
     const reused: boolean = !!row.reused;
     const effectiveTxnRef: string = row.txn_ref ?? txnRef;
 
-    // Store full aadhaar on the new row for admin logs (RLS: user's own row)
-    if (!reused) {
-      await supabase.from("pan_searches").update({ aadhaar_full: data.aadhaar }).eq("id", searchId);
-    }
+    // Full Aadhaar is never persisted — only the masked last 4 digits (set by the debit RPC).
+
 
     // Idempotent retry — don't call the provider again
     if (reused) {
