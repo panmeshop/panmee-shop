@@ -122,11 +122,6 @@ function ApiRoutePage() {
             <div className="rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
               <div className="min-w-0">
                 <p className="font-bold text-slate-900 text-sm">Auto Route (B + C)</p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {auto
-                    ? "Enabled — B / C randomly, auto retry on failure"
-                    : "Disabled — manual route is used"}
-                </p>
               </div>
               <button
                 onClick={toggleAuto}
@@ -182,11 +177,7 @@ function ApiRoutePage() {
               })}
             </div>
 
-            {auto ? (
-              <p className="mt-5 text-xs text-center font-semibold text-slate-600">
-                Auto Route active — manual selection locked. Disable Auto Route to switch manually.
-              </p>
-            ) : (
+            {!auto && (
             <button
               onClick={save}
               disabled={saving || selected === active}
