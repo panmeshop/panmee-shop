@@ -387,6 +387,7 @@ export type Database = {
           version: number
         }[]
       }
+      admin_get_route_auto: { Args: never; Returns: boolean }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -417,6 +418,7 @@ export type Database = {
         Args: { p_message: string }
         Returns: number
       }
+      admin_set_route_auto: { Args: { p_enabled: boolean }; Returns: boolean }
       admin_today_history: {
         Args: never
         Returns: {
@@ -457,6 +459,7 @@ export type Database = {
           version: number
         }[]
       }
+      get_api_route_auto: { Args: never; Returns: boolean }
       get_min_topup: { Args: never; Returns: number }
       get_notification: {
         Args: never
