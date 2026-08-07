@@ -13,17 +13,16 @@ type Row = {
   id: string;
   full_name: string;
   phone: string;
-  aadhaar_full: string | null;
   aadhaar_last4: string | null;
   reason: string;
   created_at: string;
 };
 
-function formatAadhaar(_full: string | null, last4: string | null) {
+function formatAadhaar(last4: string | null) {
   if (last4) return `XXXX XXXX ${last4}`;
-  if (_full && /^\d{12}$/.test(_full)) return `XXXX XXXX ${_full.slice(8, 12)}`;
   return "—";
 }
+
 
 function formatPhone(p: string) {
   if (!p) return "—";
