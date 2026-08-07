@@ -94,7 +94,6 @@ export type Database = {
       }
       pan_searches: {
         Row: {
-          aadhaar_full: string | null
           aadhaar_last4: string
           amount: number | null
           api_route: string | null
@@ -114,7 +113,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          aadhaar_full?: string | null
           aadhaar_last4: string
           amount?: number | null
           api_route?: string | null
@@ -134,7 +132,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          aadhaar_full?: string | null
           aadhaar_last4?: string
           amount?: number | null
           api_route?: string | null
@@ -355,7 +352,6 @@ export type Database = {
       admin_failed_searches_today: {
         Args: never
         Returns: {
-          aadhaar_full: string
           aadhaar_last4: string
           created_at: string
           full_name: string
