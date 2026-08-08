@@ -15,17 +15,15 @@ export const Route = createFileRoute("/api/public/webhooks/panmanager")({
         const ts = new Date().toISOString();
         const endpoint = "/api/public/webhooks/panmanager";
 
-        let body: any;
+        let body: any = {};
         try {
           const raw = await request.text();
-          body = JSON.parse(raw);
-          if (body === null || typeof body !== "object") throw new Error("not_object");
+          if (raw && raw.trim()) {
+            body = JSON.parse(raw);
+            if (body === null || typeof body !== "object") body = {};
+          }
         } catch {
-          console.warn(`[webhook] ${ts} POST ${endpoint} invalid JSON -> 400`);
-          return new Response(
-            JSON.stringify({ status: false, message: "Invalid JSON" }),
-            { status: 400, headers: JSON_HEADERS },
-          );
+          body = {};
         }
 
         console.log(
