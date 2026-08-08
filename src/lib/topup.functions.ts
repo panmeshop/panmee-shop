@@ -249,7 +249,9 @@ export const verifyTopup = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
+      throw new Error("payment_gateway_not_configured");
+    }
 
     const { supabase, userId } = context as any;
     const { data: row, error } = await supabase
@@ -264,6 +266,18 @@ export const verifyTopup = createServerFn({ method: "POST" })
     if (row.status === "paid") {
       return { status: "paid", amount: Number(row.amount) };
     }
+
+    if (ACTIVE_GATEWAY === "panmanager") {
+      const { settlePanmanagerTopup } = await import("@/lib/topup.server");
+      try {
+        return await settlePanmanagerTopup(row.merchant_order_id);
+      } catch (e) {
+        console.error("[topup][pm] verify error", e);
+        return { status: String(row.status), amount: Number(row.amount) };
+      }
+    }
+
+
 
     if (row.gateway_order_id) {
       try {
