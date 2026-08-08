@@ -83,16 +83,29 @@ function WalletPage() {
     ]);
     setBalance(Number(walletRes.data?.balance ?? 0));
     const rows = (topupsRes.data ?? []) as Topup[];
-    setPending(rows);
     setTxns((txnRes.data ?? []) as Txn[]);
     setLoading(false);
 
-    for (const r of rows) {
-      if (!verifiedRef.current.has(r.merchant_order_id)) {
-        verifiedRef.current.add(r.merchant_order_id);
-        runVerify({ data: { merchantOrderId: r.merchant_order_id } }).catch(() => {});
-      }
-    }
+    // Only show a top-up as "pending" if the gateway still says pending.
+    // Anything already paid / failed / expired is resolved and hidden.
+    const stillPending: Topup[] = [];
+    await Promise.all(
+      rows.map(async (r) => {
+        try {
+          const res: any = await runVerify({
+            data: { merchantOrderId: r.merchant_order_id },
+          });
+          if (!res?.status || res.status === "pending") stillPending.push(r);
+        } catch {
+          stillPending.push(r);
+        }
+      }),
+    );
+    setPending(
+      stillPending.sort(
+        (a, b) => +new Date(b.created_at) - +new Date(a.created_at),
+      ),
+    );
   };
 
   useEffect(() => {
