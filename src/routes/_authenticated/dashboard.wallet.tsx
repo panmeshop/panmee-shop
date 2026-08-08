@@ -123,7 +123,11 @@ function WalletPage() {
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "wallets", filter: `user_id=eq.${uid}` },
-          () => load(),
+          (payload: any) => {
+            const b = Number((payload.new as any)?.balance);
+            if (Number.isFinite(b)) setBalance(b);
+            load();
+          },
         )
         .on(
           "postgres_changes",
@@ -132,7 +136,24 @@ function WalletPage() {
         )
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "wallet_transactions", filter: `user_id=eq.${uid}` },
+          { event: "INSERT", schema: "public", table: "wallet_transactions", filter: `user_id=eq.${uid}` },
+          (payload: any) => {
+            const row = payload.new as Txn;
+            const key = `txn:${row.id}`;
+            if (!verifiedRef.current.has(key)) {
+              verifiedRef.current.add(key);
+              const t = String(row.type ?? "").toLowerCase();
+              const note = String(row.note ?? "").toLowerCase();
+              if ((t.includes("credit") || t.includes("topup")) && note.includes("top-up")) {
+                swalSuccess(`₹${Number(row.amount).toFixed(2)} added to your wallet!`);
+              }
+            }
+            load();
+          },
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "wallet_transactions", filter: `user_id=eq.${uid}` },
           () => load(),
         )
         .subscribe();
@@ -141,6 +162,15 @@ function WalletPage() {
       if (channel) supabase.removeChannel(channel);
     };
   }, []);
+
+  // Fallback: while a top-up is pending, keep polling so the wallet updates
+  // without any manual refresh even if realtime is unavailable.
+  useEffect(() => {
+    if (pending.length === 0) return;
+    const id = setInterval(() => load(), 5000);
+    return () => clearInterval(id);
+  }, [pending.length]);
+
 
   useEffect(() => {
     if (!search.mid) return;
