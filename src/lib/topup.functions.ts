@@ -22,10 +22,18 @@ export const createTopup = createServerFn({ method: "POST" })
     return { amount: Math.round(amt) };
   })
   .handler(async ({ data, context }) => {
+    const {
+      ACTIVE_GATEWAY,
+      AUTOUPI_BASE: GATEWAY_BASE,
+      PM_BASE,
+      pmHeaders,
+      originFromRequest,
+    } = await import("@/lib/topup-config.server");
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
       throw new Error("payment_gateway_not_configured");
     }
+
 
 
     // Enforce admin-defined minimum top-up amount
