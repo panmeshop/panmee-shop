@@ -192,7 +192,8 @@ function WalletPage() {
       try {
         const res: any = await runVerify({ data: { merchantOrderId: search.mid! } });
         if (res.status === "paid") {
-          await swalSuccess(`₹${res.amount} added to your wallet!`);
+          popupOnce(() => swalSuccess(`₹${res.amount} added to your wallet!`));
+
         } else if (res.status === "failed") {
           await swalError("Payment failed. Please try again.");
         } else if (res.status === "expired") {
