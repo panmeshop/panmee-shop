@@ -14,31 +14,40 @@ export const Route = createFileRoute("/api/public/webhooks/panmanager")({
           if (ct.includes("application/json")) {
             const j: any = await request.json();
             clientTxnId = String(j?.client_txn_id ?? "");
-          } else {
+          } else if (ct.includes("form")) {
             const form = await request.formData();
             clientTxnId = String(form.get("client_txn_id") ?? "");
+          } else {
+            const p = new URLSearchParams(await request.text());
+            clientTxnId = String(p.get("client_txn_id") ?? "");
           }
         } catch (e) {
           console.error("[panmanager] bad body", e);
-          return new Response("bad_body", { status: 400 });
         }
 
-        if (!clientTxnId) return new Response("missing_order", { status: 400 });
+        if (!clientTxnId) {
+          try {
+            clientTxnId = String(
+              new URL(request.url).searchParams.get("client_txn_id") ?? "",
+            );
+          } catch {
+            /* ignore */
+          }
+        }
+
+        if (!clientTxnId) return new Response("ok", { status: 200 });
 
         try {
           const { settlePanmanagerTopup } = await import("@/lib/topup.server");
           const res = await settlePanmanagerTopup(clientTxnId);
           console.log("[panmanager] settled", clientTxnId, res.status);
-        } catch (e: any) {
-          if (String(e?.message ?? "").includes("topup_not_found")) {
-            return new Response("ok_unknown_order", { status: 200 });
-          }
+        } catch (e) {
           console.error("[panmanager] handler error", e);
-          return new Response("error", { status: 500 });
         }
 
         return new Response("ok", { status: 200 });
       },
+
     },
   },
 });
