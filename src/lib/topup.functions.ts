@@ -222,10 +222,14 @@ export const verifyTopup = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
+    const { ACTIVE_GATEWAY, AUTOUPI_BASE: GATEWAY_BASE } = await import(
+      "@/lib/topup-config.server"
+    );
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
       throw new Error("payment_gateway_not_configured");
     }
+
 
     const { supabase, userId } = context as any;
     const { data: row, error } = await supabase
