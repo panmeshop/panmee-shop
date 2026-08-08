@@ -46,12 +46,12 @@ export async function pmFetchStatus(clientTxnId: string, createdAtIso: string) {
     method: "GET",
     headers: pmHeaders(),
     body: JSON.stringify(payload),
-    // @ts-expect-error - duplex is required by some runtimes for GET with body
     duplex: "half",
   } as any).catch(async () => {
     // Some runtimes reject GET with a body — retry without it.
     return fetch(url.toString(), { method: "GET", headers: pmHeaders() });
   });
+
 
   const body: any = await resp.json().catch(() => ({}));
   return { ok: resp.ok, status: resp.status, body };
