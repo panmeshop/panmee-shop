@@ -4,6 +4,23 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY_BASE = "https://autoupi.lovable.app";
 
+// Active payment gateway. Switch back to "autoupi" to restore the old provider.
+const ACTIVE_GATEWAY: string = "panmanager";
+
+const PM_BASE = "https://www.panmanagerai.in";
+
+function pmHeaders() {
+  const key = process.env.PANMANAGER_API_KEY;
+  const secret = process.env.PANMANAGER_API_SECRET;
+  if (!key || !secret) throw new Error("payment_gateway_not_configured");
+  return {
+    "x-api-key": key,
+    "x-api-secret": secret,
+    "Content-Type": "application/json",
+  };
+}
+
+
 function originFromRequest(): string {
   const host =
     getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "";
@@ -20,6 +37,7 @@ function originFromRequest(): string {
 // server-side and returns only a hosted payment URL.
 
 
+
 // Create a wallet top-up order on AutoUPI and return the hosted payment URL.
 // Kept as a fallback (redirect mode) — popup mode uses prepareTopup instead.
 export const createTopup = createServerFn({ method: "POST" })
@@ -33,7 +51,10 @@ export const createTopup = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
+      throw new Error("payment_gateway_not_configured");
+    }
+
 
     // Enforce admin-defined minimum top-up amount
     const { data: minRaw } = await (context as any).supabase.rpc("get_min_topup");
@@ -69,6 +90,81 @@ export const createTopup = createServerFn({ method: "POST" })
       console.error("[topup] insert failed", insertErr);
       throw new Error("topup_create_failed");
     }
+
+    // ---- PanManagerAi UPI Gateway ----
+    if (ACTIVE_GATEWAY === "panmanager") {
+      const { data: prof } = await (context as any).supabase
+        .from("profiles")
+        .select("full_name, phone")
+        .eq("user_id", userId)
+        .maybeSingle();
+      const customerName = String(prof?.full_name ?? email.split("@")[0] ?? "Customer").slice(0, 40);
+      const customerMobile = String(prof?.phone ?? "").replace(/\D/g, "").slice(-10) || "9999999999";
+
+      let pmResp: Response;
+      try {
+        pmResp = await fetch(`${PM_BASE}/service-api/v1/upi-gateway/qr/create`, {
+          method: "POST",
+          headers: pmHeaders(),
+          body: JSON.stringify({
+            client_txn_id: merchantOrderId,
+            amount: String(data.amount),
+            customer_name: customerName,
+            customer_mobile: customerMobile,
+            udf1: userId.slice(0, 25),
+            redirect_url: successUrl,
+          }),
+        });
+      } catch (e) {
+        console.error("[topup] panmanager network error", e);
+        await supabaseAdmin
+          .from("wallet_topups")
+          .update({
+            status: "failed",
+            failed_at: new Date().toISOString(),
+            response_data: { error: "payment_gateway_unreachable" },
+          })
+          .eq("merchant_order_id", merchantOrderId);
+        throw new Error("payment_gateway_unreachable");
+      }
+
+      const pmBody: any = await pmResp.json().catch(() => ({}));
+      const paymentUrl = pmBody?.data?.payment_url as string | undefined;
+      if (!pmResp.ok || pmBody?.status !== true || !paymentUrl) {
+        console.error("[topup] panmanager error", pmResp.status, pmBody);
+        await supabaseAdmin
+          .from("wallet_topups")
+          .update({
+            status: "failed",
+            failed_at: new Date().toISOString(),
+            response_data: pmBody,
+          })
+          .eq("merchant_order_id", merchantOrderId);
+        throw new Error(
+          typeof pmBody?.msg === "string"
+            ? pmBody.msg
+            : `payment_gateway_error_${pmResp.status}`,
+        );
+      }
+
+      await supabaseAdmin
+        .from("wallet_topups")
+        .update({
+          gateway_order_id: String(pmBody?.data?.order_id ?? ""),
+          payment_url: paymentUrl,
+        })
+        .eq("merchant_order_id", merchantOrderId);
+
+      return {
+        merchantOrderId,
+        orderId: String(pmBody?.data?.order_id ?? ""),
+        paymentUrl,
+        payableAmount: data.amount,
+        expiresAt: undefined as string | undefined,
+      };
+    }
+
+
 
     let resp: Response;
     try {
@@ -147,7 +243,9 @@ export const verifyTopup = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
+      throw new Error("payment_gateway_not_configured");
+    }
 
     const { supabase, userId } = context as any;
     const { data: row, error } = await supabase
@@ -162,6 +260,18 @@ export const verifyTopup = createServerFn({ method: "POST" })
     if (row.status === "paid") {
       return { status: "paid", amount: Number(row.amount) };
     }
+
+    if (ACTIVE_GATEWAY === "panmanager") {
+      const { settlePanmanagerTopup } = await import("@/lib/topup.server");
+      try {
+        return await settlePanmanagerTopup(row.merchant_order_id);
+      } catch (e) {
+        console.error("[topup][pm] verify error", e);
+        return { status: String(row.status), amount: Number(row.amount) };
+      }
+    }
+
+
 
     if (row.gateway_order_id) {
       try {
