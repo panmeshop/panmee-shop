@@ -32,6 +32,7 @@ import { Route as AuthenticatedDashboardAdminLogsRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicWebhooksPanmanagerRouteImport } from './routes/api/public/webhooks/panmanager'
 import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
@@ -163,6 +164,12 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPanmanagerRoute =
+  ApiPublicWebhooksPanmanagerRouteImport.update({
+    id: '/api/public/webhooks/panmanager',
+    path: '/api/public/webhooks/panmanager',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksAutoupiRoute =
   ApiPublicWebhooksAutoupiRouteImport.update({
     id: '/api/public/webhooks/autoupi',
@@ -199,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
@@ -224,6 +232,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
@@ -252,6 +261,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
 }
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
   fileRoutesByTo: FileRoutesByTo
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
   id:
@@ -332,6 +344,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
   fileRoutesById: FileRoutesById
@@ -347,6 +360,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicWebhooksAutoupiRoute: typeof ApiPublicWebhooksAutoupiRoute
+  ApiPublicWebhooksPanmanagerRoute: typeof ApiPublicWebhooksPanmanagerRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
 }
@@ -514,6 +528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/panmanager': {
+      id: '/api/public/webhooks/panmanager'
+      path: '/api/public/webhooks/panmanager'
+      fullPath: '/api/public/webhooks/panmanager'
+      preLoaderRoute: typeof ApiPublicWebhooksPanmanagerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/autoupi': {
       id: '/api/public/webhooks/autoupi'
       path: '/api/public/webhooks/autoupi'
@@ -591,19 +612,10 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicWebhooksAutoupiRoute: ApiPublicWebhooksAutoupiRoute,
+  ApiPublicWebhooksPanmanagerRoute: ApiPublicWebhooksPanmanagerRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
