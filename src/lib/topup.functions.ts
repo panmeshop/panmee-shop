@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY_BASE = "https://autoupi.lovable.app";
 
 // Active payment gateway. Switch back to "autoupi" to restore the old provider.
-const ACTIVE_GATEWAY: "panmanager" | "autoupi" = "panmanager";
+const ACTIVE_GATEWAY: string = "panmanager";
 
 const PM_BASE = "https://www.panmanagerai.in";
 
