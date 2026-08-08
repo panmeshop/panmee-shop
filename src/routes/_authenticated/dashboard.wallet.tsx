@@ -153,8 +153,11 @@ function WalletPage() {
               const t = String(row.type ?? "").toLowerCase();
               const note = String(row.note ?? "").toLowerCase();
               if ((t.includes("credit") || t.includes("topup")) && note.includes("top-up")) {
-                swalSuccess(`₹${Number(row.amount).toFixed(2)} added to your wallet!`);
+                popupOnce(() =>
+                  swalSuccess(`₹${Number(row.amount).toFixed(2)} added to your wallet!`),
+                );
               }
+
             }
             load();
           },
