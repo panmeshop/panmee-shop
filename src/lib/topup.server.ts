@@ -33,29 +33,18 @@ export type PmSettleResult = {
 
 export async function pmFetchStatus(clientTxnId: string, createdAtIso: string) {
   const url = new URL(`${PM_BASE}/service-api/v1/upi-gateway/qr/status`);
-  const payload = {
-    client_txn_id: clientTxnId,
-    txn_date: txnDate(createdAtIso),
-  };
-  // Docs show a GET with a JSON body; send both body and query params so the
-  // gateway can read whichever it expects.
-  url.searchParams.set("client_txn_id", payload.client_txn_id);
-  url.searchParams.set("txn_date", payload.txn_date);
+  url.searchParams.set("client_txn_id", clientTxnId);
+  url.searchParams.set("txn_date", txnDate(createdAtIso));
 
   const resp = await fetch(url.toString(), {
     method: "GET",
     headers: pmHeaders(),
-    body: JSON.stringify(payload),
-    duplex: "half",
-  } as any).catch(async () => {
-    // Some runtimes reject GET with a body — retry without it.
-    return fetch(url.toString(), { method: "GET", headers: pmHeaders() });
   });
-
 
   const body: any = await resp.json().catch(() => ({}));
   return { ok: resp.ok, status: resp.status, body };
 }
+
 
 // Verify with the gateway and settle the top-up. Safe to call repeatedly.
 export async function settlePanmanagerTopup(
