@@ -97,6 +97,81 @@ export const createTopup = createServerFn({ method: "POST" })
       throw new Error("topup_create_failed");
     }
 
+    // ---- PanManagerAi UPI Gateway ----
+    if (ACTIVE_GATEWAY === "panmanager") {
+      const { data: prof } = await (context as any).supabase
+        .from("profiles")
+        .select("full_name, phone")
+        .eq("user_id", userId)
+        .maybeSingle();
+      const customerName = String(prof?.full_name ?? email.split("@")[0] ?? "Customer").slice(0, 40);
+      const customerMobile = String(prof?.phone ?? "").replace(/\D/g, "").slice(-10) || "9999999999";
+
+      let pmResp: Response;
+      try {
+        pmResp = await fetch(`${PM_BASE}/service-api/v1/upi-gateway/qr/create`, {
+          method: "POST",
+          headers: pmHeaders(),
+          body: JSON.stringify({
+            client_txn_id: merchantOrderId,
+            amount: String(data.amount),
+            customer_name: customerName,
+            customer_mobile: customerMobile,
+            udf1: userId.slice(0, 25),
+            redirect_url: successUrl,
+          }),
+        });
+      } catch (e) {
+        console.error("[topup] panmanager network error", e);
+        await supabaseAdmin
+          .from("wallet_topups")
+          .update({
+            status: "failed",
+            failed_at: new Date().toISOString(),
+            response_data: { error: "payment_gateway_unreachable" },
+          })
+          .eq("merchant_order_id", merchantOrderId);
+        throw new Error("payment_gateway_unreachable");
+      }
+
+      const pmBody: any = await pmResp.json().catch(() => ({}));
+      const paymentUrl = pmBody?.data?.payment_url as string | undefined;
+      if (!pmResp.ok || pmBody?.status !== true || !paymentUrl) {
+        console.error("[topup] panmanager error", pmResp.status, pmBody);
+        await supabaseAdmin
+          .from("wallet_topups")
+          .update({
+            status: "failed",
+            failed_at: new Date().toISOString(),
+            response_data: pmBody,
+          })
+          .eq("merchant_order_id", merchantOrderId);
+        throw new Error(
+          typeof pmBody?.msg === "string"
+            ? pmBody.msg
+            : `payment_gateway_error_${pmResp.status}`,
+        );
+      }
+
+      await supabaseAdmin
+        .from("wallet_topups")
+        .update({
+          gateway_order_id: String(pmBody?.data?.order_id ?? ""),
+          payment_url: paymentUrl,
+        })
+        .eq("merchant_order_id", merchantOrderId);
+
+      return {
+        merchantOrderId,
+        orderId: String(pmBody?.data?.order_id ?? ""),
+        paymentUrl,
+        payableAmount: data.amount,
+        expiresAt: undefined as string | undefined,
+      };
+    }
+
+
+
     let resp: Response;
     try {
       resp = await fetch(`${GATEWAY_BASE}/api/public/v1/orders`, {
