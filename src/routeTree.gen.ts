@@ -33,6 +33,7 @@ import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authe
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as ApiPublicWebhooksPanmanagerRouteImport } from './routes/api/public/webhooks/panmanager'
+import { Route as ApiPublicWebhooksPanmanageRouteImport } from './routes/api/public/webhooks/panmanage'
 import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
@@ -170,6 +171,12 @@ const ApiPublicWebhooksPanmanagerRoute =
     path: '/api/public/webhooks/panmanager',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPanmanageRoute =
+  ApiPublicWebhooksPanmanageRouteImport.update({
+    id: '/api/public/webhooks/panmanage',
+    path: '/api/public/webhooks/panmanage',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksAutoupiRoute =
   ApiPublicWebhooksAutoupiRouteImport.update({
     id: '/api/public/webhooks/autoupi',
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -232,6 +240,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -261,6 +270,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -344,6 +356,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -360,6 +373,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicWebhooksAutoupiRoute: typeof ApiPublicWebhooksAutoupiRoute
+  ApiPublicWebhooksPanmanageRoute: typeof ApiPublicWebhooksPanmanageRoute
   ApiPublicWebhooksPanmanagerRoute: typeof ApiPublicWebhooksPanmanagerRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
@@ -535,6 +549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksPanmanagerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/panmanage': {
+      id: '/api/public/webhooks/panmanage'
+      path: '/api/public/webhooks/panmanage'
+      fullPath: '/api/public/webhooks/panmanage'
+      preLoaderRoute: typeof ApiPublicWebhooksPanmanageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/autoupi': {
       id: '/api/public/webhooks/autoupi'
       path: '/api/public/webhooks/autoupi'
@@ -612,6 +633,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicWebhooksAutoupiRoute: ApiPublicWebhooksAutoupiRoute,
+  ApiPublicWebhooksPanmanageRoute: ApiPublicWebhooksPanmanageRoute,
   ApiPublicWebhooksPanmanagerRoute: ApiPublicWebhooksPanmanagerRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
@@ -619,3 +641,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
