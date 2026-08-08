@@ -57,7 +57,10 @@ export const createTopup = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.AUTOUPI_API_KEY;
-    if (!apiKey) throw new Error("payment_gateway_not_configured");
+    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
+      throw new Error("payment_gateway_not_configured");
+    }
+
 
     // Enforce admin-defined minimum top-up amount
     const { data: minRaw } = await (context as any).supabase.rpc("get_min_topup");
