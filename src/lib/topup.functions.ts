@@ -20,12 +20,6 @@ function pmHeaders() {
   };
 }
 
-// DD-MM-YYYY (IST) for the status API
-export function pmTxnDate(iso: string): string {
-  const d = new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getUTCDate())}-${p(d.getUTCMonth() + 1)}-${d.getUTCFullYear()}`;
-}
 
 function originFromRequest(): string {
   const host =
