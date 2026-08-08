@@ -291,7 +291,7 @@ function TxnRow({ tx }: { tx: Txn }) {
         <div className={`font-extrabold ${color}`}>
           {sign}₹{Number(tx.amount).toFixed(2)}
         </div>
-        {tx.status && tx.status !== "success" && (
+        {(tx.status === "pending" || tx.status === "failed") && (
           <div className="text-[10px] uppercase font-bold text-slate-400">{tx.status}</div>
         )}
       </div>
