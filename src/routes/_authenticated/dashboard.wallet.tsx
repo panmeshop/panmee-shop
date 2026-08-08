@@ -61,6 +61,14 @@ function WalletPage() {
   const [open, setOpen] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
+  const lastPopupRef = useRef<number>(0);
+  const popupOnce = (fn: () => void) => {
+    const now = Date.now();
+    if (now - lastPopupRef.current < 15000) return;
+    lastPopupRef.current = now;
+    fn();
+  };
+
 
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
