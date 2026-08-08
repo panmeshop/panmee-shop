@@ -4,6 +4,29 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY_BASE = "https://autoupi.lovable.app";
 
+// Active payment gateway. Switch back to "autoupi" to restore the old provider.
+const ACTIVE_GATEWAY: "panmanager" | "autoupi" = "panmanager";
+
+const PM_BASE = "https://www.panmanagerai.in";
+
+function pmHeaders() {
+  const key = process.env.PANMANAGER_API_KEY;
+  const secret = process.env.PANMANAGER_API_SECRET;
+  if (!key || !secret) throw new Error("payment_gateway_not_configured");
+  return {
+    "x-api-key": key,
+    "x-api-secret": secret,
+    "Content-Type": "application/json",
+  };
+}
+
+// DD-MM-YYYY (IST) for the status API
+export function pmTxnDate(iso: string): string {
+  const d = new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getUTCDate())}-${p(d.getUTCMonth() + 1)}-${d.getUTCFullYear()}`;
+}
+
 function originFromRequest(): string {
   const host =
     getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "";
@@ -18,6 +41,7 @@ function originFromRequest(): string {
 // from the browser. That leaked the merchant secret. It has been removed —
 // all order creation goes through `createTopup` below, which keeps the key
 // server-side and returns only a hosted payment URL.
+
 
 
 // Create a wallet top-up order on AutoUPI and return the hosted payment URL.
