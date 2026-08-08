@@ -1,40 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const GATEWAY_BASE = "https://autoupi.lovable.app";
-
-// Active payment gateway. Switch back to "autoupi" to restore the old provider.
-const ACTIVE_GATEWAY: string = "panmanager";
-
-const PM_BASE = "https://www.panmanagerai.in";
-
-function pmHeaders() {
-  const key = process.env.PANMANAGER_API_KEY;
-  const secret = process.env.PANMANAGER_API_SECRET;
-  if (!key || !secret) throw new Error("payment_gateway_not_configured");
-  return {
-    "x-api-key": key,
-    "x-api-secret": secret,
-    "Content-Type": "application/json",
-  };
-}
-
-
-function originFromRequest(): string {
-  const host =
-    getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "";
-  const proto =
-    getRequestHeader("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
-  return host ? `${proto}://${host}` : "https://panmee-shop.lovable.app";
-}
 
 // NOTE: A previous `prepareTopup` server function returned the AutoUPI secret
 // API key to the client (as `publicKey`) so a popup SDK could create orders
 // from the browser. That leaked the merchant secret. It has been removed —
 // all order creation goes through `createTopup` below, which keeps the key
 // server-side and returns only a hosted payment URL.
+
 
 
 
@@ -50,10 +22,18 @@ export const createTopup = createServerFn({ method: "POST" })
     return { amount: Math.round(amt) };
   })
   .handler(async ({ data, context }) => {
+    const {
+      ACTIVE_GATEWAY,
+      AUTOUPI_BASE: GATEWAY_BASE,
+      PM_BASE,
+      pmHeaders,
+      originFromRequest,
+    } = await import("@/lib/topup-config.server");
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
       throw new Error("payment_gateway_not_configured");
     }
+
 
 
     // Enforce admin-defined minimum top-up amount
@@ -242,10 +222,14 @@ export const verifyTopup = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
+    const { ACTIVE_GATEWAY, AUTOUPI_BASE: GATEWAY_BASE } = await import(
+      "@/lib/topup-config.server"
+    );
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
       throw new Error("payment_gateway_not_configured");
     }
+
 
     const { supabase, userId } = context as any;
     const { data: row, error } = await supabase
