@@ -39,3 +39,16 @@ export const getApiRoute = createServerFn({ method: "GET" })
     };
   });
 
+export const getSupportNumber = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context as any).supabase.rpc("get_support_number");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      number: String(row?.number ?? "+919394723921"),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+
