@@ -359,3 +359,33 @@ export const adminSetRouteAuto = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { enabled: res === true };
   });
+
+export const adminGetSupportNumber = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_support_number");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      number: String(row?.number ?? "+919394723921"),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetSupportNumber = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { number: string }) => {
+    const n = String(d?.number ?? "").trim().replace(/[\s-]/g, "");
+    if (!/^\+?\d{10,15}$/.test(n)) throw new Error("invalid_number");
+    return { number: n };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_support_number", {
+      p_number: data.number,
+    });
+    if (error) throw new Error(error.message);
+    return { number: data.number, version: Number(res ?? 0) };
+  });
+
