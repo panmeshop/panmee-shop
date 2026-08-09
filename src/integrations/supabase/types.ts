@@ -384,6 +384,13 @@ export type Database = {
         }[]
       }
       admin_get_route_auto: { Args: never; Returns: boolean }
+      admin_get_support_number: {
+        Args: never
+        Returns: {
+          number: string
+          version: number
+        }[]
+      }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -415,6 +422,7 @@ export type Database = {
         Returns: number
       }
       admin_set_route_auto: { Args: { p_enabled: boolean }; Returns: boolean }
+      admin_set_support_number: { Args: { p_number: string }; Returns: number }
       admin_today_history: {
         Args: never
         Returns: {
@@ -471,6 +479,13 @@ export type Database = {
         Returns: {
           enabled: boolean
           message: string
+          version: number
+        }[]
+      }
+      get_support_number: {
+        Args: never
+        Returns: {
+          number: string
           version: number
         }[]
       }
