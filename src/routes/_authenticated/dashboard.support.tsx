@@ -117,7 +117,8 @@ function SupportPage() {
                 WhatsApp only
               </p>
               <p className="text-lg font-bold text-slate-800">
-                +919394723921
+                {number}
+
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 Available during business hours.
