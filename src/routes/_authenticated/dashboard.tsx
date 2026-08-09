@@ -48,7 +48,7 @@ function DashboardLayout() {
     ...(isAdmin ? [{ to: "/dashboard/notification", label: "Notification", icon: Bell }] : []),
     ...(isAdmin ? [{ to: "/dashboard/api-route", label: "Api Route", icon: Network }] : []),
     ...(isAdmin ? [{ to: "/dashboard/history", label: "History", icon: History }] : []),
-    ...(isAdmin ? [{ to: "/dashboard/support-number", label: "Support Number", icon: Phone }] : []),
+
 
 
   ];
