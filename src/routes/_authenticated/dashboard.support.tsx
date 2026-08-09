@@ -29,7 +29,41 @@ function TelegramIcon({ className }: { className?: string }) {
 }
 
 function SupportPage() {
+  const getNumberFn = useServerFn(getSupportNumber);
+  const [number, setNumber] = useState("+919394723921");
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      getNumberFn()
+        .then((r) => {
+          if (alive && r?.number) setNumber(r.number);
+        })
+        .catch(() => {});
+    };
+    load();
+
+    const channel = supabase
+      .channel("support-number-settings")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "app_settings" },
+        () => load(),
+      )
+      .subscribe();
+
+    const poll = setInterval(load, 20000);
+
+    return () => {
+      alive = false;
+      clearInterval(poll);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
+
     <div className="p-4 sm:p-6 md:p-10">
       <div className="max-w-xl mx-auto">
         <h1
