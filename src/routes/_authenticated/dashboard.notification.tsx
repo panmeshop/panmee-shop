@@ -196,6 +196,27 @@ function NotificationAdminPage() {
     }
   };
 
+  const saveSn = async () => {
+    const n = snValue.trim().replace(/[\s-]/g, "");
+    if (!/^\+?\d{10,15}$/.test(n)) {
+      Swal.fire({ icon: "error", title: "Invalid number", text: "Sahi number daalein, e.g. +919394723921" });
+      return;
+    }
+    setSnSaving(true);
+    try {
+      const r = await setSnFn({ data: { number: n } });
+      setSnSaved(r.number);
+      setSnValue(r.number);
+      await swalSuccess("Support number updated");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Save failed", text: err?.message || "Error" });
+    } finally {
+      setSnSaving(false);
+    }
+  };
+
+
+
   if (allowed !== true) {
     return (
       <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
