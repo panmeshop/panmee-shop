@@ -9,10 +9,12 @@ import {
   adminGetPanFinder,
   adminSetPanFinderEnabled,
   adminSetPanFinderMessage,
+  adminGetSupportNumber,
+  adminSetSupportNumber,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2 } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -21,7 +23,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 const MAX_LEN = 2000;
 const MAX_LEN_PF = 2000;
 
-type Tab = "notification" | "panfinder";
+type Tab = "notification" | "panfinder" | "support";
+
 
 function NotificationAdminPage() {
   const checkFn = useServerFn(adminCheck);
