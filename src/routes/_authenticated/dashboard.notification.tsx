@@ -34,6 +34,8 @@ function NotificationAdminPage() {
   const getPfFn = useServerFn(adminGetPanFinder);
   const setPfEnabledFn = useServerFn(adminSetPanFinderEnabled);
   const setPfMessageFn = useServerFn(adminSetPanFinderMessage);
+  const getSnFn = useServerFn(adminGetSupportNumber);
+  const setSnFn = useServerFn(adminSetSupportNumber);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [tab, setTab] = useState<Tab>("notification");
@@ -54,13 +56,18 @@ function NotificationAdminPage() {
   const [pfSavingText, setPfSavingText] = useState(false);
   const [pfDeleting, setPfDeleting] = useState(false);
 
+  // Support number state
+  const [snSaved, setSnSaved] = useState("");
+  const [snValue, setSnValue] = useState("");
+  const [snSaving, setSnSaving] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [n, pf] = await Promise.all([getFn(), getPfFn()]);
+          const [n, pf, sn] = await Promise.all([getFn(), getPfFn(), getSnFn()]);
           setEnabled(n.enabled);
           const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
           setSaved(val);
@@ -68,7 +75,10 @@ function NotificationAdminPage() {
           setPfEnabled(pf.enabled);
           setPfSaved(pf.message);
           setPfText(pf.message);
+          setSnSaved(sn.number);
+          setSnValue(sn.number);
         }
+
       } catch {
         setAllowed(false);
       }
