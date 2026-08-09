@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { getSupportNumber } from "@/lib/notification.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/support")({
   component: SupportPage,
@@ -6,6 +10,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/support")({
 
 const BRAND = "#0f5d4a";
 const SOFT = "#d6ece4";
+
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
