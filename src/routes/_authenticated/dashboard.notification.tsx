@@ -9,10 +9,12 @@ import {
   adminGetPanFinder,
   adminSetPanFinderEnabled,
   adminSetPanFinderMessage,
+  adminGetSupportNumber,
+  adminSetSupportNumber,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2 } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -21,7 +23,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 const MAX_LEN = 2000;
 const MAX_LEN_PF = 2000;
 
-type Tab = "notification" | "panfinder";
+type Tab = "notification" | "panfinder" | "support";
+
 
 function NotificationAdminPage() {
   const checkFn = useServerFn(adminCheck);
@@ -31,6 +34,8 @@ function NotificationAdminPage() {
   const getPfFn = useServerFn(adminGetPanFinder);
   const setPfEnabledFn = useServerFn(adminSetPanFinderEnabled);
   const setPfMessageFn = useServerFn(adminSetPanFinderMessage);
+  const getSnFn = useServerFn(adminGetSupportNumber);
+  const setSnFn = useServerFn(adminSetSupportNumber);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [tab, setTab] = useState<Tab>("notification");
@@ -51,13 +56,18 @@ function NotificationAdminPage() {
   const [pfSavingText, setPfSavingText] = useState(false);
   const [pfDeleting, setPfDeleting] = useState(false);
 
+  // Support number state
+  const [snSaved, setSnSaved] = useState("");
+  const [snValue, setSnValue] = useState("");
+  const [snSaving, setSnSaving] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [n, pf] = await Promise.all([getFn(), getPfFn()]);
+          const [n, pf, sn] = await Promise.all([getFn(), getPfFn(), getSnFn()]);
           setEnabled(n.enabled);
           const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
           setSaved(val);
@@ -65,7 +75,10 @@ function NotificationAdminPage() {
           setPfEnabled(pf.enabled);
           setPfSaved(pf.message);
           setPfText(pf.message);
+          setSnSaved(sn.number);
+          setSnValue(sn.number);
         }
+
       } catch {
         setAllowed(false);
       }
@@ -183,6 +196,27 @@ function NotificationAdminPage() {
     }
   };
 
+  const saveSn = async () => {
+    const n = snValue.trim().replace(/[\s-]/g, "");
+    if (!/^\+?\d{10,15}$/.test(n)) {
+      Swal.fire({ icon: "error", title: "Invalid number", text: "Sahi number daalein, e.g. +919394723921" });
+      return;
+    }
+    setSnSaving(true);
+    try {
+      const r = await setSnFn({ data: { number: n } });
+      setSnSaved(r.number);
+      setSnValue(r.number);
+      await swalSuccess("Support number updated");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Save failed", text: err?.message || "Error" });
+    } finally {
+      setSnSaving(false);
+    }
+  };
+
+
+
   if (allowed !== true) {
     return (
       <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
@@ -217,7 +251,55 @@ function NotificationAdminPage() {
         >
           PAN Finder
         </button>
+        <button
+          onClick={() => setTab("support")}
+          className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            tab === "support" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          Support Number
+        </button>
       </div>
+
+      {tab === "support" && (
+        <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#104e3d]/10 text-[#104e3d]">
+              <Phone className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs text-gray-500">Current number</div>
+              <div className="text-lg font-bold text-gray-900">{snSaved || "-"}</div>
+            </div>
+          </div>
+
+          <div className="border-t pt-4 space-y-3">
+            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide block">
+              New support number
+            </label>
+            <input
+              value={snValue}
+              onChange={(e) => setSnValue(e.target.value.slice(0, 20))}
+              placeholder="+919394723921"
+              inputMode="tel"
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none px-3 py-2.5 text-sm transition-colors"
+            />
+            <button
+              onClick={saveSn}
+              disabled={snSaving || snValue.trim() === snSaved}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white bg-[#104e3d] hover:bg-[#0d3f31] cursor-pointer transition-colors disabled:opacity-60"
+            >
+              {snSaving ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {snSaving ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </section>
+      )}
+
 
       {tab === "notification" && (
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
