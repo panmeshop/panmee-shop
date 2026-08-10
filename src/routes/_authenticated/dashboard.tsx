@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import { adminCheck } from "@/lib/admin.functions";
+import { getPanFinderVisible } from "@/lib/notification.functions";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
