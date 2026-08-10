@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import { adminCheck } from "@/lib/admin.functions";
+import { getPanFinderVisible } from "@/lib/notification.functions";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -18,15 +19,41 @@ function DashboardLayout() {
   const checkFn = useServerFn(adminCheck);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pfVisibleFn = useServerFn(getPanFinderVisible);
+  const [pfVisible, setPfVisible] = useState(true);
 
   useEffect(() => {
     checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false));
   }, [checkFn]);
 
+  // PAN Finder sidebar visibility (admin controlled, real-time)
+  useEffect(() => {
+    const load = () => {
+      pfVisibleFn()
+        .then((r) => setPfVisible(r.visible !== false))
+        .catch(() => setPfVisible(true));
+    };
+    load();
+    const channel = supabase
+      .channel("app_settings_panfinder_visible")
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, (payload: any) => {
+        const key = (payload?.new as any)?.key ?? (payload?.old as any)?.key;
+        if (key === "panfinder_visible" || key === "panfinder_visible_version") load();
+      })
+      .subscribe();
+    const t = setInterval(load, 20000);
+    return () => {
+      clearInterval(t);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Close drawer on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [path]);
+
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -38,7 +65,7 @@ function DashboardLayout() {
   const nav = [
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
-    { to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search },
+    ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search }] : []),
     { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },

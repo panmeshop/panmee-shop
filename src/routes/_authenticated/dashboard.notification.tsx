@@ -9,12 +9,14 @@ import {
   adminGetPanFinder,
   adminSetPanFinderEnabled,
   adminSetPanFinderMessage,
+  adminGetPanFinderVisible,
+  adminSetPanFinderVisible,
   adminGetSupportNumber,
   adminSetSupportNumber,
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2, Phone } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -34,6 +36,8 @@ function NotificationAdminPage() {
   const getPfFn = useServerFn(adminGetPanFinder);
   const setPfEnabledFn = useServerFn(adminSetPanFinderEnabled);
   const setPfMessageFn = useServerFn(adminSetPanFinderMessage);
+  const getPfVisFn = useServerFn(adminGetPanFinderVisible);
+  const setPfVisFn = useServerFn(adminSetPanFinderVisible);
   const getSnFn = useServerFn(adminGetSupportNumber);
   const setSnFn = useServerFn(adminSetSupportNumber);
 
@@ -56,6 +60,10 @@ function NotificationAdminPage() {
   const [pfSavingText, setPfSavingText] = useState(false);
   const [pfDeleting, setPfDeleting] = useState(false);
 
+  // PAN Finder sidebar visibility state
+  const [pfVisible, setPfVisible] = useState(true);
+  const [pfVisSaving, setPfVisSaving] = useState(false);
+
   // Support number state
   const [snSaved, setSnSaved] = useState("");
   const [snValue, setSnValue] = useState("");
@@ -67,7 +75,7 @@ function NotificationAdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [n, pf, sn] = await Promise.all([getFn(), getPfFn(), getSnFn()]);
+          const [n, pf, sn, pv] = await Promise.all([getFn(), getPfFn(), getSnFn(), getPfVisFn()]);
           setEnabled(n.enabled);
           const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
           setSaved(val);
@@ -77,6 +85,7 @@ function NotificationAdminPage() {
           setPfText(pf.message);
           setSnSaved(sn.number);
           setSnValue(sn.number);
+          setPfVisible(pv.visible !== false);
         }
 
       } catch {
@@ -151,6 +160,32 @@ function NotificationAdminPage() {
       Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
     } finally {
       setPfSaving(false);
+    }
+  };
+
+  const togglePfVisible = async () => {
+    const next = !pfVisible;
+    const c = await Swal.fire({
+      icon: "warning",
+      title: next ? "Sidebar me dikhayein?" : "Sidebar se hide karein?",
+      text: next
+        ? "PAN Finder link sabhi users ke sidebar me wapas dikhega."
+        : "PAN Finder link sabhi users ke sidebar/menu se turant hide ho jayega.",
+      showCancelButton: true,
+      confirmButtonText: next ? "Yes, show" : "Yes, hide",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: next ? "#0f5d4a" : "#dc2626",
+    });
+    if (!c.isConfirmed) return;
+    setPfVisSaving(true);
+    try {
+      const r = await setPfVisFn({ data: { visible: next } });
+      setPfVisible(!!r.visible);
+      await swalSuccess(r.visible ? "PAN Finder sidebar me visible hai" : "PAN Finder sidebar se hide ho gaya");
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setPfVisSaving(false);
     }
   };
 
@@ -380,6 +415,34 @@ function NotificationAdminPage() {
 
       {tab === "panfinder" && (
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b">
+            <div>
+              <div className="text-xs text-gray-500">Sidebar Visibility</div>
+              <div className={`text-lg font-bold ${pfVisible ? "text-emerald-600" : "text-red-600"}`}>
+                {pfVisible ? "Visible" : "Hidden"}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Hide karne per PAN Finder ka sidebar option sabhi users ke UI se real-time gayab ho jayega.
+              </p>
+            </div>
+            <button
+              onClick={togglePfVisible}
+              disabled={pfVisSaving}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                pfVisible ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+              }`}
+            >
+              {pfVisSaving ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : pfVisible ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+              {pfVisSaving ? "Saving…" : pfVisible ? "Hide" : "Show"}
+            </button>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <div className="text-xs text-gray-500">PAN Finder Service</div>

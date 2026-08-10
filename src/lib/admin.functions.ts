@@ -309,6 +309,31 @@ export const adminSetPanFinderMessage = createServerFn({ method: "POST" })
     return { version: Number(res ?? 0) };
   });
 
+export const adminGetPanFinderVisible = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_panfinder_visible");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      visible: row?.visible == null ? true : !!row.visible,
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetPanFinderVisible = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { visible: boolean }) => ({ visible: !!d?.visible }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_panfinder_visible", {
+      p_visible: data.visible,
+    });
+    if (error) throw new Error(error.message);
+    return { visible: !!res };
+  });
+
 export const adminGetApiRoute = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
