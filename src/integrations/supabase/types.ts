@@ -383,6 +383,13 @@ export type Database = {
           version: number
         }[]
       }
+      admin_get_panfinder_visible: {
+        Args: never
+        Returns: {
+          version: number
+          visible: boolean
+        }[]
+      }
       admin_get_route_auto: { Args: never; Returns: boolean }
       admin_get_support_number: {
         Args: never
@@ -420,6 +427,10 @@ export type Database = {
       admin_set_panfinder_message: {
         Args: { p_message: string }
         Returns: number
+      }
+      admin_set_panfinder_visible: {
+        Args: { p_visible: boolean }
+        Returns: boolean
       }
       admin_set_route_auto: { Args: { p_enabled: boolean }; Returns: boolean }
       admin_set_support_number: { Args: { p_number: string }; Returns: number }
@@ -480,6 +491,13 @@ export type Database = {
           enabled: boolean
           message: string
           version: number
+        }[]
+      }
+      get_panfinder_visible: {
+        Args: never
+        Returns: {
+          version: number
+          visible: boolean
         }[]
       }
       get_support_number: {
