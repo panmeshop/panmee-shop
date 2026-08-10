@@ -19,15 +19,41 @@ function DashboardLayout() {
   const checkFn = useServerFn(adminCheck);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pfVisibleFn = useServerFn(getPanFinderVisible);
+  const [pfVisible, setPfVisible] = useState(true);
 
   useEffect(() => {
     checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false));
   }, [checkFn]);
 
+  // PAN Finder sidebar visibility (admin controlled, real-time)
+  useEffect(() => {
+    const load = () => {
+      pfVisibleFn()
+        .then((r) => setPfVisible(r.visible !== false))
+        .catch(() => setPfVisible(true));
+    };
+    load();
+    const channel = supabase
+      .channel("app_settings_panfinder_visible")
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, (payload: any) => {
+        const key = (payload?.new as any)?.key ?? (payload?.old as any)?.key;
+        if (key === "panfinder_visible" || key === "panfinder_visible_version") load();
+      })
+      .subscribe();
+    const t = setInterval(load, 20000);
+    return () => {
+      clearInterval(t);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Close drawer on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [path]);
+
 
   const logout = async () => {
     await supabase.auth.signOut();
