@@ -163,6 +163,32 @@ function NotificationAdminPage() {
     }
   };
 
+  const togglePfVisible = async () => {
+    const next = !pfVisible;
+    const c = await Swal.fire({
+      icon: "warning",
+      title: next ? "Sidebar me dikhayein?" : "Sidebar se hide karein?",
+      text: next
+        ? "PAN Finder link sabhi users ke sidebar me wapas dikhega."
+        : "PAN Finder link sabhi users ke sidebar/menu se turant hide ho jayega.",
+      showCancelButton: true,
+      confirmButtonText: next ? "Yes, show" : "Yes, hide",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: next ? "#0f5d4a" : "#dc2626",
+    });
+    if (!c.isConfirmed) return;
+    setPfVisSaving(true);
+    try {
+      const r = await setPfVisFn({ data: { visible: next } });
+      setPfVisible(!!r.visible);
+      await swalSuccess(r.visible ? "PAN Finder sidebar me visible hai" : "PAN Finder sidebar se hide ho gaya");
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setPfVisSaving(false);
+    }
+  };
+
   const savePfText = async () => {
     const val = pfText.trim();
     if (!val) {
