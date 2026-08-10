@@ -60,6 +60,10 @@ function NotificationAdminPage() {
   const [pfSavingText, setPfSavingText] = useState(false);
   const [pfDeleting, setPfDeleting] = useState(false);
 
+  // PAN Finder sidebar visibility state
+  const [pfVisible, setPfVisible] = useState(true);
+  const [pfVisSaving, setPfVisSaving] = useState(false);
+
   // Support number state
   const [snSaved, setSnSaved] = useState("");
   const [snValue, setSnValue] = useState("");
@@ -71,7 +75,7 @@ function NotificationAdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [n, pf, sn] = await Promise.all([getFn(), getPfFn(), getSnFn()]);
+          const [n, pf, sn, pv] = await Promise.all([getFn(), getPfFn(), getSnFn(), getPfVisFn()]);
           setEnabled(n.enabled);
           const val = typeof n.banner === "string" && !n.banner.startsWith("data:") ? n.banner : "";
           setSaved(val);
@@ -81,6 +85,7 @@ function NotificationAdminPage() {
           setPfText(pf.message);
           setSnSaved(sn.number);
           setSnValue(sn.number);
+          setPfVisible(pv.visible !== false);
         }
 
       } catch {
