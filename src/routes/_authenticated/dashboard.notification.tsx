@@ -36,6 +36,8 @@ function NotificationAdminPage() {
   const getPfFn = useServerFn(adminGetPanFinder);
   const setPfEnabledFn = useServerFn(adminSetPanFinderEnabled);
   const setPfMessageFn = useServerFn(adminSetPanFinderMessage);
+  const getPfVisFn = useServerFn(adminGetPanFinderVisible);
+  const setPfVisFn = useServerFn(adminSetPanFinderVisible);
   const getSnFn = useServerFn(adminGetSupportNumber);
   const setSnFn = useServerFn(adminSetSupportNumber);
 
