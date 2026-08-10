@@ -415,6 +415,34 @@ function NotificationAdminPage() {
 
       {tab === "panfinder" && (
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b">
+            <div>
+              <div className="text-xs text-gray-500">Sidebar Visibility</div>
+              <div className={`text-lg font-bold ${pfVisible ? "text-emerald-600" : "text-red-600"}`}>
+                {pfVisible ? "Visible" : "Hidden"}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Hide karne per PAN Finder ka sidebar option sabhi users ke UI se real-time gayab ho jayega.
+              </p>
+            </div>
+            <button
+              onClick={togglePfVisible}
+              disabled={pfVisSaving}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                pfVisible ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+              }`}
+            >
+              {pfVisSaving ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : pfVisible ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+              {pfVisSaving ? "Saving…" : pfVisible ? "Hide" : "Show"}
+            </button>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <div className="text-xs text-gray-500">PAN Finder Service</div>
