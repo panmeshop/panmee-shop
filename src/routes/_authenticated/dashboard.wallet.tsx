@@ -351,18 +351,17 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      const { data } = await supabase
-        .from("app_settings")
-        .select("value")
-        .eq("key", "min_topup_amount")
-        .maybeSingle();
+    const fetchMin = async () => {
+      const { data } = await supabase.rpc("get_min_topup");
       if (!active) return;
-      const v = Number(((data as any)?.value as any) ?? 1);
+      const v = Number(data ?? 1);
       setMinAmt(Number.isFinite(v) && v >= 1 ? v : 1);
-    })();
+    };
+    fetchMin();
+    const id = setInterval(fetchMin, 5000);
     return () => {
       active = false;
+      clearInterval(id);
     };
   }, []);
 
