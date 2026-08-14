@@ -398,6 +398,16 @@ export type Database = {
           version: number
         }[]
       }
+      admin_get_sweet_settings: {
+        Args: never
+        Returns: {
+          flag_enabled: boolean
+          flowers_enabled: boolean
+          song_enabled: boolean
+          song_url: string
+          version: number
+        }[]
+      }
       admin_list_users: {
         Args: { p_search?: string }
         Returns: {
@@ -434,6 +444,10 @@ export type Database = {
       }
       admin_set_route_auto: { Args: { p_enabled: boolean }; Returns: boolean }
       admin_set_support_number: { Args: { p_number: string }; Returns: number }
+      admin_set_sweet_flag: {
+        Args: { p_key: string; p_value: Json }
+        Returns: number
+      }
       admin_today_history: {
         Args: never
         Returns: {
@@ -504,6 +518,16 @@ export type Database = {
         Args: never
         Returns: {
           number: string
+          version: number
+        }[]
+      }
+      get_sweet_settings: {
+        Args: never
+        Returns: {
+          flag_enabled: boolean
+          flowers_enabled: boolean
+          song_enabled: boolean
+          song_url: string
           version: number
         }[]
       }
