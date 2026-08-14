@@ -414,3 +414,95 @@ export const adminSetSupportNumber = createServerFn({ method: "POST" })
     return { number: data.number, version: Number(res ?? 0) };
   });
 
+
+/* ===== Sweet (Independence Day) festive layer — admin controls ===== */
+const SWEET_BUCKET = "sweet-audio";
+const SWEET_SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 years
+
+export const adminGetSweetSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_sweet_settings");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      flag: !!row?.flag_enabled,
+      flowers: !!row?.flowers_enabled,
+      song: !!row?.song_enabled,
+      songUrl: String(row?.song_url ?? ""),
+      version: Number(row?.version ?? 0),
+    };
+  });
+
+export const adminSetSweetToggle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { kind: "flag" | "flowers" | "song"; enabled: boolean }) => {
+    if (!["flag", "flowers", "song"].includes(d?.kind)) throw new Error("invalid_kind");
+    return { kind: d.kind, enabled: !!d?.enabled };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const key =
+      data.kind === "flag"
+        ? "sweet_flag_enabled"
+        : data.kind === "flowers"
+          ? "sweet_flowers_enabled"
+          : "sweet_song_enabled";
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_sweet_flag", {
+      p_key: key,
+      p_value: data.enabled as any,
+    });
+    if (error) throw new Error(error.message);
+    return { enabled: data.enabled, version: Number(res ?? 0) };
+  });
+
+/** Called after the admin uploaded the file to storage from the browser. */
+export const adminSetSweetSong = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { path: string }) => {
+    const p = String(d?.path ?? "").trim();
+    if (!p || p.includes("..") || p.startsWith("/")) throw new Error("invalid_path");
+    return { path: p };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // remove any older song files — only one active song is kept
+    const { data: files } = await supabaseAdmin.storage.from(SWEET_BUCKET).list("", { limit: 100 });
+    const stale = (files ?? []).map((f: any) => f.name).filter((n: string) => n && n !== data.path);
+    if (stale.length) await supabaseAdmin.storage.from(SWEET_BUCKET).remove(stale);
+
+    const { data: signed, error: signErr } = await supabaseAdmin.storage
+      .from(SWEET_BUCKET)
+      .createSignedUrl(data.path, SWEET_SIGNED_TTL);
+    if (signErr || !signed?.signedUrl) throw new Error(signErr?.message || "sign_failed");
+
+    const { error } = await (context as any).supabase.rpc("admin_set_sweet_flag", {
+      p_key: "sweet_song_url",
+      p_value: signed.signedUrl as any,
+    });
+    if (error) throw new Error(error.message);
+    return { songUrl: signed.signedUrl };
+  });
+
+export const adminDeleteSweetSong = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: files } = await supabaseAdmin.storage.from(SWEET_BUCKET).list("", { limit: 100 });
+    const names = (files ?? []).map((f: any) => f.name).filter(Boolean);
+    if (names.length) {
+      const { error: rmErr } = await supabaseAdmin.storage.from(SWEET_BUCKET).remove(names);
+      if (rmErr) throw new Error(rmErr.message);
+    }
+
+    const sb = (context as any).supabase;
+    const { error } = await sb.rpc("admin_set_sweet_flag", { p_key: "sweet_song_url", p_value: "" as any });
+    if (error) throw new Error(error.message);
+    await sb.rpc("admin_set_sweet_flag", { p_key: "sweet_song_enabled", p_value: false as any });
+    return { ok: true };
+  });
