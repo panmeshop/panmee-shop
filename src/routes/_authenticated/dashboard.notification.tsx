@@ -13,10 +13,15 @@ import {
   adminSetPanFinderVisible,
   adminGetSupportNumber,
   adminSetSupportNumber,
+  adminGetSweetSettings,
+  adminSetSweetToggle,
+  adminSetSweetSong,
+  adminDeleteSweetSong,
 } from "@/lib/admin.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff, Flag, Flower2, Music, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -25,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 const MAX_LEN = 2000;
 const MAX_LEN_PF = 2000;
 
-type Tab = "notification" | "panfinder" | "support";
+type Tab = "notification" | "panfinder" | "support" | "sweet";
 
 
 function NotificationAdminPage() {
@@ -40,6 +45,10 @@ function NotificationAdminPage() {
   const setPfVisFn = useServerFn(adminSetPanFinderVisible);
   const getSnFn = useServerFn(adminGetSupportNumber);
   const setSnFn = useServerFn(adminSetSupportNumber);
+  const getSweetFn = useServerFn(adminGetSweetSettings);
+  const setSweetToggleFn = useServerFn(adminSetSweetToggle);
+  const setSweetSongFn = useServerFn(adminSetSweetSong);
+  const delSweetSongFn = useServerFn(adminDeleteSweetSong);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [tab, setTab] = useState<Tab>("notification");
@@ -69,6 +78,13 @@ function NotificationAdminPage() {
   const [snValue, setSnValue] = useState("");
   const [snSaving, setSnSaving] = useState(false);
 
+  // Sweet (Independence Day) state
+  const [swFlag, setSwFlag] = useState(false);
+  const [swFlowers, setSwFlowers] = useState(false);
+  const [swSong, setSwSong] = useState(false);
+  const [swSongUrl, setSwSongUrl] = useState("");
+  const [swBusy, setSwBusy] = useState<"" | "flag" | "flowers" | "song" | "upload" | "delete">("");
+
   useEffect(() => {
     (async () => {
       try {
@@ -86,6 +102,15 @@ function NotificationAdminPage() {
           setSnSaved(sn.number);
           setSnValue(sn.number);
           setPfVisible(pv.visible !== false);
+          try {
+            const sw = await getSweetFn();
+            setSwFlag(sw.flag);
+            setSwFlowers(sw.flowers);
+            setSwSong(sw.song);
+            setSwSongUrl(sw.songUrl);
+          } catch {
+            /* ignore */
+          }
         }
 
       } catch {
@@ -94,6 +119,98 @@ function NotificationAdminPage() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const sweetToggle = async (kind: "flag" | "flowers" | "song") => {
+    const cur = kind === "flag" ? swFlag : kind === "flowers" ? swFlowers : swSong;
+    const next = !cur;
+    if (kind === "song" && next && !swSongUrl) {
+      Swal.fire({ icon: "error", title: "No song", text: "Pehle ek song upload karo." });
+      return;
+    }
+    const label = kind === "flag" ? "Flag" : kind === "flowers" ? "Flowers" : "Song";
+    const r = await Swal.fire({
+      title: `${label} ${next ? "enable" : "disable"} karna hai?`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: next ? "Enable" : "Disable",
+      confirmButtonColor: "#0f5d4a",
+      draggable: true,
+    });
+    if (!r.isConfirmed) return;
+    setSwBusy(kind);
+    try {
+      await setSweetToggleFn({ data: { kind, enabled: next } });
+      if (kind === "flag") setSwFlag(next);
+      else if (kind === "flowers") setSwFlowers(next);
+      else setSwSong(next);
+      await swalSuccess(`${label} ${next ? "enabled" : "disabled"}`);
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: e?.message || "Error" });
+    } finally {
+      setSwBusy("");
+    }
+  };
+
+  const uploadSong = async (file: File) => {
+    if (!file.type.startsWith("audio/")) {
+      Swal.fire({ icon: "error", title: "Invalid file", text: "Sirf audio file upload karo." });
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      Swal.fire({ icon: "error", title: "Too big", text: "Max 15MB audio allowed." });
+      return;
+    }
+    const r = await Swal.fire({
+      title: "Song upload karna hai?",
+      text: "Purana song replace ho jayega.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Upload",
+      confirmButtonColor: "#0f5d4a",
+      draggable: true,
+    });
+    if (!r.isConfirmed) return;
+    setSwBusy("upload");
+    try {
+      const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `song-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("sweet-audio")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (upErr) throw new Error(upErr.message);
+      const res = await setSweetSongFn({ data: { path } });
+      setSwSongUrl(res.songUrl);
+      await swalSuccess("Song uploaded");
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Upload failed", text: e?.message || "Error" });
+    } finally {
+      setSwBusy("");
+    }
+  };
+
+  const deleteSong = async () => {
+    const r = await Swal.fire({
+      title: "Song delete karna hai?",
+      text: "File Supabase Storage se permanently delete ho jayegi.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      confirmButtonColor: "#dc2626",
+      draggable: true,
+    });
+    if (!r.isConfirmed) return;
+    setSwBusy("delete");
+    try {
+      await delSweetSongFn();
+      setSwSongUrl("");
+      setSwSong(false);
+      await swalSuccess("Song deleted");
+    } catch (e: any) {
+      Swal.fire({ icon: "error", title: "Delete failed", text: e?.message || "Error" });
+    } finally {
+      setSwBusy("");
+    }
+  };
 
   const toggle = async () => {
     setSaving(true);
@@ -294,7 +411,103 @@ function NotificationAdminPage() {
         >
           Support Number
         </button>
+        <button
+          onClick={() => setTab("sweet")}
+          className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            tab === "sweet" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          Sweet
+        </button>
       </div>
+
+      {tab === "sweet" && (
+        <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-5">
+          <div>
+            <div className="text-sm font-bold text-gray-900">Independence Day mode</div>
+            <p className="text-xs text-gray-600">Flag, flowers aur song poori website par real-time on/off.</p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([
+              { kind: "flag" as const, label: "Waving Flag", on: swFlag, Icon: Flag },
+              { kind: "flowers" as const, label: "Falling Flowers", on: swFlowers, Icon: Flower2 },
+              { kind: "song" as const, label: "Background Song", on: swSong, Icon: Music },
+            ]).map(({ kind, label, on, Icon }) => (
+              <div key={kind} className="rounded-xl border p-4 space-y-3">
+                <div className="flex items-center gap-2 text-[#104e3d]">
+                  <Icon className="w-4 h-4" />
+                  <span className="text-sm font-semibold text-gray-900">{label}</span>
+                </div>
+                <div className={`text-sm font-bold ${on ? "text-emerald-600" : "text-gray-500"}`}>
+                  {on ? "Enabled" : "Disabled"}
+                </div>
+                <button
+                  onClick={() => sweetToggle(kind)}
+                  disabled={swBusy === kind}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                    on ? "bg-red-600 hover:bg-red-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+                  }`}
+                >
+                  {swBusy === kind ? (
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : on ? (
+                    <PowerOff className="w-4 h-4" />
+                  ) : (
+                    <Power className="w-4 h-4" />
+                  )}
+                  {on ? "Disable" : "Enable"}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t pt-4 space-y-3">
+            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide block">
+              Song (ek hi active song)
+            </label>
+            {swSongUrl ? (
+              <audio src={swSongUrl} controls className="w-full" />
+            ) : (
+              <div className="text-sm text-gray-500">Koi song upload nahi hua hai.</div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white bg-[#104e3d] hover:bg-[#0d3f31] cursor-pointer transition-colors">
+                {swBusy === "upload" ? (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Upload className="w-4 h-4" />
+                )}
+                {swBusy === "upload" ? "Uploading…" : "Upload song"}
+                <input
+                  type="file"
+                  accept="audio/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.currentTarget.value = "";
+                    if (f) uploadSong(f);
+                  }}
+                />
+              </label>
+              {swSongUrl && (
+                <button
+                  onClick={deleteSong}
+                  disabled={swBusy === "delete"}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-700 cursor-pointer transition-colors disabled:opacity-60"
+                >
+                  {swBusy === "delete" ? (
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                  Delete song
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {tab === "support" && (
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
