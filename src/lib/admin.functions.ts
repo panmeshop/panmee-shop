@@ -416,8 +416,6 @@ export const adminSetSupportNumber = createServerFn({ method: "POST" })
 
 
 /* ===== Sweet (Independence Day) festive layer — admin controls ===== */
-const SWEET_BUCKET = "sweet-audio";
-const SWEET_SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 years
 
 export const adminGetSweetSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -468,6 +466,8 @@ export const adminSetSweetSong = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const SWEET_BUCKET = "sweet-audio";
+    const SWEET_SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 years
 
     // remove any older song files — only one active song is kept
     const { data: files } = await supabaseAdmin.storage.from(SWEET_BUCKET).list("", { limit: 100 });
@@ -492,6 +492,7 @@ export const adminDeleteSweetSong = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const SWEET_BUCKET = "sweet-audio";
 
     const { data: files } = await supabaseAdmin.storage.from(SWEET_BUCKET).list("", { limit: 100 });
     const names = (files ?? []).map((f: any) => f.name).filter(Boolean);
