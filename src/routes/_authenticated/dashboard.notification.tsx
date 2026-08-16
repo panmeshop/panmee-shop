@@ -430,7 +430,7 @@ function NotificationAdminPage() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             {([
-              { kind: "flag" as const, label: "Waving Flag", on: swFlag, Icon: Flag },
+              
               { kind: "flowers" as const, label: "Falling Flowers", on: swFlowers, Icon: Flower2 },
               { kind: "song" as const, label: "Background Song", on: swSong, Icon: Music },
             ]).map(({ kind, label, on, Icon }) => (
