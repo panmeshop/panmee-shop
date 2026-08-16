@@ -148,38 +148,6 @@ body {
 }
 
 /* ===== Sweet (Independence Day) festive layer ===== */
-.sweet-flag-wrap {
-  position: fixed;
-  top: 0.5rem;
-  left: 50%;
-  z-index: 60;
-  transform: translateX(-50%);
-  pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.16));
-  animation: sweet-sway 7s ease-in-out infinite;
-}
-.sweet-flag-svg {
-  width: 120px;
-  max-width: 22vw;
-  height: auto;
-  display: block;
-}
-@media (min-width: 640px) { .sweet-flag-svg { width: 150px; } }
-@media (min-width: 768px) { .sweet-flag-svg { width: 170px; } }
-@media (min-width: 1024px) { .sweet-flag-svg { width: 185px; } }
-.sweet-flag-cloth { transform-origin: 0 56px; animation: sweet-flap 5s ease-in-out infinite; }
-
-@keyframes sweet-sway {
-  0%, 100% { transform: translateX(-50%) rotate(-0.5deg); }
-  50% { transform: translateX(-50%) rotate(0.5deg); }
-}
-@keyframes sweet-flap {
-  0%, 100% { transform: skewY(-1deg) scaleY(1); }
-  35% { transform: skewY(1.1deg) scaleY(0.99); }
-  70% { transform: skewY(-0.5deg) scaleY(1.005); }
-}
-
-
 .sweet-flowers {
   position: fixed;
   inset: 0;
@@ -206,5 +174,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweet-flag-wrap, .sweet-flag-cloth, .sweet-petal { animation: none; }
+  .sweet-petal { animation: none; }
 }
