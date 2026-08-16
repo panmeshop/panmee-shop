@@ -21,7 +21,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
-import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff, Flag, Flower2, Music, Upload } from "lucide-react";
+import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff, Flower2, Music, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -79,11 +79,10 @@ function NotificationAdminPage() {
   const [snSaving, setSnSaving] = useState(false);
 
   // Sweet (Independence Day) state
-  const [swFlag, setSwFlag] = useState(false);
   const [swFlowers, setSwFlowers] = useState(false);
   const [swSong, setSwSong] = useState(false);
   const [swSongUrl, setSwSongUrl] = useState("");
-  const [swBusy, setSwBusy] = useState<"" | "flag" | "flowers" | "song" | "upload" | "delete">("");
+  const [swBusy, setSwBusy] = useState<"" | "flowers" | "song" | "upload" | "delete">("");
 
   useEffect(() => {
     (async () => {
@@ -104,7 +103,6 @@ function NotificationAdminPage() {
           setPfVisible(pv.visible !== false);
           try {
             const sw = await getSweetFn();
-            setSwFlag(sw.flag);
             setSwFlowers(sw.flowers);
             setSwSong(sw.song);
             setSwSongUrl(sw.songUrl);
@@ -120,14 +118,14 @@ function NotificationAdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sweetToggle = async (kind: "flag" | "flowers" | "song") => {
-    const cur = kind === "flag" ? swFlag : kind === "flowers" ? swFlowers : swSong;
+  const sweetToggle = async (kind: "flowers" | "song") => {
+    const cur = kind === "flowers" ? swFlowers : swSong;
     const next = !cur;
     if (kind === "song" && next && !swSongUrl) {
       Swal.fire({ icon: "error", title: "No song", text: "Pehle ek song upload karo." });
       return;
     }
-    const label = kind === "flag" ? "Flag" : kind === "flowers" ? "Flowers" : "Song";
+    const label = kind === "flowers" ? "Flowers" : "Song";
     const r = await Swal.fire({
       title: `${label} ${next ? "enable" : "disable"} karna hai?`,
       icon: "question",
@@ -140,8 +138,7 @@ function NotificationAdminPage() {
     setSwBusy(kind);
     try {
       await setSweetToggleFn({ data: { kind, enabled: next } });
-      if (kind === "flag") setSwFlag(next);
-      else if (kind === "flowers") setSwFlowers(next);
+      if (kind === "flowers") setSwFlowers(next);
       else setSwSong(next);
       await swalSuccess(`${label} ${next ? "enabled" : "disabled"}`);
     } catch (e: any) {
@@ -425,10 +422,10 @@ function NotificationAdminPage() {
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-5">
           <div>
             <div className="text-sm font-bold text-gray-900">Independence Day mode</div>
-            <p className="text-xs text-gray-600">Flag, flowers aur song poori website par real-time on/off.</p>
+            <p className="text-xs text-gray-600">Flowers aur song poori website par real-time on/off.</p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {([
               
               { kind: "flowers" as const, label: "Falling Flowers", on: swFlowers, Icon: Flower2 },

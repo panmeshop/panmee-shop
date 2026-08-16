@@ -1,18 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-const WavingFlag = lazy(() => import("./WavingFlag"));
 const FlowerRain = lazy(() => import("./FlowerRain"));
 const SweetAudio = lazy(() => import("./SweetAudio"));
 
 type Sweet = {
-  flag: boolean;
   flowers: boolean;
   song: boolean;
   songUrl: string;
 };
 
-const EMPTY: Sweet = { flag: false, flowers: false, song: false, songUrl: "" };
+const EMPTY: Sweet = { flowers: false, song: false, songUrl: "" };
 
 /**
  * Festive (Independence Day) layer for the whole site.
@@ -32,7 +30,6 @@ export default function SweetLayer() {
       const row: any = Array.isArray(data) ? data[0] : data;
       if (!row) return;
       setS({
-        flag: !!row.flag_enabled,
         flowers: !!row.flowers_enabled,
         song: !!row.song_enabled,
         songUrl: String(row.song_url ?? ""),
@@ -63,7 +60,6 @@ export default function SweetLayer() {
   return (
     <Suspense fallback={null}>
       {s.flowers && <FlowerRain />}
-      {s.flag && <WavingFlag />}
       {s.song && s.songUrl && <SweetAudio src={s.songUrl} />}
     </Suspense>
   );
