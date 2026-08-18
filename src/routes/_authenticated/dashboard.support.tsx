@@ -112,7 +112,7 @@ function SupportPage() {
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50">
               <WhatsAppIcon className="h-5 w-5 text-green-600" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-green-600 mb-1">
                 WhatsApp only
               </p>
@@ -123,6 +123,16 @@ function SupportPage() {
               <p className="text-xs text-slate-500 mt-0.5">
                 Available during business hours.
               </p>
+              <a
+                href={`https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account/order. Please assist me.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+                style={{ background: "#25D366" }}
+              >
+                <WhatsAppIcon className="w-4 h-4 mr-2" />
+                Chat on WhatsApp
+              </a>
             </div>
           </div>
         </div>
