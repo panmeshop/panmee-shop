@@ -64,29 +64,29 @@ function SupportPage() {
 
   return (
 
-    <div className="p-4 sm:p-6 md:p-10">
-      <div className="max-w-xl mx-auto">
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="max-w-md sm:max-w-lg mx-auto">
         <h1
-          className="text-2xl md:text-3xl font-extrabold mb-2"
+          className="text-xl sm:text-2xl md:text-3xl font-extrabold mb-2"
           style={{ color: BRAND }}
         >
           Support
         </h1>
-        <p className="text-sm text-slate-500 mb-6">
+        <p className="text-sm text-slate-500 mb-5">
           Need help? Reach out to us through the options below.
         </p>
 
-        <div className="rounded-2xl border border-[#d6ece4] bg-gradient-to-br from-white to-[#f4faf7] p-6 shadow-sm">
+        <div className="rounded-2xl border border-[#d6ece4] bg-gradient-to-br from-white to-[#f4faf7] p-5 sm:p-6 shadow-sm">
           <div className="flex flex-col items-center text-center">
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl mb-4 transition-transform duration-300 hover:scale-110"
+              className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl mb-3 sm:mb-4 transition-transform duration-300 hover:scale-110"
               style={{ background: `${BRAND}15`, color: BRAND }}
             >
-              <TelegramIcon className="h-8 w-8" />
+              <TelegramIcon className="h-7 w-7 sm:h-8 sm:w-8" />
             </div>
 
-            <h3 className="text-xl font-bold text-slate-800 mb-2">Join our telegram</h3>
-            <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">Join our telegram</h3>
+            <p className="text-sm text-slate-500 mb-5 sm:mb-6 leading-relaxed">
               Get instant updates, offers, and direct support from our official channel.
             </p>
 
@@ -94,30 +94,30 @@ function SupportPage() {
               href="https://t.me/panmeshop"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-full py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="inline-flex items-center justify-center w-full py-2.5 sm:py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{ background: BRAND }}
             >
               Join
             </a>
 
-            <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-widest">
+            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Official Channel
             </div>
           </div>
 
-          <div className="h-px bg-[#d6ece4] my-5" />
+          <div className="h-px bg-[#d6ece4] my-4 sm:my-5" />
 
           <div className="flex flex-col items-center text-center">
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl mb-4 transition-transform duration-300 hover:scale-110"
+              className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl mb-3 sm:mb-4 transition-transform duration-300 hover:scale-110"
               style={{ background: `${BRAND}15`, color: BRAND }}
             >
-              <WhatsAppIcon className="h-8 w-8" />
+              <WhatsAppIcon className="h-7 w-7 sm:h-8 sm:w-8" />
             </div>
 
-            <h3 className="text-xl font-bold text-slate-800 mb-2">WhatsApp only</h3>
-            <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">WhatsApp only</h3>
+            <p className="text-sm text-slate-500 mb-5 sm:mb-6 leading-relaxed">
               Available during business hours.
             </p>
 
@@ -125,7 +125,7 @@ function SupportPage() {
               href={`https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-full py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="inline-flex items-center justify-center w-full py-2.5 sm:py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{ background: BRAND }}
             >
               <WhatsAppIcon className="w-4 h-4 mr-2" />
