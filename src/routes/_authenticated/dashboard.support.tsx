@@ -122,7 +122,7 @@ function SupportPage() {
             </p>
 
             <a
-              href={`https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account/order. Please assist me.")}`}
+              href={`https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center w-full py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
