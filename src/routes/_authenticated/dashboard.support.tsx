@@ -3,14 +3,13 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getSupportNumber } from "@/lib/notification.functions";
+import { ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/support")({
   component: SupportPage,
 });
 
 const BRAND = "#0f5d4a";
-const SOFT = "#d6ece4";
-
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -62,77 +61,83 @@ function SupportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const cards = [
+    {
+      title: "Join our telegram",
+      desc: "Get instant updates, offers, and direct support from our official channel.",
+      icon: TelegramIcon,
+      url: "https://t.me/panmeshop",
+      label: "Join",
+      badge: "Official Channel",
+      badgeColor: "bg-emerald-100 text-emerald-700",
+    },
+    {
+      title: "WhatsApp only",
+      desc: "Available during business hours. Chat directly with our support team.",
+      icon: WhatsAppIcon,
+      url: `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account")}`,
+      label: "Chat on WhatsApp",
+      badge: "Business Hours",
+      badgeColor: "bg-emerald-100 text-emerald-700",
+    },
+  ];
+
   return (
+    <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
+      <h1
+        className="text-xl sm:text-2xl md:text-3xl font-extrabold mb-2"
+        style={{ color: BRAND }}
+      >
+        Support
+      </h1>
+      <p className="text-sm text-slate-500 mb-5">
+        Need help? Reach out to us through the options below.
+      </p>
 
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="max-w-md sm:max-w-lg mx-auto">
-        <h1
-          className="text-xl sm:text-2xl md:text-3xl font-extrabold mb-2"
-          style={{ color: BRAND }}
-        >
-          Support
-        </h1>
-        <p className="text-sm text-slate-500 mb-5">
-          Need help? Reach out to us through the options below.
-        </p>
-
-        <div className="rounded-2xl border border-[#d6ece4] bg-gradient-to-br from-white to-[#f4faf7] p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-col items-center text-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {cards.map((c, i) => {
+          const Icon = c.icon;
+          return (
             <div
-              className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl mb-3 sm:mb-4 transition-transform duration-300 hover:scale-110"
-              style={{ background: `${BRAND}15`, color: BRAND }}
+              key={c.title}
+              className="group relative rounded-xl p-5 bg-white border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl animate-in fade-in slide-in-from-bottom-3"
+              style={{ animationDelay: `${i * 100}ms`, animationFillMode: "backwards" }}
             >
-              <TelegramIcon className="h-7 w-7 sm:h-8 sm:w-8" />
+              <div
+                aria-hidden
+                className="absolute -right-8 -top-8 w-32 h-32 rounded-full transition-transform duration-500 group-hover:scale-125"
+                style={{ background: `${BRAND}14` }}
+              />
+
+              <div className="relative flex items-start justify-between gap-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-11 h-11 rounded-lg flex items-center justify-center text-white transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+                    style={{ background: BRAND }}
+                  >
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div className="text-base font-bold text-slate-900">{c.title}</div>
+                </div>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${c.badgeColor}`}>
+                  {c.badge}
+                </span>
+              </div>
+
+              <p className="relative text-sm text-slate-600 mb-4">{c.desc}</p>
+
+              <a
+                href={c.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative inline-flex items-center justify-center gap-2 w-full px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 hover:scale-[1.02]"
+                style={{ background: BRAND }}
+              >
+                {c.label} <ExternalLink className="w-4 h-4" />
+              </a>
             </div>
-
-            <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">Join our telegram</h3>
-            <p className="text-sm text-slate-500 mb-5 sm:mb-6 leading-relaxed">
-              Get instant updates, offers, and direct support from our official channel.
-            </p>
-
-            <a
-              href="https://t.me/panmeshop"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-full py-2.5 sm:py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
-              style={{ background: BRAND }}
-            >
-              Join
-            </a>
-
-            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-widest">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Official Channel
-            </div>
-          </div>
-
-          <div className="h-px bg-[#d6ece4] my-4 sm:my-5" />
-
-          <div className="flex flex-col items-center text-center">
-            <div
-              className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl mb-3 sm:mb-4 transition-transform duration-300 hover:scale-110"
-              style={{ background: `${BRAND}15`, color: BRAND }}
-            >
-              <WhatsAppIcon className="h-7 w-7 sm:h-8 sm:w-8" />
-            </div>
-
-            <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">WhatsApp only</h3>
-            <p className="text-sm text-slate-500 mb-5 sm:mb-6 leading-relaxed">
-              Available during business hours.
-            </p>
-
-            <a
-              href={`https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Panme Shop Team, I need support regarding my account")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-full py-2.5 sm:py-3 px-6 rounded-xl font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
-              style={{ background: BRAND }}
-            >
-              <WhatsAppIcon className="w-4 h-4 mr-2" />
-              Chat on WhatsApp
-            </a>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </div>
   );
