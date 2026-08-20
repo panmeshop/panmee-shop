@@ -110,7 +110,7 @@ function PanFinder() {
 
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-3xl mx-auto animate-in fade-in duration-500">
-      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4 sm:mb-6">PAN Finder</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4 sm:mb-6">PANME</h1>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 md:p-8">
         <label className="block text-sm font-semibold text-slate-800 mb-2 text-center">
@@ -150,7 +150,7 @@ function PanFinder() {
           <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700 flex items-start gap-2 animate-in fade-in slide-in-from-top-1 duration-300">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <div className="whitespace-pre-wrap font-medium leading-relaxed">
-              {gate.message || "PAN Finder service is temporarily unavailable. Please try again later."}
+              {gate.message || "PANME service is temporarily unavailable. Please try again later."}
             </div>
           </div>
         )}

@@ -398,7 +398,7 @@ function NotificationAdminPage() {
             tab === "panfinder" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
           }`}
         >
-          PAN Finder
+          PANME
         </button>
         <button
           onClick={() => setTab("support")}
@@ -655,7 +655,7 @@ function NotificationAdminPage() {
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <div className="text-xs text-gray-500">PAN Finder Service</div>
+              <div className="text-xs text-gray-500">PANME Service</div>
               <div className={`text-lg font-bold ${pfEnabled ? "text-emerald-600" : "text-red-600"}`}>
                 {pfEnabled ? "Enabled" : "Disabled"}
               </div>

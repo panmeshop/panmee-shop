@@ -191,7 +191,7 @@ function AdminPage() {
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            PAN Finder Charge
+            PANME Charge
           </button>
           <button
             onClick={() => setSettingTab("minTopup")}

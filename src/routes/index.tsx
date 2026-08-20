@@ -59,10 +59,10 @@ function useTurnstile() {
 }
 
 const TYPING_PHRASES = [
-  "Lost your PAN card? Find it instantly.",
-  "Misplaced PAN? Recover it in seconds.",
-  "Forgot your PAN number? We'll find it.",
-  "Lost PAN, found fast — just enter Aadhaar.",
+  "Welcome to PANME — simple & secure.",
+  "Fast digital services, zero paperwork.",
+  "Trusted by CSC & cyber cafe operators.",
+  "One dashboard for all your requests.",
 ];
 
 function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 1400) {
@@ -254,7 +254,7 @@ function AuthPage() {
           <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden ring-2 ring-white/30">
             <img src={panLogo.url} alt="PANME.SHOP" className="w-full h-full object-cover" />
           </div>
-          <span className="text-xl font-bold">PAN Finder</span>
+          <span className="text-xl font-bold">PANME</span>
         </div>
 
         <HeroPanel />
@@ -294,11 +294,14 @@ function HeroPanel() {
       </div>
 
       <div className="mt-2 flex-1 flex items-start justify-center min-h-0">
+        {/* Hero image frame — recommended upload size: 1200 x 900 px (4:3) */}
         <img
           src={heroImage.url}
-          alt="Find lost PAN card illustration"
+          alt="PANME illustration"
+          width={1200}
+          height={900}
           draggable={false}
-          className="max-h-[420px] w-auto object-contain rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
+          className="w-full max-w-[560px] aspect-[4/3] object-cover rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
         />
       </div>
     </>
@@ -518,7 +521,7 @@ function LoginForm({ onSwitch, onForgot, onSuccess }: { onSwitch: () => void; on
 
         <PrimaryBtn type="submit" disabled={loading || (TURNSTILE_SITE_KEY ? !turnstileToken : false)}>{loading ? "LOGGING IN…" : "LOGIN"}</PrimaryBtn>
 
-        <div className="text-center text-sm mt-5 text-slate-700">New to PAN Finder?</div>
+        <div className="text-center text-sm mt-5 text-slate-700">New to PANME?</div>
         <button type="button" onClick={onSwitch} className="mt-3 w-full h-12 rounded-md font-bold tracking-wide cursor-pointer"
           style={{ backgroundColor: "#d6ece4", color: BRAND }}>
           CREATE NEW ACCOUNT

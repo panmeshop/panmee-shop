@@ -65,7 +65,7 @@ function DashboardLayout() {
   const nav = [
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
-    ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PAN Finder", icon: Search }] : []),
+    ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
     { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
@@ -123,10 +123,10 @@ function DashboardLayout() {
       <div className="px-5 py-5 flex items-center gap-3 border-b border-white/10">
         <img
           src={panLogo.url}
-          alt="PAN Finder"
+          alt="PANME"
           className="w-10 h-10 rounded-full object-cover ring-2 ring-white/30 transition-transform duration-300 hover:scale-110 hover:rotate-6"
         />
-        <span className="text-lg font-extrabold text-white">PAN Finder</span>
+        <span className="text-lg font-extrabold text-white">PANME</span>
       </div>
 
       <NavList mobile={mobile} />
@@ -169,7 +169,7 @@ function DashboardLayout() {
           </Sheet>
           <div className="flex items-center gap-2">
             <img src={panLogo.url} alt="" className="w-8 h-8 rounded-full ring-2 ring-white/30" />
-            <span className="font-extrabold">PAN Finder</span>
+            <span className="font-extrabold">PANME</span>
           </div>
           <div className="w-10" />
         </header>
