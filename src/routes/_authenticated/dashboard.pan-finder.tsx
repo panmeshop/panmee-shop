@@ -143,7 +143,7 @@ function PanFinder() {
           style={{ background: BRAND }}
         >
           <Search className="w-4 h-4" />
-          {loading ? "SEARCHING…" : "SEARCH"}
+          {loading ? "VERIFYING…" : "VERIFY"}
         </button>
 
         {disabled && (
