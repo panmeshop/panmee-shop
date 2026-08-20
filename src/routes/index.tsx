@@ -6,7 +6,7 @@ import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
-import heroImage from "@/assets/find-pan-hero.asset.json";
+import heroImage from "@/assets/panme-verify-hero.jpg.asset.json";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ""; 
 
@@ -59,7 +59,7 @@ function useTurnstile() {
 }
 
 const TYPING_PHRASES = [
-  "Welcome to PANME — simple & secure.",
+  "Welcome to PANME |simple & secure.",
   "Fast digital services, zero paperwork.",
   "Trusted by CSC & cyber cafe operators.",
   "One dashboard for all your requests.",
@@ -90,9 +90,9 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
   return text;
 }
 
-const HOME_TITLE = "Aadhaar to PAN Finder | Lost PAN Card Recover Online | Panme Shop";
+const HOME_TITLE = "Verify | PANME | Panme Shop";
 const HOME_DESC =
-  "Free Aadhaar to PAN finder — instantly find your lost PAN card number using Aadhaar. NSDL-backed PAN search, e-PAN download & online CSC / cyber cafe services at Panme Shop.";
+  "Free Aadhaar to PAN verification — instantly verify your PAN card using Aadhaar. Secure PAN verification, e-PAN download & online CSC / cyber cafe services at Panme Shop.";
 const HOME_URL = "https://panme.shop/";
 const HOME_OG = "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0e56e629-5d62-460b-a507-ccc159e764ce/id-preview-51c66429--8d64e235-3585-4cc6-9351-c0da356183ff.lovable.app-1781417888882.png";
 
@@ -294,14 +294,14 @@ function HeroPanel() {
       </div>
 
       <div className="mt-2 flex-1 flex items-start justify-center min-h-0">
-        {/* Hero image frame — recommended upload size: 1200 x 900 px (4:3) */}
+        {/* Hero image — replaced with verification illustration */}
         <img
           src={heroImage.url}
-          alt="PANME illustration"
+          alt="PANME verification"
           width={1200}
           height={900}
           draggable={false}
-          className="w-full max-w-[560px] aspect-[4/3] object-cover rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
+          className="w-full max-w-[480px] h-auto max-h-[60vh] object-contain rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
         />
       </div>
     </>
