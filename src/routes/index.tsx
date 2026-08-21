@@ -6,7 +6,7 @@ import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
-import heroImage from "@/assets/panme-verify-hero.jpg.asset.json";
+import heroImage from "@/assets/panme-verification-hero.jpg.asset.json";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ""; 
 
@@ -301,7 +301,7 @@ function HeroPanel() {
           width={1200}
           height={900}
           draggable={false}
-          className="w-full max-w-[480px] h-auto max-h-[60vh] object-contain rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
+          className="w-full max-w-[560px] aspect-[4/3] object-cover rounded-2xl drop-shadow-2xl select-none animate-in fade-in zoom-in-95 duration-700"
         />
       </div>
     </>
