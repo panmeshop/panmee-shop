@@ -176,3 +176,53 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sweet-petal { animation: none; }
 }
+
+/* ===== Sidebar "Pan Services" lighting sweep ===== */
+.nav-lighting {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.nav-lighting::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 35%,
+    rgba(180, 255, 214, 0.55) 50%,
+    rgba(255, 255, 255, 0.06) 65%,
+    transparent 100%
+  );
+  filter: blur(1px);
+  animation: nav-lighting-sweep 2.6s ease-in-out infinite;
+}
+.nav-lighting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(134, 239, 172, 0.35);
+  animation: nav-lighting-pulse 2.6s ease-in-out infinite;
+}
+@keyframes nav-lighting-sweep {
+  0% { left: -60%; opacity: 0; }
+  15% { opacity: 1; }
+  70% { left: 115%; opacity: 0.9; }
+  100% { left: 115%; opacity: 0; }
+}
+@keyframes nav-lighting-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(134, 239, 172, 0.15); }
+  50% { box-shadow: inset 0 0 0 1px rgba(134, 239, 172, 0.55), 0 0 12px rgba(74, 222, 128, 0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-lighting::before,
+  .nav-lighting::after { animation: none; }
+}

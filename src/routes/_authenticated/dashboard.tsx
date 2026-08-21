@@ -66,7 +66,7 @@ function DashboardLayout() {
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
-    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New" },
+    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New", glow: true },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
     { to: "/dashboard/support", label: "Support", icon: Headset },
@@ -105,6 +105,7 @@ function DashboardLayout() {
                 className="absolute inset-0 -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out"
                 style={{ background: "rgba(255,255,255,0.08)", opacity: active ? 0 : 1 }}
               />
+              {"glow" in n && n.glow ? <span aria-hidden className="nav-lighting" /> : null}
               <Icon className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
               <span className="relative z-10">{n.label}</span>
               {"badge" in n && n.badge ? (
