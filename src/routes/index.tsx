@@ -90,7 +90,7 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
   return text;
 }
 
-const HOME_TITLE = "Verify | PANME | Panme Shop";
+const HOME_TITLE = "Instant Create account and Use|PANME SHOP";
 const HOME_DESC =
   "Free Aadhaar to PAN verification — instantly verify your PAN card using Aadhaar. Secure PAN verification, e-PAN download & online CSC / cyber cafe services at Panme Shop.";
 const HOME_URL = "https://panme.shop/";
