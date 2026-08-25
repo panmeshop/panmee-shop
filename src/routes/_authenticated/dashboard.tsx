@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell, Network, History } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell, Network, History, FileSpreadsheet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +66,8 @@ function DashboardLayout() {
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
-    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New", glow: true },
+    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText },
+    { to: "https://www.panmeai.in/dashboard/gst", label: "GST Create", icon: FileSpreadsheet, external: true, badge: "New", glow: true },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
     { to: "/dashboard/support", label: "Support", icon: Headset },
@@ -87,12 +88,17 @@ function DashboardLayout() {
       {nav
         .filter((n) => !(mobile && n.mobileHidden))
         .map((n) => {
-          const active = isActive(n.to, n.exact);
+          const external = "external" in n && n.external;
+          const active = external ? false : isActive(n.to, n.exact);
           const Icon = n.icon;
+          const Cmp: any = external ? "a" : Link;
+          const linkProps: any = external
+            ? { href: n.to, target: "_blank", rel: "noopener noreferrer" }
+            : { to: n.to };
           return (
-            <Link
+            <Cmp
               key={n.to}
-              to={n.to}
+              {...linkProps}
               className="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold overflow-hidden transition-all duration-300 hover:translate-x-1"
               style={active ? { background: "rgba(255,255,255,0.12)", color: "#fff" } : { color: "rgba(255,255,255,0.85)" }}
             >
@@ -113,7 +119,7 @@ function DashboardLayout() {
                   {n.badge}
                 </span>
               ) : null}
-            </Link>
+            </Cmp>
           );
         })}
     </nav>
