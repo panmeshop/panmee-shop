@@ -84,7 +84,7 @@ function DashboardLayout() {
   const isActive = (to: string, exact?: boolean) => (exact ? path === to : path.startsWith(to));
 
   const NavList = ({ mobile = false }: { mobile?: boolean }) => (
-    <nav className="flex-1 px-3 py-4 space-y-1">
+    <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 min-h-0">
       {nav
         .filter((n) => !(mobile && n.mobileHidden))
         .map((n) => {
