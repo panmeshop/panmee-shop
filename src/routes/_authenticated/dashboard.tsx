@@ -119,7 +119,7 @@ function DashboardLayout() {
                   {n.badge}
                 </span>
               ) : null}
-            </Link>
+            </Cmp>
           );
         })}
     </nav>
