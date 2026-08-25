@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell, Network, History } from "lucide-react";
+import { LayoutGrid, Wallet, Search, List, LogOut, Headset, Shield, Menu, UserCircle2, FileText, ScrollText, Bell, Network, History, FileSpreadsheet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +66,8 @@ function DashboardLayout() {
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
-    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText, badge: "New", glow: true },
+    { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText },
+    { to: "https://www.panmeai.in/dashboard/gst", label: "GST Create", icon: FileSpreadsheet, external: true, badge: "New", glow: true },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
     { to: "/dashboard/support", label: "Support", icon: Headset },
