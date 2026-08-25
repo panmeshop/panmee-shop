@@ -88,12 +88,17 @@ function DashboardLayout() {
       {nav
         .filter((n) => !(mobile && n.mobileHidden))
         .map((n) => {
-          const active = isActive(n.to, n.exact);
+          const external = "external" in n && n.external;
+          const active = external ? false : isActive(n.to, n.exact);
           const Icon = n.icon;
+          const Cmp: any = external ? "a" : Link;
+          const linkProps: any = external
+            ? { href: n.to, target: "_blank", rel: "noopener noreferrer" }
+            : { to: n.to };
           return (
-            <Link
+            <Cmp
               key={n.to}
-              to={n.to}
+              {...linkProps}
               className="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold overflow-hidden transition-all duration-300 hover:translate-x-1"
               style={active ? { background: "rgba(255,255,255,0.12)", color: "#fff" } : { color: "rgba(255,255,255,0.85)" }}
             >
