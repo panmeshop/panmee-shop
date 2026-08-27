@@ -128,50 +128,18 @@ function Home() {
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-slate-900">Today Activity</h2>
-          <span className="text-xs text-slate-500">Latest 5</span>
+          <h2 className="font-bold text-slate-900">Quick Link</h2>
+          <span className="text-xs text-slate-500">Tap to open</span>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-slate-500 text-left">
-                <th className="py-2 pr-4 font-semibold">#</th>
-                <th className="py-2 pr-4 font-semibold">Customer Name</th>
-                <th className="py-2 pr-4 font-semibold">Client Txn ID</th>
-                <th className="py-2 pr-4 font-semibold">Amount</th>
-                <th className="py-2 pr-4 font-semibold">Status</th>
-                <th className="py-2 pr-4 font-semibold">Date</th>
-              </tr>
-            </thead>
-            <tbody className="border-t border-slate-100">
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b border-slate-50">
-                    {Array.from({ length: 6 }).map((__, j) => (
-                      <td key={j} className="py-3 pr-4"><Skeleton className="h-4 w-full" /></td>
-                    ))}
-                  </tr>
-                ))
-              ) : activity.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">No activity yet</td>
-                </tr>
-              ) : activity.map((r, i) => (
-                <tr key={r.id} className="border-b border-slate-50 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}>
-                  <td className="py-3 pr-4">{i + 1}</td>
-                  <td className="py-3 pr-4">{r.customer_name ?? "—"}</td>
-                  <td className="py-3 pr-4 font-mono text-xs">{r.client_txn_id ?? "—"}</td>
-                  <td className="py-3 pr-4">₹ {Number(r.amount ?? 0).toFixed(2)}</td>
-                  <td className="py-3 pr-4"><StatusPill status={r.status} /></td>
-                  <td className="py-3 pr-4 text-slate-500">{new Date(r.created_at).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {QUICK_LINKS.map((q, i) => (
+            <QuickCard key={q.label} {...q} delay={i * 70} />
+          ))}
         </div>
       </div>
+
 
       {(showNotif || closingNotif) && notif?.banner && !notif.banner.startsWith("data:") && (
         <div
