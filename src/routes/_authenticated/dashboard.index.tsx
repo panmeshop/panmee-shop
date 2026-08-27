@@ -252,11 +252,50 @@ function StatCard({ icon, label, value, gradient, delay }: { icon: React.ReactNo
   );
 }
 
-function StatusPill({ status }: { status: string }) {
-  const map: Record<string, string> = {
-    success: "bg-green-100 text-green-700",
-    rejected: "bg-red-100 text-red-700",
-    pending: "bg-amber-100 text-amber-700",
-  };
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${map[status] ?? "bg-slate-100 text-slate-700"}`}>{status}</span>;
+function QuickCard({
+  label,
+  icon: Icon,
+  to,
+  external,
+  gradient,
+  delay,
+}: {
+  label: string;
+  icon: any;
+  to: string;
+  external?: boolean;
+  gradient: string;
+  delay: number;
+}) {
+  const inner = (
+    <div
+      className="group relative rounded-xl p-3 sm:p-4 h-[76px] sm:h-[84px] text-white shadow-md overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl animate-in fade-in slide-in-from-bottom-3"
+      style={{ background: gradient, animationDelay: `${delay}ms`, animationFillMode: "backwards" }}
+    >
+      <div
+        aria-hidden
+        className="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125"
+      />
+      <div className="relative flex items-center gap-2.5 h-full">
+        <div className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center bg-white/20 backdrop-blur-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+          <Icon className="w-5 h-5" />
+        </div>
+        <div className="text-[13px] sm:text-sm font-bold leading-tight">{label}</div>
+      </div>
+    </div>
+  );
+
+  if (external) {
+    return (
+      <a href={to} target="_blank" rel="noopener noreferrer" className="block">
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link to={to} className="block">
+      {inner}
+    </Link>
+  );
 }
+
