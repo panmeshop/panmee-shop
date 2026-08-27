@@ -1,8 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Wallet as WalletIcon, Bell } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  Wallet as WalletIcon,
+  Bell,
+  Search,
+  Phone,
+  Download,
+  FilePlus,
+  FilePen,
+  FileSpreadsheet,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNotification } from "@/lib/notification.functions";
 
@@ -11,6 +22,44 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 });
 
 const BRAND = "#0f5d4a";
+
+const G_BRAND = `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 100%)`;
+const G_GREEN = "linear-gradient(135deg, #065f46 0%, #10b981 100%)";
+const G_RED = "linear-gradient(135deg, #7f1d1d 0%, #ef4444 100%)";
+
+const QUICK_LINKS: {
+  label: string;
+  icon: any;
+  to: string;
+  external?: boolean;
+  gradient: string;
+}[] = [
+  { label: "PANME", icon: Search, to: "/dashboard/pan-finder", gradient: G_BRAND },
+  {
+    label: "Update Mobile",
+    icon: Phone,
+    to: "https://onlineservices.proteantech.in/paam/endUserAddressUpdate.html",
+    external: true,
+    gradient: G_GREEN,
+  },
+  {
+    label: "Download PAN",
+    icon: Download,
+    to: "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html",
+    external: true,
+    gradient: G_BRAND,
+  },
+  { label: "New Pan", icon: FilePlus, to: "https://panmeai.in", external: true, gradient: G_GREEN },
+  { label: "Update Pan", icon: FilePen, to: "https://panmeai.in", external: true, gradient: G_RED },
+  {
+    label: "GST Create",
+    icon: FileSpreadsheet,
+    to: "https://www.panmeai.in/dashboard/gst",
+    external: true,
+    gradient: G_BRAND,
+  },
+];
+
 
 function Home() {
   const [stats, setStats] = useState({ success: 0, rejected: 0, balance: 0 });
