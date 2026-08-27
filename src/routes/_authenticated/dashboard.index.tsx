@@ -1,8 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Wallet as WalletIcon, Bell } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  Wallet as WalletIcon,
+  Bell,
+  Search,
+  Phone,
+  Download,
+  FilePlus,
+  FilePen,
+  FileSpreadsheet,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNotification } from "@/lib/notification.functions";
 
@@ -12,9 +23,46 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 
 const BRAND = "#0f5d4a";
 
+const G_BRAND = `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 100%)`;
+const G_GREEN = "linear-gradient(135deg, #065f46 0%, #10b981 100%)";
+const G_RED = "linear-gradient(135deg, #7f1d1d 0%, #ef4444 100%)";
+
+const QUICK_LINKS: {
+  label: string;
+  icon: any;
+  to: string;
+  external?: boolean;
+  gradient: string;
+}[] = [
+  { label: "PANME", icon: Search, to: "/dashboard/pan-finder", gradient: G_BRAND },
+  {
+    label: "Update Mobile",
+    icon: Phone,
+    to: "https://onlineservices.proteantech.in/paam/endUserAddressUpdate.html",
+    external: true,
+    gradient: G_GREEN,
+  },
+  {
+    label: "Download PAN",
+    icon: Download,
+    to: "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html",
+    external: true,
+    gradient: G_BRAND,
+  },
+  { label: "New Pan", icon: FilePlus, to: "https://panmeai.in", external: true, gradient: G_GREEN },
+  { label: "Update Pan", icon: FilePen, to: "https://panmeai.in", external: true, gradient: G_RED },
+  {
+    label: "GST Create",
+    icon: FileSpreadsheet,
+    to: "https://www.panmeai.in/dashboard/gst",
+    external: true,
+    gradient: G_BRAND,
+  },
+];
+
+
 function Home() {
   const [stats, setStats] = useState({ success: 0, rejected: 0, balance: 0 });
-  const [activity, setActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [notif, setNotif] = useState<{ enabled: boolean; banner: string; version: number } | null>(null);
   const [showNotif, setShowNotif] = useState(false);
@@ -25,16 +73,15 @@ function Home() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const [{ count: succ }, { count: rej }, { data: w }, { data: act }] = await Promise.all([
+      const [{ count: succ }, { count: rej }, { data: w }] = await Promise.all([
         supabase.from("pan_searches").select("*", { count: "exact", head: true }).eq("user_id", u.user.id).eq("status", "success"),
         supabase.from("pan_searches").select("*", { count: "exact", head: true }).eq("user_id", u.user.id).eq("status", "rejected"),
         supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
-        supabase.from("pan_searches").select("*").eq("user_id", u.user.id).order("created_at", { ascending: false }).limit(5),
       ]);
       setStats({ success: succ ?? 0, rejected: rej ?? 0, balance: Number(w?.balance ?? 0) });
-      setActivity(act ?? []);
       setLoading(false);
     })();
+
   }, []);
 
   // Notification banner: fetch + realtime + 1s delayed popup
@@ -128,50 +175,18 @@ function Home() {
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-slate-900">Today Activity</h2>
-          <span className="text-xs text-slate-500">Latest 5</span>
+          <h2 className="font-bold text-slate-900">Quick Link</h2>
+          <span className="text-xs text-slate-500">Tap to open</span>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-slate-500 text-left">
-                <th className="py-2 pr-4 font-semibold">#</th>
-                <th className="py-2 pr-4 font-semibold">Customer Name</th>
-                <th className="py-2 pr-4 font-semibold">Client Txn ID</th>
-                <th className="py-2 pr-4 font-semibold">Amount</th>
-                <th className="py-2 pr-4 font-semibold">Status</th>
-                <th className="py-2 pr-4 font-semibold">Date</th>
-              </tr>
-            </thead>
-            <tbody className="border-t border-slate-100">
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b border-slate-50">
-                    {Array.from({ length: 6 }).map((__, j) => (
-                      <td key={j} className="py-3 pr-4"><Skeleton className="h-4 w-full" /></td>
-                    ))}
-                  </tr>
-                ))
-              ) : activity.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">No activity yet</td>
-                </tr>
-              ) : activity.map((r, i) => (
-                <tr key={r.id} className="border-b border-slate-50 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}>
-                  <td className="py-3 pr-4">{i + 1}</td>
-                  <td className="py-3 pr-4">{r.customer_name ?? "—"}</td>
-                  <td className="py-3 pr-4 font-mono text-xs">{r.client_txn_id ?? "—"}</td>
-                  <td className="py-3 pr-4">₹ {Number(r.amount ?? 0).toFixed(2)}</td>
-                  <td className="py-3 pr-4"><StatusPill status={r.status} /></td>
-                  <td className="py-3 pr-4 text-slate-500">{new Date(r.created_at).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {QUICK_LINKS.map((q, i) => (
+            <QuickCard key={q.label} {...q} delay={i * 70} />
+          ))}
         </div>
       </div>
+
 
       {(showNotif || closingNotif) && notif?.banner && !notif.banner.startsWith("data:") && (
         <div
@@ -235,11 +250,50 @@ function StatCard({ icon, label, value, gradient, delay }: { icon: React.ReactNo
   );
 }
 
-function StatusPill({ status }: { status: string }) {
-  const map: Record<string, string> = {
-    success: "bg-green-100 text-green-700",
-    rejected: "bg-red-100 text-red-700",
-    pending: "bg-amber-100 text-amber-700",
-  };
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${map[status] ?? "bg-slate-100 text-slate-700"}`}>{status}</span>;
+function QuickCard({
+  label,
+  icon: Icon,
+  to,
+  external,
+  gradient,
+  delay,
+}: {
+  label: string;
+  icon: any;
+  to: string;
+  external?: boolean;
+  gradient: string;
+  delay: number;
+}) {
+  const inner = (
+    <div
+      className="group relative rounded-xl p-3 sm:p-4 h-[76px] sm:h-[84px] text-white shadow-md overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl animate-in fade-in slide-in-from-bottom-3"
+      style={{ background: gradient, animationDelay: `${delay}ms`, animationFillMode: "backwards" }}
+    >
+      <div
+        aria-hidden
+        className="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125"
+      />
+      <div className="relative flex items-center gap-2.5 h-full">
+        <div className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center bg-white/20 backdrop-blur-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+          <Icon className="w-5 h-5" />
+        </div>
+        <div className="text-[13px] sm:text-sm font-bold leading-tight">{label}</div>
+      </div>
+    </div>
+  );
+
+  if (external) {
+    return (
+      <a href={to} target="_blank" rel="noopener noreferrer" className="block">
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link to={to} className="block">
+      {inner}
+    </Link>
+  );
 }
+
