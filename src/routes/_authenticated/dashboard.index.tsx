@@ -63,7 +63,6 @@ const QUICK_LINKS: {
 
 function Home() {
   const [stats, setStats] = useState({ success: 0, rejected: 0, balance: 0 });
-  const [activity, setActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [notif, setNotif] = useState<{ enabled: boolean; banner: string; version: number } | null>(null);
   const [showNotif, setShowNotif] = useState(false);
@@ -74,16 +73,15 @@ function Home() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const [{ count: succ }, { count: rej }, { data: w }, { data: act }] = await Promise.all([
+      const [{ count: succ }, { count: rej }, { data: w }] = await Promise.all([
         supabase.from("pan_searches").select("*", { count: "exact", head: true }).eq("user_id", u.user.id).eq("status", "success"),
         supabase.from("pan_searches").select("*", { count: "exact", head: true }).eq("user_id", u.user.id).eq("status", "rejected"),
         supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
-        supabase.from("pan_searches").select("*").eq("user_id", u.user.id).order("created_at", { ascending: false }).limit(5),
       ]);
       setStats({ success: succ ?? 0, rejected: rej ?? 0, balance: Number(w?.balance ?? 0) });
-      setActivity(act ?? []);
       setLoading(false);
     })();
+
   }, []);
 
   // Notification banner: fetch + realtime + 1s delayed popup
