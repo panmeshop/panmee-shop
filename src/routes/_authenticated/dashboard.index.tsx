@@ -50,7 +50,7 @@ const QUICK_LINKS: {
     gradient: G_BRAND,
   },
   { label: "New Pan", icon: FilePlus, to: "https://panmeai.in", external: true, gradient: G_GREEN },
-  { label: "Update Pan", icon: FilePen, to: "https://panmeai.in", external: true, gradient: G_RED },
+  { label: "Update Pan", icon: FilePen, to: "https://panmeai.in", external: true, gradient: G_GREEN },
   {
     label: "GST Create",
     icon: FileSpreadsheet,
