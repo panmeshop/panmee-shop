@@ -46,8 +46,8 @@ export const createTopup = createServerFn({ method: "POST" })
     const { userId, claims } = context as any;
     const email = (claims?.email as string | undefined) ?? "user@example.com";
 
-    const randSix = Math.floor(100000 + Math.random() * 900000);
-    const merchantOrderId = `PANME-${randSix}`;
+    const randTen = Math.floor(1000000000 + Math.random() * 9000000000);
+    const merchantOrderId = `PANME-${randTen}`;
 
     const origin = originFromRequest();
     const successUrl = `${origin}/dashboard/wallet?topup=success&mid=${merchantOrderId}`;
