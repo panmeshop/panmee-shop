@@ -15,7 +15,7 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getNotification } from "@/lib/notification.functions";
+import { getNotification, getPanFinderVisible } from "@/lib/notification.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Home,
