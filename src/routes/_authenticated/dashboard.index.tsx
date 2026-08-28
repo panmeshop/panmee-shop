@@ -181,7 +181,7 @@ function Home() {
           <span className="text-xs text-slate-500">Tap to open</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {QUICK_LINKS.map((q, i) => (
+          {QUICK_LINKS.filter((q) => pfVisible || q.label !== "PANME").map((q, i) => (
             <QuickCard key={q.label} {...q} delay={i * 70} />
           ))}
         </div>
