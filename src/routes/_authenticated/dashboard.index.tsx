@@ -68,6 +68,32 @@ function Home() {
   const [showNotif, setShowNotif] = useState(false);
   const [closingNotif, setClosingNotif] = useState(false);
   const getNotifFn = useServerFn(getNotification);
+  const pfVisibleFn = useServerFn(getPanFinderVisible);
+  const [pfVisible, setPfVisible] = useState(true);
+
+  // PANME quick link visibility (admin controlled, real-time)
+  useEffect(() => {
+    const load = () => {
+      pfVisibleFn()
+        .then((r) => setPfVisible(r.visible !== false))
+        .catch(() => setPfVisible(true));
+    };
+    load();
+    const channel = supabase
+      .channel("home_quicklink_panfinder_visible")
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, (payload: any) => {
+        const key = (payload?.new as any)?.key ?? (payload?.old as any)?.key;
+        if (key === "panfinder_visible" || key === "panfinder_visible_version") load();
+      })
+      .subscribe();
+    const t = setInterval(load, 20000);
+    return () => {
+      clearInterval(t);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   useEffect(() => {
     (async () => {
