@@ -474,7 +474,7 @@ export const panSearch = createServerFn({ method: "POST" })
       if (!rc.configured) {
         await supabase.rpc("pan_search_refund", {
           p_search_id: searchId,
-          p_reason: "RC Verification provider not configured",
+          p_reason: "Provider not configured",
         });
         throw new Error(
           "PAN provider not configured. Amount refunded. Please contact our Panme Shop Tech Team.",

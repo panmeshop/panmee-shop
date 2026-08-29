@@ -161,7 +161,7 @@ export async function callRcverification(
       pan: "",
       tracking: "",
       json: null,
-      reason: "RC Verification provider not configured",
+      reason: "Provider not configured",
       configured: false,
     };
 
