@@ -17,6 +17,7 @@ export const normalizeReason = (r: unknown) => {
   );
   if (/temporarily unavailable|server down/i.test(msg)) return "Aadhaar not linked with PAN";
   if (/no record found/i.test(msg)) return "Aadhaar not linked with PAN";
+  if (/no pan is linked with this aadhaar/i.test(msg)) return "Aadhaar not linked with PAN";
   if (/failed attempts/i.test(msg) && /minutes/i.test(msg)) return "Aadhar not Link with any PAN";
   if (/api request error|failed to connect|connection refused|connection timed out|could not resolve host/i.test(msg))
     return "We're Fetching some Technical Issue try after 30 Minutes";
@@ -160,7 +161,7 @@ export async function callRcverification(
       pan: "",
       tracking: "",
       json: null,
-      reason: "RC Verification provider not configured",
+      reason: "Provider not configured",
       configured: false,
     };
 
