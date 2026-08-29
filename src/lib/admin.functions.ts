@@ -351,7 +351,7 @@ export const adminSetApiRoute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { route: string }) => {
     const r = String(d?.route ?? "").toUpperCase();
-    if (!["A", "B", "C"].includes(r)) throw new Error("invalid_route");
+    if (!["A", "B", "C", "D"].includes(r)) throw new Error("invalid_route");
     return { route: r };
   })
   .handler(async ({ data, context }) => {
