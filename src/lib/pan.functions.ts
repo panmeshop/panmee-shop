@@ -466,6 +466,99 @@ export const panSearch = createServerFn({ method: "POST" })
       };
     }
 
+    // Route D = RC Verification Aadhaar → PAN (unmasked)
+    if (activeRoute === "D") {
+      const { callRcverification } = await import("@/lib/pan-providers.server");
+      const rc = await callRcverification(data.aadhaar, effectiveTxnRef);
+
+      if (!rc.configured) {
+        await supabase.rpc("pan_search_refund", {
+          p_search_id: searchId,
+          p_reason: "RC Verification provider not configured",
+        });
+        throw new Error(
+          "PAN provider not configured. Amount refunded. Please contact our Panme Shop Tech Team.",
+        );
+      }
+
+      if (rc.ok) {
+        const { error: completeErr } = await supabase.rpc("pan_search_complete", {
+          p_search_id: searchId,
+          p_pan: rc.pan,
+          p_tracking: rc.tracking,
+          p_response: rc.json,
+        });
+        if (completeErr) {
+          throw new Error("Search completed but failed to record. Contact support: " + effectiveTxnRef);
+        }
+
+        const successBalance = Number(row.balance ?? 0);
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "debit",
+            amount: Number(srow?.amount ?? 0),
+            balance: successBalance,
+            reference: effectiveTxnRef,
+            note: "PAN Finder search",
+          });
+        } catch {}
+
+        return {
+          ok: true,
+          searchId,
+          txnRef: effectiveTxnRef,
+          balance: successBalance,
+          reused: false,
+          status: "success" as const,
+          pan: rc.pan,
+          tracking: rc.tracking,
+          source: "api" as const,
+        };
+      }
+
+      const rcReason = normalizeReason(rc.reason);
+      const { data: rcRefundData } = await supabase.rpc("pan_search_refund", {
+        p_search_id: searchId,
+        p_reason: rcReason.slice(0, 200),
+      });
+      const rcRefundRow = Array.isArray(rcRefundData) ? rcRefundData[0] : rcRefundData;
+      const rcFinalBalance = Number(rcRefundRow?.balance ?? row.balance ?? 0);
+      if (!rcRefundRow?.already_refunded) {
+        try {
+          const { data: srow } = await supabase
+            .from("pan_searches")
+            .select("amount")
+            .eq("id", searchId)
+            .maybeSingle();
+          const { sendTxNotifyForUserId } = await import("@/lib/tx-notify.server");
+          await sendTxNotifyForUserId({
+            userId: (context as any).userId,
+            kind: "refund",
+            amount: Number(srow?.amount ?? 0),
+            balance: rcFinalBalance,
+            reference: effectiveTxnRef + ":REFUND",
+            note: "PAN Finder refund · " + rcReason.slice(0, 80),
+          });
+        } catch {}
+      }
+      return {
+        ok: false,
+        searchId,
+        txnRef: effectiveTxnRef,
+        balance: rcFinalBalance,
+        reused: false,
+        status: "rejected" as const,
+        message: rcReason.slice(0, 200),
+      };
+    }
+
     if (activeRoute !== "A") {
       await supabase.rpc("pan_search_refund", {
         p_search_id: searchId,

@@ -21,6 +21,7 @@ const ROUTES = [
   { id: "A", name: "Route A", provider: "PanManager API", note: "Live" },
   { id: "B", name: "Route B", provider: "APIZONE Instant PAN Find", note: "Live" },
   { id: "C", name: "Route C", provider: "FinPayUltra Aadhaar to PAN", note: "Live" },
+  { id: "D", name: "Route D", provider: "RC Verification Aadhaar to PAN", note: "Live" },
 ];
 
 function ApiRoutePage() {
