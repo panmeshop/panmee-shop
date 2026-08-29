@@ -148,6 +148,74 @@ export async function callFinpayultra(
   };
 }
 
+/** Route D — RC Verification Aadhaar → PAN (unmasked) */
+export async function callRcverification(
+  aadhaar: string,
+  fallbackTracking: string,
+): Promise<ProviderResult> {
+  const key = process.env.RCVERIFICATION_API_KEY;
+  if (!key)
+    return {
+      ok: false,
+      pan: "",
+      tracking: "",
+      json: null,
+      reason: "RC Verification provider not configured",
+      configured: false,
+    };
+
+  let json: any = null;
+  let statusCode = 0;
+  try {
+    const resp = await fetch(
+      "https://rcverification.carrergram.com/api/v1/aadhaar-to-pan-unmasked.php",
+      {
+        method: "POST",
+        headers: {
+          "x-api-key": key,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ aadhaar_number: aadhaar }),
+      },
+    );
+    statusCode = resp.status;
+    const text = await resp.text();
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = { raw: text };
+    }
+    const panVal = json?.data?.pan_number ?? json?.pan_number;
+    if (resp.ok && json?.success === true && panVal) {
+      return {
+        ok: true,
+        pan: String(panVal),
+        tracking: String(json?.data?.reference_id ?? fallbackTracking),
+        json,
+        reason: "",
+        configured: true,
+      };
+    }
+  } catch (e: any) {
+    json = { error: e?.message ?? "Network error" };
+  }
+
+  return {
+    ok: false,
+    pan: "",
+    tracking: "",
+    json,
+    reason: cleanReason(
+      json?.data?.message ??
+        json?.message ??
+        json?.error ??
+        `Provider returned non-success (HTTP ${statusCode})`,
+    ).slice(0, 200),
+    configured: true,
+  };
+}
+
 /** Records which provider route handled a search (admin History page). */
 export async function recordApiRoute(searchId: string, route: string) {
   try {
