@@ -3,11 +3,11 @@
 // server-function file can be stripped by server-fn splitting.
 import { getRequestHeader } from "@tanstack/react-start/server";
 
-export const AUTOUPI_BASE = "https://autoupi.lovable.app";
+export const AUTOUPI_BASE = "https://www.autoupi.shop";
 export const PM_BASE = "https://www.panmanagerai.in";
 
-// Active payment gateway. Switch back to "autoupi" to restore the old provider.
-export const ACTIVE_GATEWAY: "panmanager" | "autoupi" = "panmanager";
+// Active payment gateway. Switch to "panmanager" to use the other provider.
+export const ACTIVE_GATEWAY: "panmanager" | "autoupi" = "autoupi";
 
 export function pmHeaders() {
   const key = process.env.PANMANAGER_API_KEY;
