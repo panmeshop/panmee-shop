@@ -235,8 +235,12 @@ function WalletPage() {
         )}
       </div>
 
-      {/* Scrollable history */}
+      {/* Scrollable content */}
       <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pb-8">
+        <div className="mb-6">
+          <AddMoneyPanel onPaid={load} />
+        </div>
+
         {pending.length > 0 && (
           <div className="mb-6">
             <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
