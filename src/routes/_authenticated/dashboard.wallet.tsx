@@ -228,13 +228,9 @@ function WalletPage() {
               <IndianRupee className="w-6 h-6 sm:w-7 sm:h-7" />
               <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
             </div>
-            <button
-              onClick={() => setOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer transition-transform hover:scale-105"
-              style={{ color: BRAND }}
-            >
-              <Plus className="w-4 h-4" /> Add Money
-            </button>
+            <div className="mt-2 text-[11px] opacity-80 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5" /> Add money instantly with UPI QR below
+            </div>
           </div>
         )}
       </div>
