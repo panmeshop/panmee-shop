@@ -206,6 +206,8 @@ export const createTopup = createServerFn({ method: "POST" })
       paymentUrl: body.payment_url as string,
       payableAmount: Number(body.payable_amount ?? data.amount),
       expiresAt: body.expires_at as string | undefined,
+      upiUri: (body.upi_uri ?? null) as string | null,
+      qrBase64: (body.qr_base64 ?? null) as string | null,
     };
   });
 
