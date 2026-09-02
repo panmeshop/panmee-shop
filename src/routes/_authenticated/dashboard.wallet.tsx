@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Plus,
-  X,
   IndianRupee,
   CheckCircle2,
   XCircle,
@@ -13,6 +12,8 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   RotateCcw,
+  QrCode,
+  Zap,
 } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
