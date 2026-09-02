@@ -59,7 +59,6 @@ function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Topup[]>([]);
   const [txns, setTxns] = useState<Txn[]>([]);
-  const [open, setOpen] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
@@ -270,7 +269,6 @@ function WalletPage() {
         )}
       </div>
 
-      {open && <AddMoneyModal onClose={() => setOpen(false)} onPaid={load} />}
     </div>
   );
 }
