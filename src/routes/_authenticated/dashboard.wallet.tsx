@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Plus,
-  X,
   IndianRupee,
   CheckCircle2,
   XCircle,
@@ -13,6 +12,8 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   RotateCcw,
+  QrCode,
+  Zap,
 } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,7 +59,6 @@ function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Topup[]>([]);
   const [txns, setTxns] = useState<Txn[]>([]);
-  const [open, setOpen] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
@@ -227,19 +227,19 @@ function WalletPage() {
               <IndianRupee className="w-6 h-6 sm:w-7 sm:h-7" />
               <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
             </div>
-            <button
-              onClick={() => setOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg font-bold cursor-pointer transition-transform hover:scale-105"
-              style={{ color: BRAND }}
-            >
-              <Plus className="w-4 h-4" /> Add Money
-            </button>
+            <div className="mt-2 text-[11px] opacity-80 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5" /> Add money instantly with UPI QR below
+            </div>
           </div>
         )}
       </div>
 
-      {/* Scrollable history */}
+      {/* Scrollable content */}
       <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pb-8">
+        <div className="mb-6">
+          <AddMoneyPanel onPaid={load} />
+        </div>
+
         {pending.length > 0 && (
           <div className="mb-6">
             <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
@@ -269,7 +269,6 @@ function WalletPage() {
         )}
       </div>
 
-      {open && <AddMoneyModal onClose={() => setOpen(false)} onPaid={load} />}
     </div>
   );
 }
@@ -341,13 +340,23 @@ function TxnRow({ tx }: { tx: Txn }) {
   );
 }
 
-function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () => void }) {
+function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [minAmt, setMinAmt] = useState<number>(1);
+  const [order, setOrder] = useState<{
+    merchantOrderId: string;
+    payableAmount: number;
+    qrBase64: string | null;
+    upiUri: string | null;
+    paymentUrl: string;
+  } | null>(null);
+  const [checking, setChecking] = useState(false);
   const allPresets = [100, 300, 500, 1000];
   const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
+  const runVerify = useServerFn(verifyTopup);
+  const settledRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -365,7 +374,42 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
     };
   }, []);
 
-  const add = async () => {
+  // Poll the gateway while a QR is on screen so the wallet settles on its own.
+  useEffect(() => {
+    if (!order) return;
+    settledRef.current = false;
+    const tick = async () => {
+      if (settledRef.current) return;
+      try {
+        const res: any = await runVerify({
+          data: { merchantOrderId: order.merchantOrderId },
+        });
+        const st = String(res?.status ?? "pending");
+        if (st === "paid") {
+          settledRef.current = true;
+          setOrder(null);
+          setAmount("");
+          onPaid();
+          swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
+        } else if (st === "failed" || st === "expired") {
+          settledRef.current = true;
+          setOrder(null);
+          onPaid();
+          swalError(
+            st === "expired"
+              ? "Payment session expired. Please create a new order."
+              : "Payment failed. Please try again.",
+          );
+        }
+      } catch {
+        /* keep polling */
+      }
+    };
+    const id = setInterval(tick, 4000);
+    return () => clearInterval(id);
+  }, [order?.merchantOrderId]);
+
+  const createOrder = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
     if (amt < minAmt) return swalError(`Minimum top-up is ₹${minAmt}`);
@@ -373,96 +417,214 @@ function AddMoneyModal({ onClose, onPaid }: { onClose: () => void; onPaid: () =>
     setLoading(true);
     try {
       const res: any = await runCreate({ data: { amount: amt } });
-      if (res?.paymentUrl) {
-        window.location.href = res.paymentUrl;
-      } else {
-        throw new Error("No payment URL returned");
-      }
+      if (!res?.merchantOrderId) throw new Error("Could not create payment order");
+      setOrder({
+        merchantOrderId: res.merchantOrderId,
+        payableAmount: Number(res.payableAmount ?? amt),
+        qrBase64: res.qrBase64 ?? null,
+        upiUri: res.upiUri ?? null,
+        paymentUrl: res.paymentUrl,
+      });
+      onPaid();
     } catch (e: any) {
       const msg = String(e?.message ?? "Failed to start payment");
       const m = msg.match(/min_topup_(\d+(?:\.\d+)?)/);
       swalError(m ? `Minimum top-up is ₹${m[1]}` : msg);
+    } finally {
       setLoading(false);
     }
   };
 
+  const checkNow = async () => {
+    if (!order) return;
+    setChecking(true);
+    try {
+      const res: any = await runVerify({ data: { merchantOrderId: order.merchantOrderId } });
+      const st = String(res?.status ?? "pending");
+      if (st === "paid") {
+        settledRef.current = true;
+        setOrder(null);
+        setAmount("");
+        onPaid();
+        swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
+      } else if (st === "failed" || st === "expired") {
+        settledRef.current = true;
+        setOrder(null);
+        onPaid();
+        swalError(
+          st === "expired"
+            ? "Payment session expired. Please create a new order."
+            : "Payment failed. Please try again.",
+        );
+      } else {
+        swalInfo("Payment not received yet. Please complete the UPI payment.");
+      }
+    } catch (e: any) {
+      swalError(e?.message ?? "Could not check payment");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-md p-4 animate-in fade-in duration-200">
+    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
       <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
-        style={{ background: "linear-gradient(180deg, #ffffff 0%, #f4f8f6 100%)" }}
+        className="px-4 sm:px-5 py-3 flex items-center justify-between text-white"
+        style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 70%)` }}
       >
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center cursor-pointer"
-        >
-          <X className="w-5 h-5 text-slate-600" />
-        </button>
-        <div className="p-5">
-          <h3 className="text-xl font-extrabold text-slate-900 mb-4">Add Money</h3>
-
-          <div className="grid grid-cols-2 gap-3 mb-4 items-center">
-            {presets.map((p) => {
-              const selected = Number(amount) === p;
-              return (
-                <button
-                  key={p}
-                  onClick={() => setAmount(String(p))}
-                  className={`rounded-lg font-bold border-2 transition-all cursor-pointer ${
-                    selected ? "text-white h-10 shadow-md scale-[0.97]" : "text-slate-700 bg-white h-12"
-                  }`}
-                  style={
-                    selected
-                      ? { background: BRAND, borderColor: BRAND }
-                      : { borderColor: "#d6ece4" }
-                  }
-                >
-                  ₹ {p}
-                </button>
-              );
-            })}
+        <div>
+          <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Wallet Balance
           </div>
+          <div className="text-[11px] opacity-80">Secure UPI Payment · QR on this page</div>
+        </div>
+        <QrCode className="w-6 h-6 opacity-90" />
+      </div>
 
-          <label className="text-xs font-semibold text-slate-700">
-            Custom amount <span className="text-slate-400 font-normal">(min ₹{minAmt})</span>
+      <div className="p-4 sm:p-5 grid gap-5 md:grid-cols-2">
+        {/* Left: amount */}
+        <div>
+          <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+            Enter Amount <span className="text-slate-400 font-normal normal-case">(min ₹{minAmt})</span>
           </label>
-          <div className="relative mt-1.5 mb-5">
+          <div className="relative mt-2">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₹</span>
             <input
               type="text"
               inputMode="numeric"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-              placeholder={`Enter amount (min ₹${minAmt})`}
-              className="w-full h-12 pl-8 pr-3 rounded-lg border border-slate-300 outline-none focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20"
+              placeholder={`Minimum ₹${minAmt}`}
+              disabled={!!order}
+              className="w-full h-11 pl-8 pr-3 rounded-lg border border-slate-300 outline-none focus:border-[var(--b)] focus:ring-2 focus:ring-[var(--b)]/20 disabled:bg-slate-100"
               style={{ ["--b" as any]: BRAND }}
             />
           </div>
 
-          <button
-            onClick={add}
-            disabled={loading || !amount}
-            className="w-full h-14 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-            style={{ background: BRAND }}
-          >
-            {loading ? (
-              "OPENING…"
-            ) : (
-              <>
-                <span className="text-base font-extrabold tracking-wide">PAY</span>
-                <div className="flex items-center gap-1.5">
-                  {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
-                    <div
-                      key={i}
-                      className="w-6 h-6 rounded-full bg-white border border-white/30 flex items-center justify-center shadow-sm"
-                    >
-                      <img src={src} alt="UPI app" className="w-4 h-4 object-contain" />
-                    </div>
-                  ))}
+          <div className="grid grid-cols-4 gap-2 mt-3">
+            {presets.map((p) => {
+              const selected = Number(amount) === p;
+              return (
+                <button
+                  key={p}
+                  onClick={() => setAmount(String(p))}
+                  disabled={!!order}
+                  className={`h-9 rounded-lg text-xs font-bold border-2 transition-all cursor-pointer disabled:opacity-50 ${
+                    selected ? "text-white shadow-md scale-[0.97]" : "text-slate-700 bg-white"
+                  }`}
+                  style={
+                    selected ? { background: BRAND, borderColor: BRAND } : { borderColor: "#d6ece4" }
+                  }
+                >
+                  ₹{p}
+                </button>
+              );
+            })}
+          </div>
+
+          {!order ? (
+            <button
+              onClick={createOrder}
+              disabled={loading || !amount}
+              className="mt-4 w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              style={{ background: BRAND }}
+            >
+              {loading ? (
+                "CREATING…"
+              ) : (
+                <>
+                  <Zap className="w-4 h-4" /> Create Payment Order
+                </>
+              )}
+            </button>
+          ) : (
+            <div className="mt-4 space-y-2">
+              {order.upiUri && (
+                <a
+                  href={order.upiUri}
+                  className="w-full h-12 rounded-lg font-bold text-white cursor-pointer flex items-center justify-center gap-2 md:hidden"
+                  style={{ background: BRAND }}
+                >
+                  <span>PAY ₹{order.payableAmount.toFixed(2)}</span>
+                  <div className="flex items-center gap-1.5">
+                    {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
+                      <div
+                        key={i}
+                        className="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm"
+                      >
+                        <img src={src} alt="UPI app" className="w-3.5 h-3.5 object-contain" />
+                      </div>
+                    ))}
+                  </div>
+                </a>
+              )}
+              <button
+                onClick={checkNow}
+                disabled={checking}
+                className="w-full h-11 rounded-lg font-bold border-2 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+                style={{ borderColor: BRAND, color: BRAND }}
+              >
+                <RotateCcw className={`w-4 h-4 ${checking ? "animate-spin" : ""}`} />
+                {checking ? "Checking…" : "I have paid — Check status"}
+              </button>
+              <button
+                onClick={() => {
+                  setOrder(null);
+                  onPaid();
+                }}
+                className="w-full h-9 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          <p className="mt-3 text-[11px] text-slate-500">
+            <b className="text-slate-700">Note:</b> Minimum wallet recharge amount is ₹{minAmt}. Wallet
+            updates automatically after payment.
+          </p>
+        </div>
+
+        {/* Right: QR */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
+          {order ? (
+            <>
+              {order.qrBase64 ? (
+                <img
+                  src={order.qrBase64}
+                  alt="UPI payment QR code"
+                  className="w-40 h-40 sm:w-44 sm:h-44 rounded-lg bg-white p-2 border border-slate-200"
+                />
+              ) : (
+                <a
+                  href={order.paymentUrl}
+                  className="text-sm font-semibold underline"
+                  style={{ color: BRAND }}
+                >
+                  Open payment page
+                </a>
+              )}
+              <div className="mt-3 text-center">
+                <div className="text-sm font-extrabold text-slate-900">
+                  Pay ₹{order.payableAmount.toFixed(2)}
                 </div>
-              </>
-            )}
-          </button>
+                <div className="text-[11px] text-slate-500">
+                  Scan with any UPI app · waiting for payment
+                </div>
+                <div className="mt-1 text-[10px] font-mono text-slate-400">
+                  {order.merchantOrderId}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <QrCode className="w-16 h-16 text-slate-300" />
+              <div className="mt-2 text-sm font-bold text-slate-700">Payment QR</div>
+              <div className="text-[11px] text-slate-500 text-center">
+                Create order to generate QR code
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
