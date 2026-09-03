@@ -363,36 +363,8 @@ function AddMoneyPanel({
     }
   };
 
-  const checkNow = async () => {
-    if (!order) return;
-    setChecking(true);
-    try {
-      const res: any = await runVerify({ data: { merchantOrderId: order.merchantOrderId } });
-      const st = String(res?.status ?? "pending");
-      if (st === "paid") {
-        settledRef.current = true;
-        setOrder(null);
-        setAmount("");
-        onPaid();
-        swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
-      } else if (st === "failed" || st === "expired") {
-        settledRef.current = true;
-        setOrder(null);
-        onPaid();
-        swalError(
-          st === "expired"
-            ? "Payment session expired. Please create a new order."
-            : "Payment failed. Please try again.",
-        );
-      } else {
-        swalInfo("Payment not received yet. Please complete the UPI payment.");
-      }
-    } catch (e: any) {
-      swalError(e?.message ?? "Could not check payment");
-    } finally {
-      setChecking(false);
-    }
-  };
+
+
 
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
