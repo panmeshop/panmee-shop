@@ -401,13 +401,21 @@ function AddMoneyPanel({
         style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 70%)` }}
       >
         <div>
-          <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Add Wallet Balance
+          <div className="text-[10px] uppercase tracking-wider opacity-80">Available Balance</div>
+          <div className="mt-0.5 flex items-center gap-1.5">
+            <IndianRupee className="w-5 h-5 sm:w-6 sm:h-6" />
+            {balanceLoading ? (
+              <Skeleton className="h-7 w-24 rounded-md bg-white/25" />
+            ) : (
+              <span className="text-2xl sm:text-3xl font-extrabold leading-none">
+                {balance.toFixed(2)}
+              </span>
+            )}
           </div>
-          <div className="text-[11px] opacity-80">Secure UPI Payment · QR on this page</div>
         </div>
         <QrCode className="w-6 h-6 opacity-90" />
       </div>
+
 
       <div className="p-4 sm:p-5 grid gap-5 md:grid-cols-2">
         {/* Left: amount */}
