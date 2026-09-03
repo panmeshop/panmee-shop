@@ -2,25 +2,10 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Plus,
-  IndianRupee,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  ExternalLink,
-  ArrowDownCircle,
-  ArrowUpCircle,
-  RotateCcw,
-  QrCode,
-  Zap,
-} from "lucide-react";
+import { IndianRupee, Clock, ExternalLink, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
-import phonepeLogo from "@/assets/upi/phonepe.svg";
-import gpayLogo from "@/assets/upi/gpay.svg";
-import paytmLogo from "@/assets/upi/paytm.svg";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -58,7 +43,6 @@ function WalletPage() {
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Topup[]>([]);
-  const [txns, setTxns] = useState<Txn[]>([]);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
@@ -73,7 +57,7 @@ function WalletPage() {
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
-    const [walletRes, topupsRes, txnRes] = await Promise.all([
+    const [walletRes, topupsRes] = await Promise.all([
       supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
       supabase
         .from("wallet_topups")
@@ -82,16 +66,9 @@ function WalletPage() {
         .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(10),
-      supabase
-        .from("wallet_transactions")
-        .select("id, type, amount, status, note, created_at")
-        .eq("user_id", u.user.id)
-        .order("created_at", { ascending: false })
-        .limit(50),
     ]);
     setBalance(Number(walletRes.data?.balance ?? 0));
     const rows = (topupsRes.data ?? []) as Topup[];
-    setTxns((txnRes.data ?? []) as Txn[]);
     setLoading(false);
 
     // Only show a top-up as "pending" if the gateway still says pending.
@@ -211,67 +188,27 @@ function WalletPage() {
   }, [search.mid]);
 
   return (
-    <div className="flex flex-col h-full max-w-5xl mx-auto w-full">
-      {/* Sticky header area: title + banner */}
-      <div className="px-4 sm:px-6 md:px-8 pt-4 sm:pt-6 pb-4 shrink-0 bg-gradient-to-b from-slate-50 to-transparent">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 sm:mb-4">Wallet</h1>
-        {loading ? (
-          <Skeleton className="h-40 rounded-2xl" />
-        ) : (
-          <div
-            className="rounded-2xl p-4 sm:p-6 text-white shadow-lg relative overflow-hidden"
-            style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 60%, #126a54 100%)` }}
-          >
-            <div className="text-xs uppercase tracking-wider opacity-80">Available Balance</div>
-            <div className="mt-1 flex items-center gap-2">
-              <IndianRupee className="w-6 h-6 sm:w-7 sm:h-7" />
-              <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold">{balance.toFixed(2)}</span>
-            </div>
-            <div className="mt-2 text-[11px] opacity-80 flex items-center gap-1.5">
-              <Plus className="w-3.5 h-3.5" /> Add money instantly with UPI QR below
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 md:px-8 pt-4 sm:pt-6 pb-8">
+      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 sm:mb-4">Wallet</h1>
 
-      {/* Scrollable content */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pb-8">
-        <div className="mb-6">
-          <AddMoneyPanel onPaid={load} />
-        </div>
+      <AddMoneyPanel onPaid={load} balance={balance} balanceLoading={loading} />
 
-        {pending.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
-              Pending Payments
-            </h2>
-            <div className="bg-amber-50 rounded-xl border border-amber-200 divide-y divide-amber-100">
-              {pending.map((t) => (
-                <PendingRow key={t.id} t={t} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        <h2 className="text-lg font-bold text-slate-900 mb-3 sticky top-0 bg-white/80 backdrop-blur py-2 -mx-2 px-2 z-10">
-          Transaction History
-        </h2>
-        {txns.length === 0 ? (
-          <div className="text-sm text-slate-500 bg-white rounded-xl border border-slate-200 p-4">
-            No transactions yet.
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-            {txns.map((tx) => (
-              <TxnRow key={tx.id} tx={tx} />
+      {pending.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
+            Pending Payments
+          </h2>
+          <div className="bg-amber-50 rounded-xl border border-amber-200 divide-y divide-amber-100">
+            {pending.map((t) => (
+              <PendingRow key={t.id} t={t} />
             ))}
           </div>
-        )}
-      </div>
-
+        </div>
+      )}
     </div>
   );
 }
+
 
 function PendingRow({ t }: { t: Topup }) {
   return (
@@ -299,48 +236,16 @@ function PendingRow({ t }: { t: Topup }) {
   );
 }
 
-function describeTxn(tx: Txn) {
-  const t = tx.type.toLowerCase();
-  if (t.includes("topup") || t === "credit") {
-    return { label: "Wallet Top-up", reason: tx.note ?? "Money added to wallet", sign: "+", color: "text-emerald-600", Icon: ArrowDownCircle };
-  }
-  if (t.includes("refund")) {
-    return { label: "Refund", reason: tx.note ?? "Search refunded — no data found", sign: "+", color: "text-blue-600", Icon: RotateCcw };
-  }
-  if (t.includes("debit") || t.includes("search")) {
-    return { label: "PAN Search", reason: tx.note ?? "Aadhaar/PAN search charge", sign: "−", color: "text-red-600", Icon: ArrowUpCircle };
-  }
-  return { label: tx.type, reason: tx.note ?? "—", sign: "", color: "text-slate-600", Icon: CheckCircle2 };
-}
+function AddMoneyPanel({
+  onPaid,
+  balance,
+  balanceLoading,
+}: {
+  onPaid: () => void;
+  balance: number;
+  balanceLoading: boolean;
+}) {
 
-function TxnRow({ tx }: { tx: Txn }) {
-  const { label, reason, sign, color, Icon } = describeTxn(tx);
-  const date = new Date(tx.created_at);
-  return (
-    <div className="flex items-center justify-between p-4">
-      <div className="flex items-center gap-3 min-w-0">
-        <Icon className={`w-5 h-5 shrink-0 ${color}`} />
-        <div className="min-w-0">
-          <div className="font-semibold text-slate-900 truncate">{label}</div>
-          <div className="text-xs text-slate-500 truncate">{reason}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            {date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-          </div>
-        </div>
-      </div>
-      <div className="text-right shrink-0 ml-3">
-        <div className={`font-extrabold ${color}`}>
-          {sign}₹{Number(tx.amount).toFixed(2)}
-        </div>
-        {(tx.status === "pending" || tx.status === "failed") && (
-          <div className="text-[10px] uppercase font-bold text-slate-400">{tx.status}</div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [minAmt, setMinAmt] = useState<number>(1);
@@ -351,7 +256,6 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
     upiUri: string | null;
     paymentUrl: string;
   } | null>(null);
-  const [checking, setChecking] = useState(false);
   const allPresets = [100, 300, 500, 1000];
   const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
@@ -405,8 +309,10 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
         /* keep polling */
       }
     };
-    const id = setInterval(tick, 4000);
+    tick();
+    const id = setInterval(tick, 2000);
     return () => clearInterval(id);
+
   }, [order?.merchantOrderId]);
 
   const createOrder = async () => {
@@ -435,36 +341,8 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
     }
   };
 
-  const checkNow = async () => {
-    if (!order) return;
-    setChecking(true);
-    try {
-      const res: any = await runVerify({ data: { merchantOrderId: order.merchantOrderId } });
-      const st = String(res?.status ?? "pending");
-      if (st === "paid") {
-        settledRef.current = true;
-        setOrder(null);
-        setAmount("");
-        onPaid();
-        swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
-      } else if (st === "failed" || st === "expired") {
-        settledRef.current = true;
-        setOrder(null);
-        onPaid();
-        swalError(
-          st === "expired"
-            ? "Payment session expired. Please create a new order."
-            : "Payment failed. Please try again.",
-        );
-      } else {
-        swalInfo("Payment not received yet. Please complete the UPI payment.");
-      }
-    } catch (e: any) {
-      swalError(e?.message ?? "Could not check payment");
-    } finally {
-      setChecking(false);
-    }
-  };
+
+
 
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -473,13 +351,21 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
         style={{ background: `linear-gradient(135deg, #0d4a3c 0%, ${BRAND} 70%)` }}
       >
         <div>
-          <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Add Wallet Balance
+          <div className="text-[10px] uppercase tracking-wider opacity-80">Available Balance</div>
+          <div className="mt-0.5 flex items-center gap-1.5">
+            <IndianRupee className="w-5 h-5 sm:w-6 sm:h-6" />
+            {balanceLoading ? (
+              <Skeleton className="h-7 w-24 rounded-md bg-white/25" />
+            ) : (
+              <span className="text-2xl sm:text-3xl font-extrabold leading-none">
+                {balance.toFixed(2)}
+              </span>
+            )}
           </div>
-          <div className="text-[11px] opacity-80">Secure UPI Payment · QR on this page</div>
         </div>
         <QrCode className="w-6 h-6 opacity-90" />
       </div>
+
 
       <div className="p-4 sm:p-5 grid gap-5 md:grid-cols-2">
         {/* Left: amount */}
@@ -538,35 +424,7 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
               )}
             </button>
           ) : (
-            <div className="mt-4 space-y-2">
-              {order.upiUri && (
-                <a
-                  href={order.upiUri}
-                  className="w-full h-12 rounded-lg font-bold text-white cursor-pointer flex items-center justify-center gap-2 md:hidden"
-                  style={{ background: BRAND }}
-                >
-                  <span>PAY ₹{order.payableAmount.toFixed(2)}</span>
-                  <div className="flex items-center gap-1.5">
-                    {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
-                      <div
-                        key={i}
-                        className="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm"
-                      >
-                        <img src={src} alt="UPI app" className="w-3.5 h-3.5 object-contain" />
-                      </div>
-                    ))}
-                  </div>
-                </a>
-              )}
-              <button
-                onClick={checkNow}
-                disabled={checking}
-                className="w-full h-11 rounded-lg font-bold border-2 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
-                style={{ borderColor: BRAND, color: BRAND }}
-              >
-                <RotateCcw className={`w-4 h-4 ${checking ? "animate-spin" : ""}`} />
-                {checking ? "Checking…" : "I have paid — Check status"}
-              </button>
+            <div className="mt-4">
               <button
                 onClick={() => {
                   setOrder(null);
@@ -578,12 +436,8 @@ function AddMoneyPanel({ onPaid }: { onPaid: () => void }) {
               </button>
             </div>
           )}
-
-          <p className="mt-3 text-[11px] text-slate-500">
-            <b className="text-slate-700">Note:</b> Minimum wallet recharge amount is ₹{minAmt}. Wallet
-            updates automatically after payment.
-          </p>
         </div>
+
 
         {/* Right: QR */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">

@@ -65,6 +65,8 @@ function DashboardLayout() {
   const nav = [
     { to: "/dashboard", label: "Home", icon: LayoutGrid, exact: true, mobileHidden: true },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
+    { to: "/dashboard/transactions", label: "History", icon: History },
+
     ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
     { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText },
     { to: "https://www.panmeai.in/dashboard/gst", label: "GST Create", icon: FileSpreadsheet, external: true, badge: "New", glow: true },
