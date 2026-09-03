@@ -448,35 +448,7 @@ function AddMoneyPanel({
               )}
             </button>
           ) : (
-            <div className="mt-4 space-y-2">
-              {order.upiUri && (
-                <a
-                  href={order.upiUri}
-                  className="w-full h-12 rounded-lg font-bold text-white cursor-pointer flex items-center justify-center gap-2 md:hidden"
-                  style={{ background: BRAND }}
-                >
-                  <span>PAY ₹{order.payableAmount.toFixed(2)}</span>
-                  <div className="flex items-center gap-1.5">
-                    {[phonepeLogo, gpayLogo, paytmLogo].map((src, i) => (
-                      <div
-                        key={i}
-                        className="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm"
-                      >
-                        <img src={src} alt="UPI app" className="w-3.5 h-3.5 object-contain" />
-                      </div>
-                    ))}
-                  </div>
-                </a>
-              )}
-              <button
-                onClick={checkNow}
-                disabled={checking}
-                className="w-full h-11 rounded-lg font-bold border-2 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
-                style={{ borderColor: BRAND, color: BRAND }}
-              >
-                <RotateCcw className={`w-4 h-4 ${checking ? "animate-spin" : ""}`} />
-                {checking ? "Checking…" : "I have paid — Check status"}
-              </button>
+            <div className="mt-4">
               <button
                 onClick={() => {
                   setOrder(null);
@@ -488,12 +460,8 @@ function AddMoneyPanel({
               </button>
             </div>
           )}
-
-          <p className="mt-3 text-[11px] text-slate-500">
-            <b className="text-slate-700">Note:</b> Minimum wallet recharge amount is ₹{minAmt}. Wallet
-            updates automatically after payment.
-          </p>
         </div>
+
 
         {/* Right: QR */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
