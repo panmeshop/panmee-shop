@@ -2,25 +2,10 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Plus,
-  IndianRupee,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  ExternalLink,
-  ArrowDownCircle,
-  ArrowUpCircle,
-  RotateCcw,
-  QrCode,
-  Zap,
-} from "lucide-react";
+import { IndianRupee, Clock, ExternalLink, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
-import phonepeLogo from "@/assets/upi/phonepe.svg";
-import gpayLogo from "@/assets/upi/gpay.svg";
-import paytmLogo from "@/assets/upi/paytm.svg";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -58,7 +43,6 @@ function WalletPage() {
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Topup[]>([]);
-  const [txns, setTxns] = useState<Txn[]>([]);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
@@ -73,7 +57,7 @@ function WalletPage() {
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
-    const [walletRes, topupsRes, txnRes] = await Promise.all([
+    const [walletRes, topupsRes] = await Promise.all([
       supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
       supabase
         .from("wallet_topups")
@@ -82,16 +66,9 @@ function WalletPage() {
         .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(10),
-      supabase
-        .from("wallet_transactions")
-        .select("id, type, amount, status, note, created_at")
-        .eq("user_id", u.user.id)
-        .order("created_at", { ascending: false })
-        .limit(50),
     ]);
     setBalance(Number(walletRes.data?.balance ?? 0));
     const rows = (topupsRes.data ?? []) as Topup[];
-    setTxns((txnRes.data ?? []) as Txn[]);
     setLoading(false);
 
     // Only show a top-up as "pending" if the gateway still says pending.
@@ -279,7 +256,6 @@ function AddMoneyPanel({
     upiUri: string | null;
     paymentUrl: string;
   } | null>(null);
-  const [creatingQr, setCreatingQr] = useState(false);
   const allPresets = [100, 300, 500, 1000];
   const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
