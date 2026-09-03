@@ -333,8 +333,10 @@ function AddMoneyPanel({
         /* keep polling */
       }
     };
-    const id = setInterval(tick, 4000);
+    tick();
+    const id = setInterval(tick, 2000);
     return () => clearInterval(id);
+
   }, [order?.merchantOrderId]);
 
   const createOrder = async () => {
