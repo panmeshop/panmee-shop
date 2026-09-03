@@ -279,7 +279,7 @@ function AddMoneyPanel({
     upiUri: string | null;
     paymentUrl: string;
   } | null>(null);
-  const [checking, setChecking] = useState(false);
+  const [creatingQr, setCreatingQr] = useState(false);
   const allPresets = [100, 300, 500, 1000];
   const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
