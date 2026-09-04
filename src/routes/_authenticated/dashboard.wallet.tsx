@@ -42,7 +42,7 @@ function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState<Topup[]>([]);
+  const [hasPending, setHasPending] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
