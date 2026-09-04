@@ -2,7 +2,7 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { IndianRupee, Clock, ExternalLink, QrCode, Zap } from "lucide-react";
+import { IndianRupee, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
@@ -42,7 +42,7 @@ function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState<Topup[]>([]);
+  const [hasPending, setHasPending] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
   const lastPopupRef = useRef<number>(0);
@@ -71,26 +71,21 @@ function WalletPage() {
     const rows = (topupsRes.data ?? []) as Topup[];
     setLoading(false);
 
-    // Only show a top-up as "pending" if the gateway still says pending.
-    // Anything already paid / failed / expired is resolved and hidden.
-    const stillPending: Topup[] = [];
+    // Silently settle any still-pending top-up with the gateway (no UI list).
+    let anyPending = false;
     await Promise.all(
       rows.map(async (r) => {
         try {
           const res: any = await runVerify({
             data: { merchantOrderId: r.merchant_order_id },
           });
-          if (!res?.status || res.status === "pending") stillPending.push(r);
+          if (!res?.status || res.status === "pending") anyPending = true;
         } catch {
-          stillPending.push(r);
+          anyPending = true;
         }
       }),
     );
-    setPending(
-      stillPending.sort(
-        (a, b) => +new Date(b.created_at) - +new Date(a.created_at),
-      ),
-    );
+    setHasPending(anyPending);
   };
 
   useEffect(() => {
@@ -154,10 +149,10 @@ function WalletPage() {
   // Fallback: while a top-up is pending, keep polling so the wallet updates
   // without any manual refresh even if realtime is unavailable.
   useEffect(() => {
-    if (pending.length === 0) return;
+    if (!hasPending) return;
     const id = setInterval(() => load(), 5000);
     return () => clearInterval(id);
-  }, [pending.length]);
+  }, [hasPending]);
 
 
   useEffect(() => {
@@ -192,46 +187,6 @@ function WalletPage() {
       <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 sm:mb-4">Wallet</h1>
 
       <AddMoneyPanel onPaid={load} balance={balance} balanceLoading={loading} />
-
-      {pending.length > 0 && (
-        <div className="mt-6">
-          <h2 className="text-sm font-bold text-amber-700 mb-2 uppercase tracking-wide">
-            Pending Payments
-          </h2>
-          <div className="bg-amber-50 rounded-xl border border-amber-200 divide-y divide-amber-100">
-            {pending.map((t) => (
-              <PendingRow key={t.id} t={t} />
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-
-function PendingRow({ t }: { t: Topup }) {
-  return (
-    <div className="flex items-center justify-between p-3">
-      <div className="flex items-center gap-3 min-w-0">
-        <Clock className="w-5 h-5 shrink-0 text-amber-600" />
-        <div className="min-w-0">
-          <div className="font-semibold text-slate-900 truncate">
-            ₹{Number(t.amount).toFixed(2)}
-            <span className="ml-2 text-xs font-bold uppercase text-amber-600">Pending</span>
-          </div>
-          <div className="text-xs text-slate-500 truncate font-mono">{t.merchant_order_id}</div>
-        </div>
-      </div>
-      {t.payment_url && (
-        <a
-          href={t.payment_url}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-white px-3 py-1.5 rounded-md cursor-pointer"
-          style={{ background: BRAND }}
-        >
-          Pay <ExternalLink className="w-3 h-3" />
-        </a>
-      )}
     </div>
   );
 }
