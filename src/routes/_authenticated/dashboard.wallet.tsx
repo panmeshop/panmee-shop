@@ -2,7 +2,7 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { IndianRupee, Clock, ExternalLink, QrCode, Zap } from "lucide-react";
+import { IndianRupee, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
