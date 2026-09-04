@@ -149,10 +149,10 @@ function WalletPage() {
   // Fallback: while a top-up is pending, keep polling so the wallet updates
   // without any manual refresh even if realtime is unavailable.
   useEffect(() => {
-    if (pending.length === 0) return;
+    if (!hasPending) return;
     const id = setInterval(() => load(), 5000);
     return () => clearInterval(id);
-  }, [pending.length]);
+  }, [hasPending]);
 
 
   useEffect(() => {
