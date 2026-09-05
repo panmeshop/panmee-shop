@@ -175,18 +175,25 @@ function WalletPage() {
     (async () => {
       try {
         const res: any = await runVerify({ data: { merchantOrderId: search.mid! } });
+        const mid = search.mid!;
         if (res.status === "paid") {
-          popupOnce(() => swalSuccess(`₹${res.amount} added to your wallet!`));
-
+          payToastOnce(`order:${mid}`, () =>
+            swalSuccess(`₹${res.amount} added to your wallet!`),
+          );
         } else if (res.status === "failed") {
-          await swalError("Payment failed. Please try again.");
+          payToastOnce(`order:${mid}`, () => swalError("Payment failed. Please try again."));
         } else if (res.status === "expired") {
-          await swalError("Payment session expired. Please try again.");
+          payToastOnce(`order:${mid}`, () =>
+            swalError("Payment session expired. Please try again."),
+          );
         } else if (search.topup === "failed") {
-          await swalError("Payment was not completed.");
+          payToastOnce(`order:${mid}`, () => swalError("Payment was not completed."));
         } else {
-          await swalInfo("Payment is being processed. Your wallet will update automatically.");
+          payToastOnce(`order:${mid}`, () =>
+            swalInfo("Payment is being processed. Your wallet will update automatically."),
+          );
         }
+
         load();
       } catch (e: any) {
         swalError(e?.message ?? "Could not verify payment");
