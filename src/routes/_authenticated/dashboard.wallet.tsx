@@ -38,6 +38,23 @@ type Txn = {
   created_at: string;
 };
 
+// Single shared guard so only ONE payment popup (success or failed) is ever
+// shown per top-up, no matter which path detects it (realtime txn insert,
+// QR polling, or the redirect verify).
+let lastPayToastAt = 0;
+const payToastKeys = new Set<string>();
+function payToastOnce(key: string, fn: () => void) {
+  if (payToastKeys.has(key)) return;
+  const now = Date.now();
+  if (now - lastPayToastAt < 20000) {
+    payToastKeys.add(key);
+    return;
+  }
+  payToastKeys.add(key);
+  lastPayToastAt = now;
+  fn();
+}
+
 function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
@@ -45,13 +62,7 @@ function WalletPage() {
   const [hasPending, setHasPending] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
-  const lastPopupRef = useRef<number>(0);
-  const popupOnce = (fn: () => void) => {
-    const now = Date.now();
-    if (now - lastPopupRef.current < 15000) return;
-    lastPopupRef.current = now;
-    fn();
-  };
+
 
 
   const load = async () => {
