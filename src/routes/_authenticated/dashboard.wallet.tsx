@@ -457,9 +457,21 @@ function AddMoneyPanel({
                 <div className="text-sm font-extrabold text-slate-900">
                   Pay ₹{order.payableAmount.toFixed(2)}
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Scan with any UPI app · waiting for payment
+                <div className="text-[11px] text-slate-500">waiting for payment..</div>
+                <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-2.5 py-1 shadow-sm">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ background: secondsLeft > 0 ? BRAND : "#dc2626" }}
+                  />
+                  <span
+                    className="text-[11px] font-bold tabular-nums"
+                    style={{ color: secondsLeft > 0 ? BRAND : "#dc2626" }}
+                  >
+                    {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                    {String(secondsLeft % 60).padStart(2, "0")}
+                  </span>
                 </div>
+
                 <div className="mt-1 text-[10px] font-mono text-slate-400">
                   {order.merchantOrderId}
                 </div>
