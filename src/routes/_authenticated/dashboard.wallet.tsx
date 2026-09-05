@@ -38,6 +38,23 @@ type Txn = {
   created_at: string;
 };
 
+// Single shared guard so only ONE payment popup (success or failed) is ever
+// shown per top-up, no matter which path detects it (realtime txn insert,
+// QR polling, or the redirect verify).
+let lastPayToastAt = 0;
+const payToastKeys = new Set<string>();
+function payToastOnce(key: string, fn: () => void) {
+  if (payToastKeys.has(key)) return;
+  const now = Date.now();
+  if (now - lastPayToastAt < 20000) {
+    payToastKeys.add(key);
+    return;
+  }
+  payToastKeys.add(key);
+  lastPayToastAt = now;
+  fn();
+}
+
 function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
@@ -45,13 +62,7 @@ function WalletPage() {
   const [hasPending, setHasPending] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
-  const lastPopupRef = useRef<number>(0);
-  const popupOnce = (fn: () => void) => {
-    const now = Date.now();
-    if (now - lastPopupRef.current < 15000) return;
-    lastPopupRef.current = now;
-    fn();
-  };
+
 
 
   const load = async () => {
@@ -125,9 +136,10 @@ function WalletPage() {
               const t = String(row.type ?? "").toLowerCase();
               const note = String(row.note ?? "").toLowerCase();
               if ((t.includes("credit") || t.includes("topup")) && note.includes("top-up")) {
-                popupOnce(() =>
+                payToastOnce(`txn:${row.id}`, () =>
                   swalSuccess(`₹${Number(row.amount).toFixed(2)} added to your wallet!`),
                 );
+
               }
 
             }
@@ -163,18 +175,25 @@ function WalletPage() {
     (async () => {
       try {
         const res: any = await runVerify({ data: { merchantOrderId: search.mid! } });
+        const mid = search.mid!;
         if (res.status === "paid") {
-          popupOnce(() => swalSuccess(`₹${res.amount} added to your wallet!`));
-
+          payToastOnce(`order:${mid}`, () =>
+            swalSuccess(`₹${res.amount} added to your wallet!`),
+          );
         } else if (res.status === "failed") {
-          await swalError("Payment failed. Please try again.");
+          payToastOnce(`order:${mid}`, () => swalError("Payment failed. Please try again."));
         } else if (res.status === "expired") {
-          await swalError("Payment session expired. Please try again.");
+          payToastOnce(`order:${mid}`, () =>
+            swalError("Payment session expired. Please try again."),
+          );
         } else if (search.topup === "failed") {
-          await swalError("Payment was not completed.");
+          payToastOnce(`order:${mid}`, () => swalError("Payment was not completed."));
         } else {
-          await swalInfo("Payment is being processed. Your wallet will update automatically.");
+          payToastOnce(`order:${mid}`, () =>
+            swalInfo("Payment is being processed. Your wallet will update automatically."),
+          );
         }
+
         load();
       } catch (e: any) {
         swalError(e?.message ?? "Could not verify payment");
@@ -211,7 +230,9 @@ function AddMoneyPanel({
     upiUri: string | null;
     paymentUrl: string;
   } | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(300);
   const allPresets = [100, 300, 500, 1000];
+
   const presets = allPresets.filter((p) => p >= minAmt);
   const runCreate = useServerFn(createTopup);
   const runVerify = useServerFn(verifyTopup);
@@ -249,17 +270,24 @@ function AddMoneyPanel({
           setOrder(null);
           setAmount("");
           onPaid();
-          swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
+          payToastOnce(`order:${order.merchantOrderId}`, () =>
+            swalSuccess(
+              `₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`,
+            ),
+          );
         } else if (st === "failed" || st === "expired") {
           settledRef.current = true;
           setOrder(null);
           onPaid();
-          swalError(
-            st === "expired"
-              ? "Payment session expired. Please create a new order."
-              : "Payment failed. Please try again.",
+          payToastOnce(`order:${order.merchantOrderId}`, () =>
+            swalError(
+              st === "expired"
+                ? "Payment session expired. Please create a new order."
+                : "Payment failed. Please try again.",
+            ),
           );
         }
+
       } catch {
         /* keep polling */
       }
@@ -269,6 +297,18 @@ function AddMoneyPanel({
     return () => clearInterval(id);
 
   }, [order?.merchantOrderId]);
+
+  // 5 minute countdown shown next to the QR.
+  useEffect(() => {
+    if (!order) return;
+    setSecondsLeft(300);
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [order?.merchantOrderId]);
+
+
 
   const createOrder = async () => {
     const amt = Number(amount);
@@ -417,9 +457,21 @@ function AddMoneyPanel({
                 <div className="text-sm font-extrabold text-slate-900">
                   Pay ₹{order.payableAmount.toFixed(2)}
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Scan with any UPI app · waiting for payment
+                <div className="text-[11px] text-slate-500">waiting for payment..</div>
+                <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-2.5 py-1 shadow-sm">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ background: secondsLeft > 0 ? BRAND : "#dc2626" }}
+                  />
+                  <span
+                    className="text-[11px] font-bold tabular-nums"
+                    style={{ color: secondsLeft > 0 ? BRAND : "#dc2626" }}
+                  >
+                    {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                    {String(secondsLeft % 60).padStart(2, "0")}
+                  </span>
                 </div>
+
                 <div className="mt-1 text-[10px] font-mono text-slate-400">
                   {order.merchantOrderId}
                 </div>
