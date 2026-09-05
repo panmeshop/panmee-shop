@@ -438,12 +438,16 @@ function AddMoneyPanel({
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
           {order ? (
             <>
+              <div className="mb-2 text-[10px] font-mono text-slate-400">
+                {order.merchantOrderId}
+              </div>
               {order.qrBase64 ? (
                 <img
                   src={order.qrBase64}
                   alt="UPI payment QR code"
                   className="w-40 h-40 sm:w-44 sm:h-44 rounded-lg bg-white p-2 border border-slate-200"
                 />
+
               ) : (
                 <a
                   href={order.paymentUrl}
@@ -471,11 +475,8 @@ function AddMoneyPanel({
                     {String(secondsLeft % 60).padStart(2, "0")}
                   </span>
                 </div>
-
-                <div className="mt-1 text-[10px] font-mono text-slate-400">
-                  {order.merchantOrderId}
-                </div>
               </div>
+
             </>
           ) : (
             <>
