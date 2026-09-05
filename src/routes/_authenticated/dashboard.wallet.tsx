@@ -268,17 +268,24 @@ function AddMoneyPanel({
           setOrder(null);
           setAmount("");
           onPaid();
-          swalSuccess(`₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`);
+          payToastOnce(`order:${order.merchantOrderId}`, () =>
+            swalSuccess(
+              `₹${Number(res.amount ?? order.payableAmount).toFixed(2)} added to your wallet!`,
+            ),
+          );
         } else if (st === "failed" || st === "expired") {
           settledRef.current = true;
           setOrder(null);
           onPaid();
-          swalError(
-            st === "expired"
-              ? "Payment session expired. Please create a new order."
-              : "Payment failed. Please try again.",
+          payToastOnce(`order:${order.merchantOrderId}`, () =>
+            swalError(
+              st === "expired"
+                ? "Payment session expired. Please create a new order."
+                : "Payment failed. Please try again.",
+            ),
           );
         }
+
       } catch {
         /* keep polling */
       }
