@@ -298,6 +298,18 @@ function AddMoneyPanel({
 
   }, [order?.merchantOrderId]);
 
+  // 5 minute countdown shown next to the QR.
+  useEffect(() => {
+    if (!order) return;
+    setSecondsLeft(300);
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [order?.merchantOrderId]);
+
+
+
   const createOrder = async () => {
     const amt = Number(amount);
     if (!amt || amt <= 0) return swalError("Enter a valid amount");
