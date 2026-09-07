@@ -4,17 +4,17 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () => ({
     meta: [
-      { title: "Trust & Security — Panme Shop PAN Finder" },
+      { title: "Trust & Security — PANME SHOP" },
       {
         name: "description",
         content:
-          "How Panme Shop PAN Finder handles account security, Aadhaar data privacy, and NSDL PAN lookups. Learn how we protect your identity data.",
+          "How PANME SHOP handles account security, document privacy and customer data for ITR, GST, photo making and CSC services.",
       },
-      { property: "og:title", content: "Trust & Security — Panme Shop PAN Finder" },
+      { property: "og:title", content: "Trust & Security — PANME SHOP" },
       {
         property: "og:description",
         content:
-          "How Panme Shop PAN Finder handles account security, Aadhaar data privacy, and NSDL PAN lookups.",
+          "How PANME SHOP handles account security, document privacy and customer data.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://panme.shop/trust" },
@@ -43,7 +43,7 @@ function TrustPage() {
             Trust & Security
           </h1>
           <p className="text-sm text-gray-600 mt-2">
-            This page is maintained by the PAN Finder team to answer common security and
+            This page is maintained by the PANME SHOP team to answer common security and
             privacy questions about the app. It is editable project content, not an
             independent certification or audit.
           </p>
@@ -61,7 +61,7 @@ function TrustPage() {
           <p>
             The app is built on the Lovable platform and uses Supabase for authentication
             and database storage. These are described as enabled platform capabilities, not
-            as third-party certifications of PAN Finder itself.
+            as third-party certifications of PANME SHOP itself.
           </p>
         </Section>
 
@@ -69,7 +69,7 @@ function TrustPage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Account data: name, email, phone number used to create and manage your account.</li>
             <li>Wallet data: top-ups, balance, and transaction history for the services you use in-app.</li>
-            <li>PAN Finder search history: only the last 4 digits of the Aadhaar searched, the resulting PAN/tracking ID, and request status are retained for your own record and dispute resolution.</li>
+            <li>Service request history: the request type, reference/tracking ID and status are retained for your own record and dispute resolution.</li>
           </ul>
           <p>Data is used to operate the app, process your requests, and provide support.</p>
         </Section>
@@ -78,7 +78,7 @@ function TrustPage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Supabase — authentication and database.</li>
             <li>Cloudflare Turnstile — bot protection on auth forms.</li>
-            <li>PanManager (PAN data provider) — Aadhaar → PAN lookups initiated by you.</li>
+            <li>Licensed service partners — used only to process the requests you submit.</li>
             <li>AutoUPI — payment gateway for wallet top-ups.</li>
             <li>TezSender / Gmail — transactional email and OTP delivery.</li>
           </ul>
@@ -93,7 +93,7 @@ function TrustPage() {
 
         <Section title="Retention & Deletion">
           <p>
-            Account, wallet, and search records are retained while your account is active.
+            Account, wallet, and service request records are retained while your account is active.
             To request deletion of your account and associated data, contact us at the
             address below. Some records (e.g., completed payment transactions) may be
             retained for legal and accounting purposes.
@@ -121,7 +121,7 @@ function TrustPage() {
 
         <Section title="Shared Responsibility">
           <p>
-            PAN Finder is responsible for application-level configuration, access controls,
+            PANME SHOP is responsible for application-level configuration, access controls,
             and the choices described on this page. The underlying platform providers
             (Lovable, Supabase, and the integrations listed above) are responsible for
             their infrastructure. You, as a customer, are responsible for keeping your
