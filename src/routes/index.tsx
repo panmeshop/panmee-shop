@@ -90,32 +90,26 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
   return text;
 }
 
-const HOME_TITLE = "Instant Create account and Use|PANME SHOP";
+const HOME_TITLE = "PANME SHOP — ITR Filing, GST, Photo Making & CSC Services";
 const HOME_DESC =
-  "Free Aadhaar to PAN verification — instantly verify your PAN card using Aadhaar. Secure PAN verification, e-PAN download & online CSC / cyber cafe services at Panme Shop.";
+  "PANME SHOP is a digital service centre for income tax return (ITR) filing, GST registration & returns, passport-size photo making and CSC / cyber cafe work. Create an account and send your request online.";
 const HOME_URL = "https://panme.shop/";
-const HOME_OG = "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0e56e629-5d62-460b-a507-ccc159e764ce/id-preview-51c66429--8d64e235-3585-4cc6-9351-c0da356183ff.lovable.app-1781417888882.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: HOME_TITLE },
       { name: "description", content: HOME_DESC },
-      {
-        name: "keywords",
-        content:
-          "pan finder, lost pan find, aadhar to pan finder, aadhaar to pan, mera aadhar kho gaya, free aadhar to pan finder, nsdl pan finder, pan card search by aadhaar, pan number search, forgot pan number, e-pan download, online pan services, csc services, cyber cafe services",
-      },
-      { name: "robots", content: "index, follow" },
+      { name: "robots", content: "index, follow, noai, noimageai" },
+      { name: "googlebot", content: "index, follow" },
+      { name: "GPTBot", content: "noindex, nofollow" },
       { property: "og:title", content: HOME_TITLE },
       { property: "og:description", content: HOME_DESC },
       { property: "og:type", content: "website" },
       { property: "og:url", content: HOME_URL },
-      { property: "og:image", content: HOME_OG },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: HOME_TITLE },
       { name: "twitter:description", content: HOME_DESC },
-      { name: "twitter:image", content: HOME_OG },
     ],
     links: [{ rel: "canonical", href: HOME_URL }],
     scripts: [
@@ -123,93 +117,17 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Panme Shop",
+          "@type": "ProfessionalService",
+          name: "PANME SHOP",
           url: "https://panme.shop",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "https://panme.shop/services?q={search_term_string}",
-            "query-input": "required name=search_term_string",
-          },
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "Panme Shop",
-          url: "https://panme.shop",
-          logo: "https://panme.shop/favicon.ico",
-          sameAs: ["https://panme.shop/trust"],
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Service",
-          serviceType: "Aadhaar to PAN Finder",
-          name: "Instant Aadhaar to PAN Finder",
-          provider: { "@type": "Organization", name: "Panme Shop", url: "https://panme.shop" },
+          description:
+            "Digital service centre for ITR filing, GST registration and returns, photo making and CSC / cyber cafe services.",
           areaServed: { "@type": "Country", name: "India" },
-          description: HOME_DESC,
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "Mera aadhar kho gaya, PAN kaise nikale?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Panme Shop ke PAN Finder par apna 12-digit Aadhaar number daaliye. Aapka linked PAN number turant screen par mil jayega.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Lost PAN card kaise recover kare Aadhaar se?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Panme Shop uses NSDL/Protean partner APIs to fetch your PAN number from your Aadhaar in seconds — no paperwork, no visit to any office.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Is Aadhaar to PAN finder free?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "New users ko free trial milta hai. Uske baad har search par sirf ek small wallet charge lagta hai. Agar PAN nahi milta to amount instantly refund ho jata hai.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Is this an official NSDL PAN finder?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Panme Shop queries official PAN records through authorized NSDL / Protean partner APIs, so results come live from official sources.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "PAN number bhool gaya, kaise pata karu?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Agar aap apna PAN number bhool gaye ho, to Panme Shop PAN Finder me sirf Aadhaar number daaliye — instant PAN result milega.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Can I download e-PAN from Panme Shop?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Haan — PAN mil jane ke baad aap direct e-PAN download link se apna official e-PAN PDF download kar sakte ho.",
-              },
-            },
+          knowsAbout: [
+            "Income Tax Return filing",
+            "GST registration and returns",
+            "Passport size photo making",
+            "CSC and cyber cafe services",
           ],
         }),
       },
@@ -217,6 +135,7 @@ export const Route = createFileRoute("/")({
   }),
   component: AuthPage,
 });
+
 
 
 const BRAND = "#0f5d4a";
