@@ -303,8 +303,10 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       onSwitch();
     } catch (err: any) {
       resetTurnstile();
-      setError(err?.message || "Registration failed");
-      swalError(err?.message || "Registration failed");
+      const raw = err?.message || "Registration failed";
+      const msg = /signups?\s+not\s+allowed/i.test(raw) ? "Registration Closed" : raw;
+      setError(msg);
+      swalError(msg);
     } finally {
       setLoading(false);
     }
