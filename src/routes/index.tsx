@@ -325,9 +325,6 @@ function HomePage() {
           </p>
         </div>
       </footer>
-
-        </div>
-      </footer>
     </div>
   );
 }
