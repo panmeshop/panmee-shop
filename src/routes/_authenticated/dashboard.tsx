@@ -58,7 +58,7 @@ function DashboardLayout() {
   const logout = async () => {
     await supabase.auth.signOut();
     await swalSuccess("Logged out successfully!");
-    navigate({ to: "/" }).catch(() => {});
+    navigate({ to: "/auth" }).catch(() => {});
   };
 
   // mobileHidden = items that should be hidden on phones (per user request)
