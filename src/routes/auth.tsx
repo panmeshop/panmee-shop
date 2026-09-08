@@ -90,19 +90,17 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
   return text;
 }
 
-const HOME_TITLE = "PANME SHOP — ITR Filing, GST, Photo Making & CSC Services";
+const HOME_TITLE = "Create Account or Login — PANME SHOP";
 const HOME_DESC =
-  "PANME SHOP is a digital service centre for income tax return (ITR) filing, GST registration & returns, passport-size photo making and CSC / cyber cafe work. Create an account and send your request online.";
-const HOME_URL = "https://panme.shop/";
+  "Login or create a free PANME SHOP customer account to send us your ITR filing, GST, photo making or CSC / cyber cafe work request online.";
+const HOME_URL = "https://panme.in/auth";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: HOME_TITLE },
       { name: "description", content: HOME_DESC },
-      { name: "robots", content: "index, follow, noai, noimageai" },
-      { name: "googlebot", content: "index, follow" },
-      { name: "GPTBot", content: "noindex, nofollow" },
+      { name: "robots", content: "noindex, follow, noai, noimageai" },
       { property: "og:title", content: HOME_TITLE },
       { property: "og:description", content: HOME_DESC },
       { property: "og:type", content: "website" },
@@ -112,29 +110,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: HOME_DESC },
     ],
     links: [{ rel: "canonical", href: HOME_URL }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "ProfessionalService",
-          name: "PANME SHOP",
-          url: "https://panme.shop",
-          description:
-            "Digital service centre for ITR filing, GST registration and returns, photo making and CSC / cyber cafe services.",
-          areaServed: { "@type": "Country", name: "India" },
-          knowsAbout: [
-            "Income Tax Return filing",
-            "GST registration and returns",
-            "Passport size photo making",
-            "CSC and cyber cafe services",
-          ],
-        }),
-      },
-    ],
   }),
   component: AuthPage,
 });
+
 
 
 
