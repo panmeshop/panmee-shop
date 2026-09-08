@@ -243,24 +243,44 @@ function HomePage() {
               <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>Contact us</h2>
               <ul className="mt-4 text-sm text-slate-700 space-y-2">
                 <li>
-                  Phone / WhatsApp:{" "}
-                  <a href="tel:+918472028929" className="font-semibold" style={{ color: BRAND }}>+91 84720 28929</a>
+                  WhatsApp:{" "}
+                  <a
+                    href={WA_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                    style={{ color: BRAND }}
+                  >
+                    +91 84720 28929
+                  </a>
                 </li>
                 <li>
                   Email:{" "}
                   <a href="mailto:contact@panme.in" className="font-semibold" style={{ color: BRAND }}>contact@panme.in</a>
                 </li>
-                <li>Business name: CASH MAX SOLUTIONS (PANME)</li>
+                <li>GSTIN: <span className="font-semibold">{GSTIN}</span></li>
                 <li>Working hours: Monday to Saturday, 10:00 AM – 7:00 PM IST</li>
               </ul>
+              <a
+                href={WA_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition active:scale-95"
+                style={{ backgroundColor: "#25D366" }}
+              >
+                💬 Message us on WhatsApp
+              </a>
             </div>
             <div className="rounded-2xl border bg-[#fffaf3] p-6">
-              <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>Important notice</h2>
+              <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>How we work</h2>
               <p className="mt-4 text-[13px] leading-relaxed text-slate-700">
-                PANME is a private business. We are not a government department, agency or
-                authorised representative of any government body, and we do not issue any government
-                document or certificate. We only provide paid assistance with filing and typing work
-                that customers ask us to do on their behalf.
+                PANME is an independent, GST-registered service provider. We are not a
+                government body and we do not issue any document ourselves. What we do is
+                simple: using our experience, we prepare and submit your application on the
+                official portals — such as NSDL for PAN — as an authorised representative
+                acting on your instructions, and then hand over the acknowledgement and
+                final document to you. Every application is made with your own documents and
+                your consent, and our service charge is shown to you in advance.
               </p>
             </div>
           </div>
@@ -271,13 +291,21 @@ function HomePage() {
           <div className="max-w-6xl mx-auto rounded-3xl p-8 md:p-12 text-center text-white" style={{ backgroundColor: BRAND }}>
             <h2 className="text-2xl md:text-3xl font-extrabold">Ready to get your paperwork done?</h2>
             <p className="mt-3 text-sm text-white/85">Create a free account and tell us what you need.</p>
-            <Link
-              to="/auth"
-              className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow"
-              style={{ color: BRAND }}
-            >
-              Create Account
-            </Link>
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                to="/auth"
+                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition active:scale-95"
+                style={{ color: BRAND }}
+              >
+                Create Account
+              </Link>
+              <Link
+                to="/auth"
+                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition active:scale-95 hover:bg-white/10"
+              >
+                Login
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -292,9 +320,12 @@ function HomePage() {
             <Link to="/trust" className="hover:underline font-semibold" style={{ color: BRAND }}>Trust &amp; Security</Link>
           </div>
           <p>
-            © {new Date().getFullYear()} CASH MAX SOLUTIONS (PANME). A private service provider.
-            Not affiliated with, endorsed by, or acting on behalf of any government department.
+            © {new Date().getFullYear()} PANME · GSTIN {GSTIN} · An independent service
+            provider assisting customers with applications on official portals.
           </p>
+        </div>
+      </footer>
+
         </div>
       </footer>
     </div>
