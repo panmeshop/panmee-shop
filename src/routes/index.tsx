@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
 
-const TITLE = "PANME — ITR Filing, GST, Photo Making & CSC Support";
+const TITLE = "PANME — PAN Card Assistance, ITR Filing, GST & Photo Making";
 const DESC =
-  "PANME is a private digital service centre helping local shop owners, retailers and CSC operators with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
+  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
 
 export const Route = createFileRoute("/")({
@@ -28,13 +28,14 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
           name: "PANME",
-          legalName: "CASH MAX SOLUTIONS",
           url: "https://panme.in",
           description: DESC,
           telephone: "+91-8472028929",
           email: "contact@panme.in",
+          taxID: "18AJFPI5674L1ZP",
           areaServed: { "@type": "Country", name: "India" },
           knowsAbout: [
+            "PAN card application assistance on the official NSDL portal",
             "Income Tax Return filing assistance",
             "GST registration and return filing assistance",
             "Passport size photo making and printing",
@@ -48,6 +49,10 @@ export const Route = createFileRoute("/")({
 });
 
 const BRAND = "#0f5d4a";
+const GSTIN = "18AJFPI5674L1ZP";
+const WA = "918472028929";
+const WA_LINK = `https://wa.me/${WA}?text=${encodeURIComponent("Hello PANME, I need help with a service.")}`;
+
 
 const SERVICES = [
   {
