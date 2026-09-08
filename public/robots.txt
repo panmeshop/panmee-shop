@@ -69,4 +69,4 @@ Disallow: /
 User-agent: YouBot
 Disallow: /
 
-Sitemap: https://panme.shop/sitemap.xml
+Sitemap: https://panme.in/sitemap.xml

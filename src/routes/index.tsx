@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
 
-const TITLE = "PANME — PAN Card Assistance, ITR Filing, GST & Photo Making";
+const TITLE = "PANME|PAN Card Assistance, ITR Filing, GST & Photo Making";
 const DESC =
   "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
@@ -59,21 +59,29 @@ const SERVICES = [
     icon: "🆔",
     title: "PAN Card Application Help",
     body: "New PAN application and correction work prepared and submitted on the official NSDL portal on your behalf, with acknowledgement copy shared with you.",
+    cardClass: "bg-panme-green border-emerald-200",
+    iconClass: "bg-emerald-100",
   },
   {
     icon: "📄",
     title: "Income Tax Return Filing",
     body: "Yearly ITR preparation and filing for salaried people, shop owners and retailers, with computation sheet and acknowledgement copy.",
+    cardClass: "bg-panme-blue border-sky-200",
+    iconClass: "bg-sky-100",
   },
   {
     icon: "🧾",
     title: "GST Registration & Returns",
     body: "New GST registration for shops and small businesses, plus monthly / quarterly returns, amendments and cancellation paperwork.",
+    cardClass: "bg-panme-gold border-amber-200",
+    iconClass: "bg-amber-100",
   },
   {
     icon: "📷",
     title: "Photo Making & Printing",
     body: "Passport and form-size photos, background correction, signature scanning and resizing for common application forms.",
+    cardClass: "bg-panme-rose border-rose-200",
+    iconClass: "bg-rose-100",
   },
 ];
 
@@ -166,8 +174,8 @@ function HomePage() {
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {SERVICES.map((s) => (
-                <div key={s.title} className="bg-white rounded-2xl border shadow-sm p-4 sm:p-5">
-                  <div className="text-2xl">{s.icon}</div>
+                <div key={s.title} className={`rounded-2xl border shadow-sm p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-1 ${s.cardClass}`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${s.iconClass}`}>{s.icon}</div>
                   <div className="mt-2 text-[13px] sm:text-sm font-bold leading-snug" style={{ color: BRAND }}>
                     {s.title}
                   </div>
@@ -186,8 +194,8 @@ function HomePage() {
             <p className="mt-2 text-center text-sm text-slate-600">Paid assistance with the paperwork you ask us to handle.</p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {SERVICES.map((s) => (
-                <article key={s.title} className="rounded-2xl border bg-[#f8fbf9] p-5 hover:shadow-md transition-shadow">
-                  <div className="text-2xl">{s.icon}</div>
+                <article key={s.title} className={`rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${s.cardClass}`}>
+                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-2xl ${s.iconClass}`}>{s.icon}</div>
                   <h3 className="mt-3 font-bold text-[15px]" style={{ color: BRAND }}>{s.title}</h3>
                   <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{s.body}</p>
                 </article>
@@ -209,7 +217,7 @@ function HomePage() {
             </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s) => (
-                <div key={s.n} className="bg-white rounded-2xl border shadow-sm p-5">
+                <div key={s.n} className="bg-panme-mint rounded-2xl border border-emerald-100 shadow-sm p-5 transition-transform duration-300 hover:-translate-y-1">
                   <div
                     className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm"
                     style={{ backgroundColor: BRAND }}
@@ -228,7 +236,7 @@ function HomePage() {
         <section className="px-4 sm:px-6 py-12 bg-white border-y">
           <div className="max-w-6xl mx-auto grid gap-4 sm:grid-cols-3">
             {WHY.map((w) => (
-              <div key={w.title} className="rounded-2xl border bg-[#f8fbf9] p-5">
+              <div key={w.title} className="rounded-2xl border border-emerald-100 bg-panme-green p-5 transition-transform duration-300 hover:-translate-y-1">
                 <h3 className="font-bold text-[15px]" style={{ color: BRAND }}>{w.title}</h3>
                 <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{w.body}</p>
               </div>

@@ -150,7 +150,7 @@ function AuthPage() {
       >
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden ring-2 ring-white/30">
-            <img src={panLogo.url} alt="PANME.SHOP" className="w-full h-full object-cover" />
+            <img src={panLogo.url} alt="PANME" className="w-full h-full object-cover" />
           </div>
           <span className="text-xl font-bold">PANME</span>
         </div>
