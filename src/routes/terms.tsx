@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const TITLE = "Terms & Conditions — PANME SHOP";
+const TITLE = "Terms & Conditions — PANME";
 const DESC =
-  "Terms and conditions for using PANME SHOP (CASH MAX SOLUTIONS) — a private assistance service for ITR filing, GST work, photo making and CSC / cyber cafe paperwork.";
+  "Terms and conditions for using PANME — a private assistance service for ITR filing, GST work, photo making and CSC / cyber cafe paperwork.";
 const URL = "https://panme.in/terms";
 
 export const Route = createFileRoute("/terms")({
@@ -41,14 +41,14 @@ function TermsPage() {
           <Link to="/" className="text-sm text-[#104e3d] hover:underline">← Home</Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#104e3d] mt-3">Terms &amp; Conditions</h1>
           <p className="text-sm text-gray-600 mt-2">
-            By creating an account or asking PANME SHOP to do work for you, you agree to the terms
+            By creating an account or asking PANME to do work for you, you agree to the terms
             below.
           </p>
         </header>
 
         <Section title="About the service">
           <p>
-            PANME SHOP is a private digital service centre operated by CASH MAX SOLUTIONS. We provide
+            PANME is a private digital service centre operated by CASH MAX SOLUTIONS. We provide
             paid assistance with income tax return filing, GST registration and returns, photo making
             and printing, and general online form and typing work, mainly for local shop owners,
             retailers and CSC / cyber cafe operators.

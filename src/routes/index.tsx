@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
 
-const TITLE = "PANME SHOP — ITR Filing, GST, Photo Making & CSC Support";
+const TITLE = "PANME — ITR Filing, GST, Photo Making & CSC Support";
 const DESC =
-  "PANME SHOP (CASH MAX SOLUTIONS) is a private digital service centre helping local shop owners, retailers and CSC operators with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
+  "PANME is a private digital service centre helping local shop owners, retailers and CSC operators with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
 
 export const Route = createFileRoute("/")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "PANME SHOP",
+          name: "PANME",
           legalName: "CASH MAX SOLUTIONS",
           url: "https://panme.in",
           description: DESC,
@@ -92,9 +92,9 @@ function HomePage() {
       <header className="bg-white/90 backdrop-blur border-b sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src={panLogo.url} alt="PANME SHOP logo" className="w-9 h-9 rounded-full object-cover" />
+            <img src={panLogo.url} alt="PANME logo" className="w-9 h-9 rounded-full object-cover" />
             <div className="min-w-0">
-              <div className="font-extrabold leading-tight truncate" style={{ color: BRAND }}>PANME SHOP</div>
+              <div className="font-extrabold leading-tight truncate" style={{ color: BRAND }}>PANME</div>
               <div className="text-[11px] text-slate-500 truncate">by CASH MAX SOLUTIONS</div>
             </div>
           </div>
@@ -132,7 +132,7 @@ function HomePage() {
                 Paperwork help for shops, retailers and CSC operators
               </h1>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
-                PANME SHOP, run by CASH MAX SOLUTIONS, assists local businesses with income tax
+                PANME, run by CASH MAX SOLUTIONS, assists local businesses with income tax
                 return filing, GST work, photo making and everyday online form work.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
@@ -239,14 +239,14 @@ function HomePage() {
                   Email:{" "}
                   <a href="mailto:contact@panme.in" className="font-semibold" style={{ color: BRAND }}>contact@panme.in</a>
                 </li>
-                <li>Business name: CASH MAX SOLUTIONS (PANME SHOP)</li>
+                <li>Business name: CASH MAX SOLUTIONS (PANME)</li>
                 <li>Working hours: Monday to Saturday, 10:00 AM – 7:00 PM IST</li>
               </ul>
             </div>
             <div className="rounded-2xl border bg-[#fffaf3] p-6">
               <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>Important notice</h2>
               <p className="mt-4 text-[13px] leading-relaxed text-slate-700">
-                PANME SHOP is a private business. We are not a government department, agency or
+                PANME is a private business. We are not a government department, agency or
                 authorised representative of any government body, and we do not issue any government
                 document or certificate. We only provide paid assistance with filing and typing work
                 that customers ask us to do on their behalf.
@@ -281,7 +281,7 @@ function HomePage() {
             <Link to="/trust" className="hover:underline font-semibold" style={{ color: BRAND }}>Trust &amp; Security</Link>
           </div>
           <p>
-            © {new Date().getFullYear()} CASH MAX SOLUTIONS (PANME SHOP). A private service provider.
+            © {new Date().getFullYear()} CASH MAX SOLUTIONS (PANME). A private service provider.
             Not affiliated with, endorsed by, or acting on behalf of any government department.
           </p>
         </div>

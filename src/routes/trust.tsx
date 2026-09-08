@@ -4,17 +4,17 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () => ({
     meta: [
-      { title: "Trust & Security — PANME SHOP" },
+      { title: "Trust & Security — PANME" },
       {
         name: "description",
         content:
-          "How PANME SHOP handles account security, document privacy and customer data for ITR, GST, photo making and CSC services.",
+          "How PANME handles account security, document privacy and customer data for ITR, GST, photo making and CSC services.",
       },
-      { property: "og:title", content: "Trust & Security — PANME SHOP" },
+      { property: "og:title", content: "Trust & Security — PANME" },
       {
         property: "og:description",
         content:
-          "How PANME SHOP handles account security, document privacy and customer data.",
+          "How PANME handles account security, document privacy and customer data.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://panme.shop/trust" },
@@ -43,7 +43,7 @@ function TrustPage() {
             Trust & Security
           </h1>
           <p className="text-sm text-gray-600 mt-2">
-            This page is maintained by the PANME SHOP team to answer common security and
+            This page is maintained by the PANME team to answer common security and
             privacy questions about the app. It is editable project content, not an
             independent certification or audit.
           </p>
@@ -61,7 +61,7 @@ function TrustPage() {
           <p>
             The app is built on the Lovable platform and uses Supabase for authentication
             and database storage. These are described as enabled platform capabilities, not
-            as third-party certifications of PANME SHOP itself.
+            as third-party certifications of PANME itself.
           </p>
         </Section>
 
@@ -121,7 +121,7 @@ function TrustPage() {
 
         <Section title="Shared Responsibility">
           <p>
-            PANME SHOP is responsible for application-level configuration, access controls,
+            PANME is responsible for application-level configuration, access controls,
             and the choices described on this page. The underlying platform providers
             (Lovable, Supabase, and the integrations listed above) are responsible for
             their infrastructure. You, as a customer, are responsible for keeping your

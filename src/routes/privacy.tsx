@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const TITLE = "Privacy Policy — PANME SHOP";
+const TITLE = "Privacy Policy — PANME";
 const DESC =
-  "How PANME SHOP (CASH MAX SOLUTIONS) collects, uses and protects customer account information such as name, email and WhatsApp number.";
+  "How PANME collects, uses and protects customer account information such as name, email and WhatsApp number.";
 const URL = "https://panme.in/privacy";
 
 export const Route = createFileRoute("/privacy")({
@@ -41,7 +41,7 @@ function PrivacyPage() {
           <Link to="/" className="text-sm text-[#104e3d] hover:underline">← Home</Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#104e3d] mt-3">Privacy Policy</h1>
           <p className="text-sm text-gray-600 mt-2">
-            This policy explains what information PANME SHOP (CASH MAX SOLUTIONS) collects from
+            This policy explains what information PANME collects from
             customers and how it is used. It applies to this website and to work customers ask us
             to do for them.
           </p>
@@ -49,7 +49,7 @@ function PrivacyPage() {
 
         <Section title="Who we are">
           <p>
-            PANME SHOP is operated by CASH MAX SOLUTIONS, a private digital service centre. We are
+            PANME is a private digital service centre. We are
             not a government body and do not act on behalf of any government department. Contact:
             +91 84720 28929, contact@panme.in.
           </p>

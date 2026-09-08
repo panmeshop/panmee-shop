@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const TITLE = "Refund & Cancellation Policy — PANME SHOP";
+const TITLE = "Refund & Cancellation Policy — PANME";
 const DESC =
-  "How PANME SHOP (CASH MAX SOLUTIONS) handles cancellations, failed requests and refunds of wallet balance for its service charges.";
+  "How PANME handles cancellations, failed requests and refunds of wallet balance for its service charges.";
 const URL = "https://panme.in/refund";
 
 export const Route = createFileRoute("/refund")({
