@@ -59,11 +59,13 @@ function TrustPage() {
 
         <Section title="Platform & Hosting">
           <p>
-            The app is built on the Lovable platform and uses Supabase for authentication
-            and database storage. These are described as enabled platform capabilities, not
-            as third-party certifications of PANME itself.
+            The application runs on managed cloud infrastructure with encrypted
+            connections and access-controlled databases. Infrastructure choices are
+            described here as operational information, not as third-party
+            certifications of PANME.
           </p>
         </Section>
+
 
         <Section title="Data We Collect & How We Use It">
           <ul className="list-disc pl-5 space-y-1">
