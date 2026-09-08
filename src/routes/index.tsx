@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
 
-const TITLE = "PANME SHOP — ITR Filing, GST, Photo Making & CSC Support";
+const TITLE = "PANME — PAN Card Assistance, ITR Filing, GST & Photo Making";
 const DESC =
-  "PANME SHOP (CASH MAX SOLUTIONS) is a private digital service centre helping local shop owners, retailers and CSC operators with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
+  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
 
 export const Route = createFileRoute("/")({
@@ -27,14 +27,15 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "PANME SHOP",
-          legalName: "CASH MAX SOLUTIONS",
+          name: "PANME",
           url: "https://panme.in",
           description: DESC,
           telephone: "+91-8472028929",
           email: "contact@panme.in",
+          taxID: "18AJFPI5674L1ZP",
           areaServed: { "@type": "Country", name: "India" },
           knowsAbout: [
+            "PAN card application assistance on the official NSDL portal",
             "Income Tax Return filing assistance",
             "GST registration and return filing assistance",
             "Passport size photo making and printing",
@@ -48,8 +49,17 @@ export const Route = createFileRoute("/")({
 });
 
 const BRAND = "#0f5d4a";
+const GSTIN = "18AJFPI5674L1ZP";
+const WA = "918472028929";
+const WA_LINK = `https://wa.me/${WA}?text=${encodeURIComponent("Hello PANME, I need help with a service.")}`;
+
 
 const SERVICES = [
+  {
+    icon: "🆔",
+    title: "PAN Card Application Help",
+    body: "New PAN application and correction work prepared and submitted on the official NSDL portal on your behalf, with acknowledgement copy shared with you.",
+  },
   {
     icon: "📄",
     title: "Income Tax Return Filing",
@@ -65,25 +75,21 @@ const SERVICES = [
     title: "Photo Making & Printing",
     body: "Passport and form-size photos, background correction, signature scanning and resizing for common application forms.",
   },
-  {
-    icon: "🖥️",
-    title: "CSC & Cyber Cafe Support",
-    body: "Daily counter work — online form filling, typing, scanning, printing and general assistance for local customers.",
-  },
 ];
 
 const STEPS = [
   { n: "1", title: "Create your account", body: "Sign up free with your name, email and WhatsApp number." },
-  { n: "2", title: "Tell us the work", body: "ITR, GST, photo making or general form and typing work." },
+  { n: "2", title: "Tell us the work", body: "PAN, ITR, GST, photo making or general form and typing work." },
   { n: "3", title: "Confirm the charge", body: "We share the service charge with you before starting." },
   { n: "4", title: "Get your copy", body: "Work is completed and the receipt is shared with you." },
 ];
 
 const WHY = [
+  { title: "Experienced team", body: "Years of hands-on experience with PAN, tax and GST paperwork on official portals." },
   { title: "Clear charges", body: "You always know the service charge before any work begins." },
-  { title: "Your consent first", body: "Work is done only with your own documents and your approval." },
-  { title: "Local support", body: "Talk to us directly on phone or WhatsApp during working hours." },
+  { title: "GST registered", body: `A registered business you can verify — GSTIN ${GSTIN}.` },
 ];
+
 
 function HomePage() {
   return (
@@ -92,23 +98,23 @@ function HomePage() {
       <header className="bg-white/90 backdrop-blur border-b sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src={panLogo.url} alt="PANME SHOP logo" className="w-9 h-9 rounded-full object-cover" />
+            <img src={panLogo.url} alt="PANME logo" className="w-9 h-9 rounded-full object-cover" />
             <div className="min-w-0">
-              <div className="font-extrabold leading-tight truncate" style={{ color: BRAND }}>PANME SHOP</div>
-              <div className="text-[11px] text-slate-500 truncate">by CASH MAX SOLUTIONS</div>
+              <div className="font-extrabold leading-tight truncate tracking-tight" style={{ color: BRAND }}>PANME</div>
+              <div className="text-[11px] text-slate-500 truncate">Digital service centre</div>
             </div>
           </div>
           <nav className="flex items-center gap-2 shrink-0">
             <Link
               to="/auth"
-              className="hidden sm:inline-flex items-center rounded-lg border px-3 py-2 text-sm font-semibold"
+              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition active:scale-95 hover:bg-slate-50"
               style={{ borderColor: BRAND, color: BRAND }}
             >
               Login
             </Link>
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-white shadow-sm"
+              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition active:scale-95 hover:opacity-90"
               style={{ backgroundColor: BRAND }}
             >
               Create Account
@@ -126,32 +132,37 @@ function HomePage() {
                 className="inline-flex items-center rounded-full bg-white border px-3 py-1 text-[11px] font-semibold"
                 style={{ color: BRAND }}
               >
-                Private digital service centre
+                GST registered · GSTIN {GSTIN}
               </span>
               <h1 className="mt-4 text-[28px] leading-tight sm:text-4xl md:text-5xl font-extrabold" style={{ color: BRAND }}>
-                Paperwork help for shops, retailers and CSC operators
+                PAN, tax and GST paperwork done for you
               </h1>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
-                PANME SHOP, run by CASH MAX SOLUTIONS, assists local businesses with income tax
-                return filing, GST work, photo making and everyday online form work.
+                Many people find official portals confusing. With years of hands-on
+                experience, PANME prepares and submits your PAN application on the official
+                NSDL portal on your behalf, and also handles ITR filing, GST work, photo
+                making and everyday online form work.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <Link
                   to="/auth"
-                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md"
+                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition active:scale-95 hover:shadow-lg"
                   style={{ backgroundColor: BRAND }}
                 >
                   Create Account
                 </Link>
                 <a
-                  href="tel:+918472028929"
-                  className="inline-flex justify-center items-center rounded-xl border bg-white px-6 py-3.5 text-sm font-bold"
+                  href={WA_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex justify-center items-center gap-2 rounded-xl border bg-white px-6 py-3.5 text-sm font-bold transition active:scale-95 hover:bg-slate-50"
                   style={{ borderColor: BRAND, color: BRAND }}
                 >
-                  Call +91 84720 28929
+                  💬 Message on WhatsApp
                 </a>
               </div>
             </div>
+
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {SERVICES.map((s) => (
@@ -232,24 +243,44 @@ function HomePage() {
               <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>Contact us</h2>
               <ul className="mt-4 text-sm text-slate-700 space-y-2">
                 <li>
-                  Phone / WhatsApp:{" "}
-                  <a href="tel:+918472028929" className="font-semibold" style={{ color: BRAND }}>+91 84720 28929</a>
+                  WhatsApp:{" "}
+                  <a
+                    href={WA_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                    style={{ color: BRAND }}
+                  >
+                    +91 84720 28929
+                  </a>
                 </li>
                 <li>
                   Email:{" "}
                   <a href="mailto:contact@panme.in" className="font-semibold" style={{ color: BRAND }}>contact@panme.in</a>
                 </li>
-                <li>Business name: CASH MAX SOLUTIONS (PANME SHOP)</li>
+                <li>GSTIN: <span className="font-semibold">{GSTIN}</span></li>
                 <li>Working hours: Monday to Saturday, 10:00 AM – 7:00 PM IST</li>
               </ul>
+              <a
+                href={WA_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition active:scale-95"
+                style={{ backgroundColor: "#25D366" }}
+              >
+                💬 Message us on WhatsApp
+              </a>
             </div>
             <div className="rounded-2xl border bg-[#fffaf3] p-6">
-              <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>Important notice</h2>
+              <h2 className="text-xl font-extrabold" style={{ color: BRAND }}>How we work</h2>
               <p className="mt-4 text-[13px] leading-relaxed text-slate-700">
-                PANME SHOP is a private business. We are not a government department, agency or
-                authorised representative of any government body, and we do not issue any government
-                document or certificate. We only provide paid assistance with filing and typing work
-                that customers ask us to do on their behalf.
+                PANME is an independent, GST-registered service provider. We are not a
+                government body and we do not issue any document ourselves. What we do is
+                simple: using our experience, we prepare and submit your application on the
+                official portals — such as NSDL for PAN — as an authorised representative
+                acting on your instructions, and then hand over the acknowledgement and
+                final document to you. Every application is made with your own documents and
+                your consent, and our service charge is shown to you in advance.
               </p>
             </div>
           </div>
@@ -260,13 +291,21 @@ function HomePage() {
           <div className="max-w-6xl mx-auto rounded-3xl p-8 md:p-12 text-center text-white" style={{ backgroundColor: BRAND }}>
             <h2 className="text-2xl md:text-3xl font-extrabold">Ready to get your paperwork done?</h2>
             <p className="mt-3 text-sm text-white/85">Create a free account and tell us what you need.</p>
-            <Link
-              to="/auth"
-              className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow"
-              style={{ color: BRAND }}
-            >
-              Create Account
-            </Link>
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                to="/auth"
+                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition active:scale-95"
+                style={{ color: BRAND }}
+              >
+                Create Account
+              </Link>
+              <Link
+                to="/auth"
+                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition active:scale-95 hover:bg-white/10"
+              >
+                Login
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -281,8 +320,8 @@ function HomePage() {
             <Link to="/trust" className="hover:underline font-semibold" style={{ color: BRAND }}>Trust &amp; Security</Link>
           </div>
           <p>
-            © {new Date().getFullYear()} CASH MAX SOLUTIONS (PANME SHOP). A private service provider.
-            Not affiliated with, endorsed by, or acting on behalf of any government department.
+            © {new Date().getFullYear()} PANME · GSTIN {GSTIN} · An independent service
+            provider assisting customers with applications on official portals.
           </p>
         </div>
       </footer>

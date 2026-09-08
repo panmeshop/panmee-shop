@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const TITLE = "Our Services — ITR, GST, Photo Making & CSC | PANME SHOP";
+const TITLE = "Our Services — ITR, GST, Photo Making & CSC | PANME";
 const DESC =
-  "PANME SHOP offers income tax return (ITR) filing, GST registration and monthly returns, passport-size photo making and printing, and everyday CSC / cyber cafe work for customers across India.";
+  "PANME offers income tax return (ITR) filing, GST registration and monthly returns, passport-size photo making and printing, and everyday CSC / cyber cafe work for customers across India.";
 const URL = "https://panme.shop/services";
 
 export const Route = createFileRoute("/services")({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/services")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
-          name: "PANME SHOP",
+          name: "PANME",
           url: "https://panme.shop",
           description: DESC,
           areaServed: { "@type": "Country", name: "India" },
@@ -47,7 +47,7 @@ function ServicesPage() {
             Our Services
           </h1>
           <p className="text-sm text-gray-700 mt-2 leading-relaxed">
-            PANME SHOP is a small digital service centre. We help customers with income tax
+            PANME is a small digital service centre. We help customers with income tax
             return filing, GST work, photo making and printing, and day-to-day CSC / cyber
             cafe requirements — all handled online with proper documents.
           </p>

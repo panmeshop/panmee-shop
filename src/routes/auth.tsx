@@ -90,9 +90,9 @@ function useTypewriter(phrases: string[], typeMs = 55, eraseMs = 28, holdMs = 14
   return text;
 }
 
-const HOME_TITLE = "Create Account or Login — PANME SHOP";
+const HOME_TITLE = "Create Account or Login — PANME";
 const HOME_DESC =
-  "Login or create a free PANME SHOP customer account to send us your ITR filing, GST, photo making or CSC / cyber cafe work request online.";
+  "Login or create a free PANME customer account to send us your ITR filing, GST, photo making or CSC / cyber cafe work request online.";
 const HOME_URL = "https://panme.in/auth";
 
 export const Route = createFileRoute("/auth")({
