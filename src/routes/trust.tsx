@@ -78,7 +78,7 @@ function TrustPage() {
 
         <Section title="Subprocessors & Integrations">
           <ul className="list-disc pl-5 space-y-1">
-            <li>Supabase — authentication and database.</li>
+            <li>Managed cloud database and authentication provider.</li>
             <li>Cloudflare Turnstile — bot protection on auth forms.</li>
             <li>Licensed service partners — used only to process the requests you submit.</li>
             <li>AutoUPI — payment gateway for wallet top-ups.</li>
@@ -125,7 +125,7 @@ function TrustPage() {
           <p>
             PANME is responsible for application-level configuration, access controls,
             and the choices described on this page. The underlying platform providers
-            (Lovable, Supabase, and the integrations listed above) are responsible for
+            (the hosting, database and integrations listed above) are responsible for
             their infrastructure. You, as a customer, are responsible for keeping your
             login credentials safe and using the service in line with applicable law.
           </p>
