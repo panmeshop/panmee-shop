@@ -100,21 +100,21 @@ function HomePage() {
           <div className="flex items-center gap-2.5 min-w-0">
             <img src={panLogo.url} alt="PANME logo" className="w-9 h-9 rounded-full object-cover" />
             <div className="min-w-0">
-              <div className="font-extrabold leading-tight truncate" style={{ color: BRAND }}>PANME</div>
-              <div className="text-[11px] text-slate-500 truncate">by CASH MAX SOLUTIONS</div>
+              <div className="font-extrabold leading-tight truncate tracking-tight" style={{ color: BRAND }}>PANME</div>
+              <div className="text-[11px] text-slate-500 truncate">Digital service centre</div>
             </div>
           </div>
           <nav className="flex items-center gap-2 shrink-0">
             <Link
               to="/auth"
-              className="hidden sm:inline-flex items-center rounded-lg border px-3 py-2 text-sm font-semibold"
+              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition active:scale-95 hover:bg-slate-50"
               style={{ borderColor: BRAND, color: BRAND }}
             >
               Login
             </Link>
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-white shadow-sm"
+              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition active:scale-95 hover:opacity-90"
               style={{ backgroundColor: BRAND }}
             >
               Create Account
@@ -132,32 +132,37 @@ function HomePage() {
                 className="inline-flex items-center rounded-full bg-white border px-3 py-1 text-[11px] font-semibold"
                 style={{ color: BRAND }}
               >
-                Private digital service centre
+                GST registered · GSTIN {GSTIN}
               </span>
               <h1 className="mt-4 text-[28px] leading-tight sm:text-4xl md:text-5xl font-extrabold" style={{ color: BRAND }}>
-                Paperwork help for shops, retailers and CSC operators
+                PAN, tax and GST paperwork done for you
               </h1>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
-                PANME, run by CASH MAX SOLUTIONS, assists local businesses with income tax
-                return filing, GST work, photo making and everyday online form work.
+                Many people find official portals confusing. With years of hands-on
+                experience, PANME prepares and submits your PAN application on the official
+                NSDL portal on your behalf, and also handles ITR filing, GST work, photo
+                making and everyday online form work.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <Link
                   to="/auth"
-                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md"
+                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition active:scale-95 hover:shadow-lg"
                   style={{ backgroundColor: BRAND }}
                 >
                   Create Account
                 </Link>
                 <a
-                  href="tel:+918472028929"
-                  className="inline-flex justify-center items-center rounded-xl border bg-white px-6 py-3.5 text-sm font-bold"
+                  href={WA_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex justify-center items-center gap-2 rounded-xl border bg-white px-6 py-3.5 text-sm font-bold transition active:scale-95 hover:bg-slate-50"
                   style={{ borderColor: BRAND, color: BRAND }}
                 >
-                  Call +91 84720 28929
+                  💬 Message on WhatsApp
                 </a>
               </div>
             </div>
+
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {SERVICES.map((s) => (
