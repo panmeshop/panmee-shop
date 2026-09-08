@@ -293,17 +293,10 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
   return (
     <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
-      <h2 className="text-xl font-extrabold text-slate-900 mb-1">Register new account</h2>
-      <p className="text-[11px] text-slate-600 leading-relaxed mb-3">
-        We only ask for your name, email, WhatsApp number and a password so we can create your
-        customer account, send receipts and contact you about your request. No ID or document is
-        asked for here. See our{" "}
-        <a href="/privacy" className="font-semibold underline" style={{ color: BRAND }}>Privacy Policy</a>.
-      </p>
+      <h2 className="text-xl font-extrabold text-slate-900 mb-3">Register new account</h2>
 
       <Field label="Name" compact>
         <input className={compactInputCls} placeholder="Enter Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <p className="mt-1 text-[11px] text-slate-500">Used only to address you on receipts and support replies.</p>
       </Field>
       <Field label="WhatsApp No." compact>
         <div className="relative">
@@ -313,12 +306,11 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
             onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
             pattern="\d{10}" required />
         </div>
-        <p className="mt-1 text-[11px] text-slate-500">Used only to contact you about your own request. Never shared or used for marketing.</p>
       </Field>
       <Field label="Email" compact>
         <input type="email" className={compactInputCls} placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <p className="mt-1 text-[11px] text-slate-500">Used for login, password reset and receipts only.</p>
       </Field>
+
 
       <Field label="Password" compact>
         <div className="relative">
@@ -334,8 +326,9 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <label className="flex items-center gap-2 text-xs text-slate-800 mb-3 select-none cursor-pointer">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
-          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
-          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">Privacy Policy</a>
+          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="/terms">T&amp;C</a> and{" "}
+          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="/privacy">Privacy Policy</a>
+
         </span>
       </label>
 
