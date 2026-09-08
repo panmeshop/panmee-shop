@@ -56,6 +56,11 @@ const WA_LINK = `https://wa.me/${WA}?text=${encodeURIComponent("Hello PANME, I n
 
 const SERVICES = [
   {
+    icon: "🆔",
+    title: "PAN Card Application Help",
+    body: "New PAN application and correction work prepared and submitted on the official NSDL portal on your behalf, with acknowledgement copy shared with you.",
+  },
+  {
     icon: "📄",
     title: "Income Tax Return Filing",
     body: "Yearly ITR preparation and filing for salaried people, shop owners and retailers, with computation sheet and acknowledgement copy.",
@@ -70,25 +75,21 @@ const SERVICES = [
     title: "Photo Making & Printing",
     body: "Passport and form-size photos, background correction, signature scanning and resizing for common application forms.",
   },
-  {
-    icon: "🖥️",
-    title: "CSC & Cyber Cafe Support",
-    body: "Daily counter work — online form filling, typing, scanning, printing and general assistance for local customers.",
-  },
 ];
 
 const STEPS = [
   { n: "1", title: "Create your account", body: "Sign up free with your name, email and WhatsApp number." },
-  { n: "2", title: "Tell us the work", body: "ITR, GST, photo making or general form and typing work." },
+  { n: "2", title: "Tell us the work", body: "PAN, ITR, GST, photo making or general form and typing work." },
   { n: "3", title: "Confirm the charge", body: "We share the service charge with you before starting." },
   { n: "4", title: "Get your copy", body: "Work is completed and the receipt is shared with you." },
 ];
 
 const WHY = [
+  { title: "Experienced team", body: "Years of hands-on experience with PAN, tax and GST paperwork on official portals." },
   { title: "Clear charges", body: "You always know the service charge before any work begins." },
-  { title: "Your consent first", body: "Work is done only with your own documents and your approval." },
-  { title: "Local support", body: "Talk to us directly on phone or WhatsApp during working hours." },
+  { title: "GST registered", body: `A registered business you can verify — GSTIN ${GSTIN}.` },
 ];
+
 
 function HomePage() {
   return (
