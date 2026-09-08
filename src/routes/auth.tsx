@@ -326,8 +326,9 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <label className="flex items-center gap-2 text-xs text-slate-800 mb-3 select-none cursor-pointer">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="w-4 h-4 accent-[var(--brand)] cursor-pointer" />
         <span>
-          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">T&amp;C</a> and{" "}
-          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="#">Privacy Policy</a>
+          I agree to the following: <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="/terms">T&amp;C</a> and{" "}
+          <a className="font-semibold cursor-pointer" style={{ color: BRAND }} href="/privacy">Privacy Policy</a>
+
         </span>
       </label>
 
