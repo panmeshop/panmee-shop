@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 const TITLE = "Our Services — ITR, GST, Photo Making & CSC | PANME";
 const DESC =
   "PANME offers income tax return (ITR) filing, GST registration and monthly returns, passport-size photo making and printing, and everyday CSC / cyber cafe work for customers across India.";
-const URL = "https://panme.shop/services";
+const URL = "https://panme.in/services";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/services")({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
           name: "PANME",
-          url: "https://panme.shop",
+          url: "https://panme.in",
           description: DESC,
           areaServed: { "@type": "Country", name: "India" },
         }),

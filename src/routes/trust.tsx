@@ -17,9 +17,9 @@ export const Route = createFileRoute("/trust")({
           "How PANME handles account security, document privacy and customer data.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://panme.shop/trust" },
+      { property: "og:url", content: "https://panme.in/trust" },
     ],
-    links: [{ rel: "canonical", href: "https://panme.shop/trust" }],
+    links: [{ rel: "canonical", href: "https://panme.in/trust" }],
   }),
 });
 
@@ -113,7 +113,7 @@ function TrustPage() {
           <p>
             To report a security concern or suspected incident, please contact:
             <br />
-            <span className="font-medium">support@panme.shop</span>
+            <span className="font-medium">contact@panme.in</span>
           </p>
           <p className="text-xs text-gray-500">
             Please include steps to reproduce and any relevant context. We aim to acknowledge
