@@ -48,7 +48,7 @@ function TermsPage() {
 
         <Section title="About the service">
           <p>
-            PANME is a private digital service centre operated by CASH MAX SOLUTIONS. We provide
+            PANME is a private digital service centre. We provide
             paid assistance with income tax return filing, GST registration and returns, photo making
             and printing, and general online form and typing work, mainly for local shop owners,
             retailers and CSC / cyber cafe operators.
