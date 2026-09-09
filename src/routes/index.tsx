@@ -40,6 +40,7 @@ export const Route = createFileRoute("/")({
             "Income Tax Return filing assistance",
             "GST registration and return filing assistance",
             "Passport size photo making and printing",
+            "Digital products and software sales",
             "CSC and cyber cafe paperwork support",
           ],
         }),
