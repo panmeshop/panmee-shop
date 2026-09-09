@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
+import panmeMark from "@/assets/panme-mark.png";
 
-const TITLE = "PANME|PAN Card Assistance, ITR Filing, GST & Photo Making";
+const TITLE = "PANME | PAN Card Assistance, ITR Filing, GST, Software & Photo Making";
 const DESC =
-  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
+  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, digital products and software, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
 
 export const Route = createFileRoute("/")({
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/")({
             "Income Tax Return filing assistance",
             "GST registration and return filing assistance",
             "Passport size photo making and printing",
+            "Digital products and software sales",
             "CSC and cyber cafe paperwork support",
           ],
         }),
@@ -83,6 +85,13 @@ const SERVICES = [
     cardClass: "bg-panme-rose border-rose-200",
     iconClass: "bg-rose-100",
   },
+  {
+    icon: "💻",
+    title: "Digital Products & Software",
+    body: "We also sell digital products and software — licences, ready-to-use tools and utility software for shops, retailers and service centres, delivered digitally.",
+    cardClass: "bg-panme-mint border-emerald-100",
+    iconClass: "bg-emerald-100",
+  },
 ];
 
 const STEPS = [
@@ -107,6 +116,11 @@ function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img src={panLogo.url} alt="PANME logo" className="w-9 h-9 rounded-full object-cover" />
+            <img
+              src={panmeMark}
+              alt="PANME digital products mark"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm"
+            />
             <div className="min-w-0">
               <div className="font-extrabold leading-tight truncate tracking-tight" style={{ color: BRAND }}>PANME</div>
               <div className="text-[11px] text-slate-500 truncate">Digital service centre</div>
@@ -115,14 +129,14 @@ function HomePage() {
           <nav className="flex items-center gap-2 shrink-0">
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition active:scale-95 hover:bg-slate-50"
+              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-md hover:bg-emerald-50"
               style={{ borderColor: BRAND, color: BRAND }}
             >
               Login
             </Link>
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition active:scale-95 hover:opacity-90"
+              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110"
               style={{ backgroundColor: BRAND }}
             >
               Create Account
@@ -154,7 +168,7 @@ function HomePage() {
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <Link
                   to="/auth"
-                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition active:scale-95 hover:shadow-lg"
+                  className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-xl hover:brightness-110"
                   style={{ backgroundColor: BRAND }}
                 >
                   Create Account
@@ -173,7 +187,7 @@ function HomePage() {
 
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              {SERVICES.map((s) => (
+              {SERVICES.slice(0, 4).map((s) => (
                 <div key={s.title} className={`rounded-2xl border shadow-sm p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-1 ${s.cardClass}`}>
                   <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${s.iconClass}`}>{s.icon}</div>
                   <div className="mt-2 text-[13px] sm:text-sm font-bold leading-snug" style={{ color: BRAND }}>
@@ -302,14 +316,14 @@ function HomePage() {
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 to="/auth"
-                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition active:scale-95"
+                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-xl"
                 style={{ color: BRAND }}
               >
                 Create Account
               </Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition active:scale-95 hover:bg-white/10"
+                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-lg hover:bg-white/10"
               >
                 Login
               </Link>
@@ -319,18 +333,15 @@ function HomePage() {
       </main>
 
       <footer className="bg-white border-t">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-600 space-y-3">
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-600 space-y-3 text-center">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link to="/services" className="hover:underline font-semibold" style={{ color: BRAND }}>Services</Link>
             <Link to="/privacy" className="hover:underline font-semibold" style={{ color: BRAND }}>Privacy Policy</Link>
             <Link to="/terms" className="hover:underline font-semibold" style={{ color: BRAND }}>Terms &amp; Conditions</Link>
             <Link to="/refund" className="hover:underline font-semibold" style={{ color: BRAND }}>Refund Policy</Link>
             <Link to="/trust" className="hover:underline font-semibold" style={{ color: BRAND }}>Trust &amp; Security</Link>
           </div>
-          <p>
-            © {new Date().getFullYear()} PANME · GSTIN {GSTIN} · An independent service
-            provider assisting customers with applications on official portals.
-          </p>
+          <p>© {new Date().getFullYear()} PANME · GSTIN {GSTIN}</p>
         </div>
       </footer>
     </div>
