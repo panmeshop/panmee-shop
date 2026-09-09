@@ -187,7 +187,7 @@ function HomePage() {
 
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              {SERVICES.map((s) => (
+              {SERVICES.slice(0, 4).map((s) => (
                 <div key={s.title} className={`rounded-2xl border shadow-sm p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-1 ${s.cardClass}`}>
                   <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${s.iconClass}`}>{s.icon}</div>
                   <div className="mt-2 text-[13px] sm:text-sm font-bold leading-snug" style={{ color: BRAND }}>
