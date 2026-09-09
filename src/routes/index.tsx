@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
+import panmeMark from "@/assets/panme-mark.png";
 
-const TITLE = "PANME|PAN Card Assistance, ITR Filing, GST & Photo Making";
+const TITLE = "PANME | PAN Card Assistance, ITR Filing, GST, Software & Photo Making";
 const DESC =
-  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, photo making and everyday cyber cafe paperwork.";
+  "PANME is a private digital service centre. With years of hands-on experience we prepare and submit PAN card applications on the official NSDL portal on our customers' behalf, and also assist with income tax return filing, GST registration and returns, digital products and software, photo making and everyday cyber cafe paperwork.";
 const URL = "https://panme.in/";
 
 export const Route = createFileRoute("/")({
