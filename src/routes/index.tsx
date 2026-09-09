@@ -129,14 +129,14 @@ function HomePage() {
           <nav className="flex items-center gap-2 shrink-0">
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition active:scale-95 hover:bg-slate-50"
+              className="inline-flex items-center rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-semibold transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-md hover:bg-emerald-50"
               style={{ borderColor: BRAND, color: BRAND }}
             >
               Login
             </Link>
             <Link
               to="/auth"
-              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition active:scale-95 hover:opacity-90"
+              className="inline-flex items-center rounded-lg px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110"
               style={{ backgroundColor: BRAND }}
             >
               Create Account
