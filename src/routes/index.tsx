@@ -316,14 +316,14 @@ function HomePage() {
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 to="/auth"
-                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition active:scale-95"
+                className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold shadow transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-xl"
                 style={{ color: BRAND }}
               >
                 Create Account
               </Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition active:scale-95 hover:bg-white/10"
+                className="inline-flex items-center justify-center rounded-xl border border-white/70 px-7 py-3.5 text-sm font-bold text-white transition-all duration-300 active:scale-95 hover:-translate-y-0.5 hover:shadow-lg hover:bg-white/10"
               >
                 Login
               </Link>
