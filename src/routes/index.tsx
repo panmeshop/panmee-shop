@@ -333,18 +333,15 @@ function HomePage() {
       </main>
 
       <footer className="bg-white border-t">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-600 space-y-3">
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-600 space-y-3 text-center">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link to="/services" className="hover:underline font-semibold" style={{ color: BRAND }}>Services</Link>
             <Link to="/privacy" className="hover:underline font-semibold" style={{ color: BRAND }}>Privacy Policy</Link>
             <Link to="/terms" className="hover:underline font-semibold" style={{ color: BRAND }}>Terms &amp; Conditions</Link>
             <Link to="/refund" className="hover:underline font-semibold" style={{ color: BRAND }}>Refund Policy</Link>
             <Link to="/trust" className="hover:underline font-semibold" style={{ color: BRAND }}>Trust &amp; Security</Link>
           </div>
-          <p>
-            © {new Date().getFullYear()} PANME · GSTIN {GSTIN} · An independent service
-            provider assisting customers with applications on official portals.
-          </p>
+          <p>© {new Date().getFullYear()} PANME · GSTIN {GSTIN}</p>
         </div>
       </footer>
     </div>
