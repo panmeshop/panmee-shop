@@ -85,6 +85,13 @@ const SERVICES = [
     cardClass: "bg-panme-rose border-rose-200",
     iconClass: "bg-rose-100",
   },
+  {
+    icon: "💻",
+    title: "Digital Products & Software",
+    body: "We also sell digital products and software — licences, ready-to-use tools and utility software for shops, retailers and service centres, delivered digitally.",
+    cardClass: "bg-panme-mint border-emerald-100",
+    iconClass: "bg-emerald-100",
+  },
 ];
 
 const STEPS = [
