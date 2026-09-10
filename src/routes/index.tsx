@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import panLogo from "@/assets/pan-logo.asset.json";
+import reviewPhoto from "@/assets/review-customer.jpg.asset.json";
 
 const TITLE = "PANME | PAN Card Assistance, ITR Filing, GST, Software & Photo Making";
 const DESC =
@@ -249,6 +250,38 @@ function HomePage() {
                 <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{w.body}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Reviews */}
+        <section className="px-4 sm:px-6 py-12">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-center" style={{ color: BRAND }}>
+              What our customers say
+            </h2>
+            <div className="mt-8 max-w-2xl mx-auto">
+              <article className="rounded-2xl border border-emerald-100 bg-panme-green shadow-sm p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={reviewPhoto.url}
+                    alt="PANME customer review"
+                    className="h-14 w-14 rounded-full object-cover border-2 border-white shadow-sm"
+                  />
+                  <div>
+                    <div className="text-amber-500 text-sm tracking-wide">★★★★★</div>
+                    <div className="font-bold text-[15px]" style={{ color: BRAND }}>
+                      10/10 | Excellent Service!
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-4 text-[13px] sm:text-sm leading-relaxed text-slate-700">
+                  “PANME helped me with my GST registration and made the entire process very
+                  simple and hassle-free. The service was professional, quick and transparent.
+                  I’m really happy with the support and would definitely recommend PANME to
+                  others.”
+                </p>
+              </article>
+            </div>
           </div>
         </section>
 
