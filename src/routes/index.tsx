@@ -115,7 +115,9 @@ function HomePage() {
       <header className="bg-white/90 backdrop-blur border-b sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src={panLogo.url} alt="PANME logo" className="w-9 h-9 rounded-lg object-cover" />
+            <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${BRAND}4D` }}>
+              <img src={panLogo.url} alt="PANME logo" className="w-6 h-6 rounded-md object-cover" />
+            </div>
             <div className="min-w-0">
               <div className="font-extrabold leading-tight truncate tracking-tight" style={{ color: BRAND }}>PANME</div>
               <div className="text-[11px] text-slate-500 truncate">Digital service centre</div>
