@@ -17,6 +17,8 @@ import {
   adminSetSweetToggle,
   adminSetSweetSong,
   adminDeleteSweetSong,
+  adminGetRegistrationFee,
+  adminSetRegistrationFee,
 } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 const MAX_LEN = 2000;
 const MAX_LEN_PF = 2000;
 
-type Tab = "notification" | "panfinder" | "support" | "sweet";
+type Tab = "notification" | "panfinder" | "support" | "sweet" | "registration";
 
 
 function NotificationAdminPage() {
@@ -49,6 +51,8 @@ function NotificationAdminPage() {
   const setSweetToggleFn = useServerFn(adminSetSweetToggle);
   const setSweetSongFn = useServerFn(adminSetSweetSong);
   const delSweetSongFn = useServerFn(adminDeleteSweetSong);
+  const getRegFeeFn = useServerFn(adminGetRegistrationFee);
+  const setRegFeeFn = useServerFn(adminSetRegistrationFee);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [tab, setTab] = useState<Tab>("notification");
@@ -84,6 +88,12 @@ function NotificationAdminPage() {
   const [swSongUrl, setSwSongUrl] = useState("");
   const [swBusy, setSwBusy] = useState<"" | "flowers" | "song" | "upload" | "delete">("");
 
+  // Registration charge
+  const [regEnabled, setRegEnabled] = useState(false);
+  const [regAmount, setRegAmount] = useState(99);
+  const [regInput, setRegInput] = useState("99");
+  const [regBusy, setRegBusy] = useState<"" | "toggle" | "amount">("");
+
   useEffect(() => {
     (async () => {
       try {
@@ -106,6 +116,14 @@ function NotificationAdminPage() {
             setSwFlowers(sw.flowers);
             setSwSong(sw.song);
             setSwSongUrl(sw.songUrl);
+          } catch {
+            /* ignore */
+          }
+          try {
+            const rf = await getRegFeeFn();
+            setRegEnabled(rf.enabled);
+            setRegAmount(rf.amount);
+            setRegInput(String(rf.amount));
           } catch {
             /* ignore */
           }
@@ -416,7 +434,74 @@ function NotificationAdminPage() {
         >
           Sweet
         </button>
+        <button
+          onClick={() => setTab("registration")}
+          className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            tab === "registration" ? "bg-[#104e3d] text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          Registration Charge
+        </button>
       </div>
+
+      {tab === "registration" && (
+        <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="text-xs text-gray-500">Status</div>
+              <div className={`text-lg font-bold ${regEnabled ? "text-emerald-600" : "text-gray-500"}`}>
+                {regEnabled ? `Enabled · ₹${regAmount}` : "Disabled"}
+              </div>
+              <p className="text-xs text-gray-600 mt-1">
+                Enable karne par naya user pehle ₹{regAmount} pay karega, payment success ke baad hi account banega.
+                Purane users par koi asar nahi.
+              </p>
+            </div>
+            <button
+              onClick={toggleRegFee}
+              disabled={regBusy !== ""}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 ${
+                regEnabled ? "bg-gray-600 hover:bg-gray-700" : "bg-[#104e3d] hover:bg-[#0d3f31]"
+              }`}
+            >
+              {regBusy === "toggle" ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : regEnabled ? (
+                <PowerOff className="w-4 h-4" />
+              ) : (
+                <Power className="w-4 h-4" />
+              )}
+              {regBusy === "toggle" ? "Saving…" : regEnabled ? "Disable" : "Enable"}
+            </button>
+          </div>
+
+          <div className="border-t pt-4 space-y-3">
+            <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide block">
+              Registration amount (₹)
+            </label>
+            <input
+              value={regInput}
+              onChange={(e) => setRegInput(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              placeholder="99"
+              className="w-full sm:w-48 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-[#104e3d] focus:ring-2 focus:ring-[#104e3d]/20 outline-none px-3 py-2.5 text-sm transition-colors"
+            />
+            <button
+              onClick={saveRegAmount}
+              disabled={regBusy !== "" || regInput === "" || Number(regInput) === regAmount}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white bg-[#104e3d] hover:bg-[#0d3f31] cursor-pointer transition-colors disabled:opacity-60"
+            >
+              {regBusy === "amount" ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {regBusy === "amount" ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </section>
+      )}
+
 
       {tab === "sweet" && (
         <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-5 space-y-5">

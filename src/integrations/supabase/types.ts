@@ -179,6 +179,63 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_payments: {
+        Row: {
+          amount: number
+          consumed_at: string | null
+          created_at: string
+          created_user_id: string | null
+          email: string
+          failed_at: string | null
+          full_name: string | null
+          gateway_order_id: string | null
+          id: string
+          merchant_order_id: string
+          mobile: string | null
+          paid_at: string | null
+          payment_url: string | null
+          response_data: Json | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          consumed_at?: string | null
+          created_at?: string
+          created_user_id?: string | null
+          email: string
+          failed_at?: string | null
+          full_name?: string | null
+          gateway_order_id?: string | null
+          id?: string
+          merchant_order_id: string
+          mobile?: string | null
+          paid_at?: string | null
+          payment_url?: string | null
+          response_data?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          consumed_at?: string | null
+          created_at?: string
+          created_user_id?: string | null
+          email?: string
+          failed_at?: string | null
+          full_name?: string | null
+          gateway_order_id?: string | null
+          id?: string
+          merchant_order_id?: string
+          mobile?: string | null
+          paid_at?: string | null
+          payment_url?: string | null
+          response_data?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       telegram_links: {
         Row: {
           chat_id: number | null
@@ -390,6 +447,14 @@ export type Database = {
           visible: boolean
         }[]
       }
+      admin_get_registration_fee: {
+        Args: never
+        Returns: {
+          amount: number
+          enabled: boolean
+          version: number
+        }[]
+      }
       admin_get_route_auto: { Args: never; Returns: boolean }
       admin_get_support_number: {
         Args: never
@@ -441,6 +506,14 @@ export type Database = {
       admin_set_panfinder_visible: {
         Args: { p_visible: boolean }
         Returns: boolean
+      }
+      admin_set_registration_fee: {
+        Args: { p_amount: number; p_enabled: boolean }
+        Returns: {
+          amount: number
+          enabled: boolean
+          version: number
+        }[]
       }
       admin_set_route_auto: { Args: { p_enabled: boolean }; Returns: boolean }
       admin_set_support_number: { Args: { p_number: string }; Returns: number }
@@ -512,6 +585,14 @@ export type Database = {
         Returns: {
           version: number
           visible: boolean
+        }[]
+      }
+      get_registration_fee: {
+        Args: never
+        Returns: {
+          amount: number
+          enabled: boolean
+          version: number
         }[]
       }
       get_support_number: {

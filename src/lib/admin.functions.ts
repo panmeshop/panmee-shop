@@ -507,3 +507,33 @@ export const adminDeleteSweetSong = createServerFn({ method: "POST" })
     await sb.rpc("admin_set_sweet_flag", { p_key: "sweet_song_enabled", p_value: false as any });
     return { ok: true };
   });
+
+export const adminGetRegistrationFee = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_registration_fee");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      enabled: !!row?.enabled,
+      amount: Number(row?.amount ?? 99),
+    };
+  });
+
+export const adminSetRegistrationFee = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { enabled?: boolean; amount?: number }) => ({
+    enabled: d?.enabled == null ? null : !!d.enabled,
+    amount: d?.amount == null ? null : Number(d.amount),
+  }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: res, error } = await (context as any).supabase.rpc("admin_set_registration_fee", {
+      p_enabled: data.enabled,
+      p_amount: data.amount,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(res) ? res[0] : res;
+    return { enabled: !!row?.enabled, amount: Number(row?.amount ?? 99) };
+  });

@@ -61,6 +61,47 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
           "@/integrations/supabase/client.server"
         );
 
+        // Registration-charge orders live in their own table and never touch
+        // the wallet. Route them separately, wallet logic untouched.
+        const { data: regRow } = await supabaseAdmin
+          .from("registration_payments")
+          .select("merchant_order_id, status")
+          .eq("merchant_order_id", merchantOrderId)
+          .maybeSingle();
+
+        if (regRow) {
+          try {
+            if (event === "payment.success") {
+              await supabaseAdmin
+                .from("registration_payments")
+                .update({
+                  status: "paid",
+                  paid_at: evt?.paid_at
+                    ? new Date(evt.paid_at).toISOString()
+                    : new Date().toISOString(),
+                  gateway_order_id: String(evt?.order_id ?? ""),
+                  response_data: evt,
+                })
+                .eq("merchant_order_id", merchantOrderId)
+                .neq("status", "paid");
+            } else if (event === "payment.failed" || event === "payment.expired") {
+              await supabaseAdmin
+                .from("registration_payments")
+                .update({
+                  status: event === "payment.failed" ? "failed" : "expired",
+                  failed_at: new Date().toISOString(),
+                  response_data: evt,
+                })
+                .eq("merchant_order_id", merchantOrderId)
+                .eq("status", "pending");
+            }
+          } catch (e) {
+            console.error("[autoupi] registration handler error", e);
+            return new Response("error", { status: 500 });
+          }
+          return new Response("ok", { status: 200 });
+        }
+
         try {
           if (event === "payment.success") {
             const paidAt = evt?.paid_at
