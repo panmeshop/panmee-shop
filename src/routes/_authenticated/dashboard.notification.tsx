@@ -17,6 +17,8 @@ import {
   adminSetSweetToggle,
   adminSetSweetSong,
   adminDeleteSweetSong,
+  adminGetRegistrationFee,
+  adminSetRegistrationFee,
 } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/notification")({
 const MAX_LEN = 2000;
 const MAX_LEN_PF = 2000;
 
-type Tab = "notification" | "panfinder" | "support" | "sweet";
+type Tab = "notification" | "panfinder" | "support" | "sweet" | "registration";
 
 
 function NotificationAdminPage() {
@@ -49,6 +51,8 @@ function NotificationAdminPage() {
   const setSweetToggleFn = useServerFn(adminSetSweetToggle);
   const setSweetSongFn = useServerFn(adminSetSweetSong);
   const delSweetSongFn = useServerFn(adminDeleteSweetSong);
+  const getRegFeeFn = useServerFn(adminGetRegistrationFee);
+  const setRegFeeFn = useServerFn(adminSetRegistrationFee);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [tab, setTab] = useState<Tab>("notification");
@@ -83,6 +87,12 @@ function NotificationAdminPage() {
   const [swSong, setSwSong] = useState(false);
   const [swSongUrl, setSwSongUrl] = useState("");
   const [swBusy, setSwBusy] = useState<"" | "flowers" | "song" | "upload" | "delete">("");
+
+  // Registration charge
+  const [regEnabled, setRegEnabled] = useState(false);
+  const [regAmount, setRegAmount] = useState(99);
+  const [regInput, setRegInput] = useState("99");
+  const [regBusy, setRegBusy] = useState<"" | "toggle" | "amount">("");
 
   useEffect(() => {
     (async () => {
