@@ -382,6 +382,51 @@ function NotificationAdminPage() {
     }
   };
 
+  const toggleRegFee = async () => {
+    const next = !regEnabled;
+    const confirmation = await Swal.fire({
+      icon: "question",
+      title: next ? "Enable registration charge?" : "Disable registration charge?",
+      showCancelButton: true,
+      confirmButtonText: next ? "Enable" : "Disable",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#0f5d4a",
+    });
+    if (!confirmation.isConfirmed) return;
+    setRegBusy("toggle");
+    try {
+      const result = await setRegFeeFn({ data: { enabled: next } });
+      setRegEnabled(result.enabled);
+      setRegAmount(result.amount);
+      setRegInput(String(result.amount));
+      await swalSuccess(result.enabled ? "Registration charge enabled" : "Registration charge disabled");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Failed", text: err?.message || "Error" });
+    } finally {
+      setRegBusy("");
+    }
+  };
+
+  const saveRegAmount = async () => {
+    const amount = Number(regInput);
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {
+      Swal.fire({ icon: "error", title: "Invalid amount", text: "₹1 se ₹100000 ke beech amount daalein." });
+      return;
+    }
+    setRegBusy("amount");
+    try {
+      const result = await setRegFeeFn({ data: { amount } });
+      setRegEnabled(result.enabled);
+      setRegAmount(result.amount);
+      setRegInput(String(result.amount));
+      await swalSuccess("Registration amount updated");
+    } catch (err: any) {
+      Swal.fire({ icon: "error", title: "Save failed", text: err?.message || "Error" });
+    } finally {
+      setRegBusy("");
+    }
+  };
+
 
 
   if (allowed !== true) {

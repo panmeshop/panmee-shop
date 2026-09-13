@@ -4,6 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { sendOtp, verifyOtp, resetPassword, verifyCaptcha } from "@/lib/otp.functions";
+import {
+  checkRegistrationPayment,
+  completeRegistration,
+  createRegistrationOrder,
+  getRegistrationFee,
+} from "@/lib/registration.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
 import panLogo from "@/assets/pan-logo.asset.json";
 import heroImage from "@/assets/panme-verification-hero.jpg.asset.json";
@@ -242,6 +248,10 @@ function PrimaryBtn({ children, compact, ...p }: React.ButtonHTMLAttributes<HTML
 /* ---------------- REGISTER (no OTP) ---------------- */
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const verifyCaptchaFn = useServerFn(verifyCaptcha);
+  const getRegistrationFeeFn = useServerFn(getRegistrationFee);
+  const createRegistrationOrderFn = useServerFn(createRegistrationOrder);
+  const checkRegistrationPaymentFn = useServerFn(checkRegistrationPayment);
+  const completeRegistrationFn = useServerFn(completeRegistration);
   const { token: turnstileToken, reset: resetTurnstile, widgetRef } = useTurnstile();
 
   const [name, setName] = useState("");
@@ -252,6 +262,96 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const [agree, setAgree] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentOrder, setPaymentOrder] = useState<{
+    merchantOrderId: string;
+    amount: number;
+    paymentUrl: string | null;
+    upiUri: string | null;
+    qrBase64: string | null;
+  } | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(300);
+  const paymentSettledRef = useRef(false);
+  const checkingPaymentRef = useRef(false);
+
+  const resetRegistration = useCallback(() => {
+    setName("");
+    setMobile("");
+    setEmail("");
+    setPassword("");
+    setPaymentOrder(null);
+    resetTurnstile();
+  }, [resetTurnstile]);
+
+  useEffect(() => {
+    if (!paymentOrder) return;
+    setSecondsLeft(300);
+    const id = window.setInterval(() => {
+      setSecondsLeft((current) => (current > 0 ? current - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [paymentOrder?.merchantOrderId]);
+
+  useEffect(() => {
+    if (!paymentOrder) return;
+    paymentSettledRef.current = false;
+
+    const failPayment = async (message: string) => {
+      if (paymentSettledRef.current) return;
+      paymentSettledRef.current = true;
+      resetRegistration();
+      await swalError(message);
+    };
+
+    const check = async () => {
+      if (paymentSettledRef.current || checkingPaymentRef.current) return;
+      checkingPaymentRef.current = true;
+      try {
+        const result = await checkRegistrationPaymentFn({
+          data: { merchantOrderId: paymentOrder.merchantOrderId },
+        });
+        if (result.status === "paid") {
+          paymentSettledRef.current = true;
+          await completeRegistrationFn({
+            data: {
+              merchantOrderId: paymentOrder.merchantOrderId,
+              name,
+              mobile,
+              email,
+              password,
+            },
+          });
+          resetRegistration();
+          await swalSuccess("Account Created Succesful");
+          onSwitch();
+        } else if (result.status === "failed" || result.status === "expired") {
+          await failPayment(
+            result.status === "expired"
+              ? "Payment session expired. Please register again."
+              : "Payment failed. Please register again.",
+          );
+        }
+      } catch (err: any) {
+        if (paymentSettledRef.current) {
+          paymentSettledRef.current = false;
+          setError(err?.message || "Registration failed");
+          await swalError(err?.message || "Registration failed");
+        }
+      } finally {
+        checkingPaymentRef.current = false;
+      }
+    };
+
+    void check();
+    const id = window.setInterval(check, 2000);
+    return () => window.clearInterval(id);
+  }, [paymentOrder?.merchantOrderId]);
+
+  useEffect(() => {
+    if (!paymentOrder || secondsLeft > 0 || paymentSettledRef.current) return;
+    paymentSettledRef.current = true;
+    resetRegistration();
+    void swalError("Payment session expired. Please register again.");
+  }, [secondsLeft, paymentOrder?.merchantOrderId, resetRegistration]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,6 +368,20 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       if (TURNSTILE_SITE_KEY) {
         await verifyCaptchaFn({ data: { turnstileToken } });
       }
+      const fee = await getRegistrationFeeFn();
+      if (fee.enabled) {
+        const order = await createRegistrationOrderFn({
+          data: { name, mobile, email },
+        });
+        setPaymentOrder({
+          merchantOrderId: order.merchantOrderId,
+          amount: order.amount,
+          paymentUrl: order.paymentUrl,
+          upiUri: order.upiUri,
+          qrBase64: order.qrBase64,
+        });
+        return;
+      }
       const metaData: Record<string, any> = { full_name: name, mobile };
       const { error: sErr } = await supabase.auth.signUp({
         email, password,
@@ -276,9 +390,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       // Never auto-login after registration
       await supabase.auth.signOut().catch(() => {});
       if (sErr) throw sErr;
-      setName(""); setMobile(""); setPassword("");
-      resetTurnstile();
-      await swalSuccess("Account created successfully! Please login to continue.");
+      resetRegistration();
+      await swalSuccess("Account Created Succesful");
       onSwitch();
     } catch (err: any) {
       resetTurnstile();
@@ -290,6 +403,45 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       setLoading(false);
     }
   };
+
+  if (paymentOrder) {
+    const paymentHref = paymentOrder.upiUri || paymentOrder.paymentUrl;
+    return (
+      <div className="text-center" style={{ ["--brand" as any]: BRAND }}>
+        <h2 className="text-xl font-extrabold text-slate-900">Complete Registration</h2>
+        <div className="mt-2 text-xs font-mono text-slate-500">{paymentOrder.merchantOrderId}</div>
+        <div className="mt-4 mx-auto w-fit rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+          {paymentOrder.qrBase64 ? (
+            <img
+              src={paymentOrder.qrBase64}
+              alt="Registration payment QR code"
+              className="h-48 w-48 object-contain"
+            />
+          ) : paymentOrder.paymentUrl ? (
+            <a href={paymentOrder.paymentUrl} target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: BRAND }}>
+              Open payment page
+            </a>
+          ) : null}
+        </div>
+        <div className="mt-3 text-lg font-extrabold text-slate-900">Pay ₹{paymentOrder.amount}</div>
+        <div className="text-xs text-slate-500">waiting for payment..</div>
+        <div className="mt-2 text-sm font-bold tabular-nums" style={{ color: secondsLeft > 0 ? BRAND : "#dc2626" }}>
+          {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:{String(secondsLeft % 60).padStart(2, "0")}
+        </div>
+        {paymentHref && (
+          <a
+            href={paymentHref}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-md font-bold text-white"
+            style={{ backgroundColor: BRAND }}
+          >
+            PAY ₹{paymentOrder.amount}
+          </a>
+        )}
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} style={{ ["--brand" as any]: BRAND }}>
