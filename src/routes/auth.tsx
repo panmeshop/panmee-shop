@@ -310,7 +310,6 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
           data: { merchantOrderId: paymentOrder.merchantOrderId },
         });
         if (result.status === "paid") {
-          paymentSettledRef.current = true;
           await completeRegistrationFn({
             data: {
               merchantOrderId: paymentOrder.merchantOrderId,
@@ -320,22 +319,17 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
               password,
             },
           });
+          paymentSettledRef.current = true;
           resetRegistration();
-          await swalSuccess("Account Created Succesful");
+          await swalSuccess("Account Created Successful");
           onSwitch();
         } else if (result.status === "failed" || result.status === "expired") {
-          await failPayment(
-            result.status === "expired"
-              ? "Payment session expired. Please register again."
-              : "Payment failed. Please register again.",
-          );
+          await failPayment("Payment Failed");
         }
       } catch (err: any) {
-        if (paymentSettledRef.current) {
-          paymentSettledRef.current = false;
-          setError(err?.message || "Registration failed");
-          await swalError(err?.message || "Registration failed");
-        }
+        // A temporary network/Cloudflare interruption must not replace the
+        // final payment result. The next poll safely retries this same order.
+        console.error("[registration] status check interrupted", err);
       } finally {
         checkingPaymentRef.current = false;
       }
@@ -350,7 +344,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     if (!paymentOrder || secondsLeft > 0 || paymentSettledRef.current) return;
     paymentSettledRef.current = true;
     resetRegistration();
-    void swalError("Payment session expired. Please register again.");
+    void swalError("Payment Failed");
   }, [secondsLeft, paymentOrder?.merchantOrderId, resetRegistration]);
 
   const submit = async (e: React.FormEvent) => {
@@ -391,7 +385,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       await supabase.auth.signOut().catch(() => {});
       if (sErr) throw sErr;
       resetRegistration();
-      await swalSuccess("Account Created Succesful");
+      await swalSuccess("Account Created Successful");
       onSwitch();
     } catch (err: any) {
       resetTurnstile();
