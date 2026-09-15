@@ -225,7 +225,10 @@ export const completeRegistration = createServerFn({ method: "POST" })
     if (!row) throw new Error("order_not_found");
     if (row.email !== data.email) throw new Error("order_mismatch");
     if (row.status !== "paid") throw new Error("payment_not_completed");
-    if (row.consumed_at) throw new Error("order_already_used");
+    // A successful account creation response can occasionally be interrupted
+    // in transit. Treat a retry for that same completed order as success.
+    if (row.consumed_at && row.created_user_id) return { ok: true };
+    if (row.consumed_at) throw new Error("registration_in_progress");
 
     // Claim the order first so the same payment can never create two accounts.
     const { data: claimed, error: claimErr } = await supabaseAdmin
