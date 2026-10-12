@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { IndianRupee, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useSectionLoading } from "@/components/SectionLoading";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
@@ -59,6 +59,7 @@ function WalletPage() {
   const search = useSearch({ from: "/_authenticated/dashboard/wallet" });
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
+  useSectionLoading(loading);
   const [hasPending, setHasPending] = useState(false);
   const runVerify = useServerFn(verifyTopup);
   const verifiedRef = useRef<Set<string>>(new Set());
@@ -66,6 +67,7 @@ function WalletPage() {
 
 
   const load = async () => {
+    try {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const [walletRes, topupsRes] = await Promise.all([
@@ -97,6 +99,7 @@ function WalletPage() {
       }),
     );
     setHasPending(anyPending);
+    } finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -223,6 +226,8 @@ function AddMoneyPanel({
   const [amount, setAmount] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [minAmt, setMinAmt] = useState<number>(1);
+  const [minLoading, setMinLoading] = useState(true);
+  useSectionLoading(minLoading);
   const [order, setOrder] = useState<{
     merchantOrderId: string;
     payableAmount: number;
@@ -241,10 +246,12 @@ function AddMoneyPanel({
   useEffect(() => {
     let active = true;
     const fetchMin = async () => {
+      try {
       const { data } = await supabase.rpc("get_min_topup");
       if (!active) return;
       const v = Number(data ?? 1);
       setMinAmt(Number.isFinite(v) && v >= 1 ? v : 1);
+      } finally { if (active) setMinLoading(false); }
     };
     fetchMin();
     const id = setInterval(fetchMin, 5000);
@@ -349,9 +356,7 @@ function AddMoneyPanel({
           <div className="text-[10px] uppercase tracking-wider opacity-80">Available Balance</div>
           <div className="mt-0.5 flex items-center gap-1.5">
             <IndianRupee className="w-5 h-5 sm:w-6 sm:h-6" />
-            {balanceLoading ? (
-              <Skeleton className="h-7 w-24 rounded-md bg-white/25" />
-            ) : (
+            {!balanceLoading && (
               <span className="text-2xl sm:text-3xl font-extrabold leading-none">
                 {balance.toFixed(2)}
               </span>
