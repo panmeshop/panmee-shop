@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin.functions";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   component: AdminPage,
@@ -40,6 +41,8 @@ function AdminPage() {
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
+  useSectionLoading(pageLoading || loading);
   const [charge, setCharge] = useState<number>(100);
   const [chargeInput, setChargeInput] = useState<string>("100");
   const [savingCharge, setSavingCharge] = useState(false);
@@ -75,6 +78,8 @@ function AdminPage() {
         }
       } catch {
         setAllowed(false);
+      } finally {
+        setPageLoading(false);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,14 +167,7 @@ function AdminPage() {
   }, [allowed, navigate]);
 
   if (allowed !== true) {
-    // Skeleton — non-admins ko bhi same loading dikhega, fir silently /dashboard pe redirect
-    return (
-      <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
-        <div className="h-7 w-48 bg-gray-200 rounded animate-pulse" />
-        <div className="h-32 bg-gray-200 rounded-xl animate-pulse" />
-        <div className="h-64 bg-gray-200 rounded-xl animate-pulse" />
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -316,18 +314,6 @@ function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {loading && (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={`sk-${i}`} className="border-b">
-                    <td className="py-3 px-2"><div className="h-4 w-24 rounded bg-gray-200 animate-pulse" /></td>
-                    <td className="py-3 px-2"><div className="h-4 w-48 rounded bg-gray-200 animate-pulse" /></td>
-                    <td className="py-3 px-2"><div className="h-4 w-28 rounded bg-gray-200 animate-pulse" /></td>
-                    <td className="py-3 px-2 text-right"><div className="h-4 w-16 rounded bg-gray-200 animate-pulse ml-auto" /></td>
-                    <td className="py-3 px-2 text-right"><div className="h-7 w-16 rounded bg-gray-200 animate-pulse ml-auto" /></td>
-                  </tr>
-                ))
-              )}
-
               {!loading && users.length === 0 && (
                 <tr><td colSpan={5} className="py-10 text-center text-gray-500">No users</td></tr>
               )}

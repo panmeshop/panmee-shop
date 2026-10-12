@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useSectionLoading } from "@/components/SectionLoading";
 import { RefreshCw, Search, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-list")({
@@ -25,8 +25,10 @@ type Row = {
 function PanList() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  useSectionLoading(loading);
 
   const load = async () => {
+    try {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const { data } = await supabase
@@ -36,7 +38,7 @@ function PanList() {
       .order("created_at", { ascending: false })
       .limit(200);
     setRows((data as Row[]) ?? []);
-    setLoading(false);
+    } finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -164,15 +166,7 @@ function PanList() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                Array.from({ length: 6 }).map((_, i) => (
-                  <tr key={i} className="border-t border-slate-100">
-                    {Array.from({ length: 7 }).map((__, j) => (
-                      <td key={j} className="py-3 px-4"><Skeleton className="h-4 w-full" /></td>
-                    ))}
-                  </tr>
-                ))
-              ) : filtered.length === 0 ? (
+              {loading ? null : filtered.length === 0 ? (
                 <tr><td colSpan={7} className="py-12 text-center text-slate-400">{rows.length === 0 ? "No searches yet" : "No results match your filters"}</td></tr>
               ) : filtered.map((r, i) => (
                 <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors animate-in fade-in slide-in-from-bottom-1" style={{ animationDelay: `${i * 30}ms`, animationFillMode: "backwards" }}>

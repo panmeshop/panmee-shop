@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import Swal from "sweetalert2";
 import { supabase } from "@/integrations/supabase/client";
 import { adminCheck, adminTodayHistory } from "@/lib/admin.functions";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/history")({
   component: HistoryPage,
@@ -63,6 +64,7 @@ function HistoryPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [stats, setStats] = useState<Stat[]>([]);
   const [loading, setLoading] = useState(false);
+  useSectionLoading(allowed === null || loading);
 
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -109,12 +111,7 @@ function HistoryPage() {
   }, [allowed, navigate]);
 
   if (allowed !== true) {
-    return (
-      <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
-        <div className="h-7 w-48 bg-gray-200 rounded animate-pulse" />
-        <div className="h-64 bg-gray-200 rounded-xl animate-pulse" />
-      </div>
-    );
+    return null;
   }
 
   const totalSuccess = stats.reduce((s, x) => s + Number(x.success_count ?? 0), 0);
@@ -170,16 +167,6 @@ function HistoryPage() {
               </tr>
             </thead>
             <tbody>
-              {loading &&
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={`sk-${i}`} className="border-b">
-                    {Array.from({ length: 5 }).map((__, j) => (
-                      <td key={j} className="py-3 px-2">
-                        <div className="h-4 w-24 rounded bg-gray-200 animate-pulse" />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
               {!loading && rows.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-gray-500">
