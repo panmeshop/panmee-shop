@@ -317,7 +317,7 @@ function QuickCard({
     );
   }
   return (
-    <Link to={to} className="block">
+    <Link to={to} reloadDocument className="block">
       {inner}
     </Link>
   );
