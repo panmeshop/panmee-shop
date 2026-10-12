@@ -96,7 +96,7 @@ function DashboardLayout() {
           const Cmp: any = external ? "a" : Link;
           const linkProps: any = external
             ? { href: n.to, target: "_blank", rel: "noopener noreferrer" }
-            : { to: n.to };
+            : { to: n.to, reloadDocument: true };
           return (
             <Cmp
               key={n.to}
