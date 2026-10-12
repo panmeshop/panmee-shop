@@ -24,6 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
 import { Save, Power, PowerOff, Trash2, Phone, Eye, EyeOff, Flower2, Music, Upload } from "lucide-react";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/notification")({
   component: NotificationAdminPage,
@@ -55,6 +56,8 @@ function NotificationAdminPage() {
   const setRegFeeFn = useServerFn(adminSetRegistrationFee);
 
   const [allowed, setAllowed] = useState<null | boolean>(null);
+  const [pageLoading, setPageLoading] = useState(true);
+  useSectionLoading(pageLoading);
   const [tab, setTab] = useState<Tab>("notification");
 
   // Notification state
@@ -131,6 +134,8 @@ function NotificationAdminPage() {
 
       } catch {
         setAllowed(false);
+      } finally {
+        setPageLoading(false);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -430,12 +435,7 @@ function NotificationAdminPage() {
 
 
   if (allowed !== true) {
-    return (
-      <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
-        <div className="h-7 w-48 bg-gray-200 rounded animate-pulse" />
-        <div className="h-64 bg-gray-200 rounded-xl animate-pulse" />
-      </div>
-    );
+    return null;
   }
 
   return (

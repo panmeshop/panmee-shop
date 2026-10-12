@@ -6,6 +6,7 @@ import { swalError } from "@/lib/swal";
 import { panSearch } from "@/lib/pan.functions";
 import { getPanFinderGate } from "@/lib/notification.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pan-finder")({
   component: PanFinder,
@@ -30,6 +31,9 @@ type ResultState =
 function PanFinder() {
   const [aadhaar, setAadhaar] = useState("");
   const [loading, setLoading] = useState(false);
+  const [gateLoading, setGateLoading] = useState(true);
+  useSectionLoading(gateLoading);
+  useSectionLoading(loading);
   const [result, setResult] = useState<ResultState>(null);
   const [copied, setCopied] = useState(false);
   const [gate, setGate] = useState<{ enabled: boolean; message: string }>({ enabled: true, message: "" });
@@ -46,6 +50,8 @@ function PanFinder() {
         setGate({ enabled: g.enabled, message: g.message });
       } catch {
         // fail-open: keep enabled true
+      } finally {
+        if (!cancelled) setGateLoading(false);
       }
     };
     load();

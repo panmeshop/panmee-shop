@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Lock, Send, CheckCircle2, Loader2, ExternalLink, Bell, Wallet, KeyRound, ShieldCheck } from "lucide-react";
 import { changePassword, getTelegramStatus } from "@/lib/profile.functions";
 import { swalSuccess, swalError } from "@/lib/swal";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/profile")({
   component: ProfilePage,
@@ -108,6 +109,7 @@ function TelegramCard() {
   const getStatus = useServerFn(getTelegramStatus);
   const [status, setStatus] = useState<TgStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  useSectionLoading(loading);
   const [polling, setPolling] = useState(false);
   const pollRef = useRef<number | null>(null);
 
@@ -165,13 +167,11 @@ function TelegramCard() {
             <p className="text-[0.7rem] text-[#0f3a2f]/60 leading-none">Real-time alerts on your phone — connect once.</p>
           </div>
         </div>
-        <StatusBadge state={loading ? "loading" : linked ? "linked" : polling ? "pending" : "off"} />
+        {!loading && <StatusBadge state={linked ? "linked" : polling ? "pending" : "off"} />}
       </header>
 
       <div className="p-4 space-y-3">
-        {loading ? (
-          <div className="h-16 rounded-lg bg-[#0f5d4a]/5 animate-pulse" />
-        ) : linked ? (
+        {loading ? null : linked ? (
           <div className="space-y-3">
             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#0f5d4a]/5 border border-[#0f5d4a]/15">
               <CheckCircle2 className="w-4 h-4 text-[#0f5d4a] mt-0.5" />

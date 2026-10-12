@@ -8,6 +8,7 @@ import panLogo from "@/assets/pan-logo.asset.json";
 import { adminCheck } from "@/lib/admin.functions";
 import { getPanFinderVisible } from "@/lib/notification.functions";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
@@ -21,9 +22,13 @@ function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pfVisibleFn = useServerFn(getPanFinderVisible);
   const [pfVisible, setPfVisible] = useState(true);
+  const [adminLoading, setAdminLoading] = useState(true);
+  const [visibilityLoading, setVisibilityLoading] = useState(true);
+  useSectionLoading(adminLoading);
+  useSectionLoading(visibilityLoading);
 
   useEffect(() => {
-    checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false));
+    checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false)).finally(() => setAdminLoading(false));
   }, [checkFn]);
 
   // PAN Finder sidebar visibility (admin controlled, real-time)
@@ -31,7 +36,8 @@ function DashboardLayout() {
     const load = () => {
       pfVisibleFn()
         .then((r) => setPfVisible(r.visible !== false))
-        .catch(() => setPfVisible(true));
+        .catch(() => setPfVisible(true))
+        .finally(() => setVisibilityLoading(false));
     };
     load();
     const channel = supabase

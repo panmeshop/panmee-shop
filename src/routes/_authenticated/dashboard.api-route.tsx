@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin.functions";
 import { swalError, swalSuccess } from "@/lib/swal";
 import { supabase } from "@/integrations/supabase/client";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/api-route")({
   component: ApiRoutePage,
@@ -33,6 +34,7 @@ function ApiRoutePage() {
   const [active, setActive] = useState("A");
   const [selected, setSelected] = useState("A");
   const [loading, setLoading] = useState(true);
+  useSectionLoading(loading);
   const [saving, setSaving] = useState(false);
   const [auto, setAuto] = useState(false);
   const [autoSaving, setAutoSaving] = useState(false);
@@ -114,11 +116,7 @@ function ApiRoutePage() {
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
-        {loading ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500 py-6 justify-center">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Loading…
-          </div>
-        ) : (
+        {!loading && (
           <>
             <div className="rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
               <div className="min-w-0">

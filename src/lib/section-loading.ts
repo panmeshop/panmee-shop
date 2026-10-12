@@ -1,26 +1,28 @@
-/** Request-count progress: 100 is reserved for confirmed completion. */
-export class SectionLoadingProgress {
-  private started = 0;
-  private finished = 0;
-  private displayed = 1;
-  failed = false;
-
-  get pending() { return this.started - this.finished; }
-  get percent() { return this.displayed; }
-
-  begin() {
-    this.started += 1;
+/** Progress follows registered page loading states, never elapsed time or global fetch. */
+export class SectionLoadingState {
+  private tasks = new Map<string, boolean>();
+  private listeners = new Set<() => void>();
+  private snapshot = { pending: 0, percent: 1 };
+  getSnapshot = () => this.snapshot;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+  update(id: string, loading: boolean) {
+    if (!loading && !this.tasks.has(id)) return;
+    if (loading && this.snapshot.pending === 0) this.tasks.clear();
+    if (this.tasks.get(id) === loading) return;
+    this.tasks.set(id, loading);
+    this.publish();
   }
-
-  settle(ok: boolean) {
-    this.finished += 1;
-    if (!ok) this.failed = true;
-    this.displayed = Math.max(this.displayed, Math.min(99, Math.floor(this.finished / this.started * 100)));
+  remove(id: string) {
+    if (this.tasks.delete(id)) this.publish();
   }
-
-  complete() {
-    if (this.pending > 0 || this.failed) return false;
-    this.displayed = 100;
-    return true;
+  private publish() {
+    const pending = [...this.tasks.values()].filter(Boolean).length;
+    const completed = this.tasks.size - pending;
+    const percent = pending === 0 ? 100 : Math.max(1, Math.min(99, Math.floor(completed / this.tasks.size * 100)));
+    this.snapshot = { pending, percent };
+    this.listeners.forEach((listener) => listener());
   }
 }

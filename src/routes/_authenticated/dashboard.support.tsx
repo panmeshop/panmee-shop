@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getSupportNumber } from "@/lib/notification.functions";
 import { ExternalLink } from "lucide-react";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/support")({
   component: SupportPage,
@@ -30,6 +31,8 @@ function TelegramIcon({ className }: { className?: string }) {
 function SupportPage() {
   const getNumberFn = useServerFn(getSupportNumber);
   const [number, setNumber] = useState("+919394723921");
+  const [loading, setLoading] = useState(true);
+  useSectionLoading(loading);
 
   useEffect(() => {
     let alive = true;
@@ -38,7 +41,8 @@ function SupportPage() {
         .then((r) => {
           if (alive && r?.number) setNumber(r.number);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => { if (alive) setLoading(false); });
     };
     load();
 

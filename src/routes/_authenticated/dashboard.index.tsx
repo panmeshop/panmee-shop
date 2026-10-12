@@ -14,7 +14,7 @@ import {
   FilePen,
   FileSpreadsheet,
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useSectionLoading } from "@/components/SectionLoading";
 import { getNotification, getPanFinderVisible } from "@/lib/notification.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -70,13 +70,19 @@ function Home() {
   const getNotifFn = useServerFn(getNotification);
   const pfVisibleFn = useServerFn(getPanFinderVisible);
   const [pfVisible, setPfVisible] = useState(true);
+  const [visibilityLoading, setVisibilityLoading] = useState(true);
+  const [notificationLoading, setNotificationLoading] = useState(true);
+  useSectionLoading(loading);
+  useSectionLoading(visibilityLoading);
+  useSectionLoading(notificationLoading);
 
   // PANME quick link visibility (admin controlled, real-time)
   useEffect(() => {
     const load = () => {
       pfVisibleFn()
         .then((r) => setPfVisible(r.visible !== false))
-        .catch(() => setPfVisible(true));
+        .catch(() => setPfVisible(true))
+        .finally(() => setVisibilityLoading(false));
     };
     load();
     const channel = supabase
@@ -97,6 +103,7 @@ function Home() {
 
   useEffect(() => {
     (async () => {
+      try {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
       const [{ count: succ }, { count: rej }, { data: w }] = await Promise.all([
@@ -105,7 +112,7 @@ function Home() {
         supabase.from("wallets").select("balance").eq("user_id", u.user.id).maybeSingle(),
       ]);
       setStats({ success: succ ?? 0, rejected: rej ?? 0, balance: Number(w?.balance ?? 0) });
-      setLoading(false);
+      } finally { setLoading(false); }
     })();
 
   }, []);
@@ -130,6 +137,8 @@ function Home() {
         }
       } catch {
         // silent
+      } finally {
+        if (!cancelled) setNotificationLoading(false);
       }
     };
 
@@ -168,13 +177,7 @@ function Home() {
       <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4 sm:mb-6">Dashboard</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        {loading ? (
-          <>
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-          </>
-        ) : (
+        {!loading && (
           <>
             <StatCard
               icon={<CheckCircle2 className="w-6 h-6" />}

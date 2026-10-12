@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   RefreshCw,
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useSectionLoading } from "@/components/SectionLoading";
 
 export const Route = createFileRoute("/_authenticated/dashboard/transactions")({
   head: () => ({
@@ -109,8 +109,10 @@ function HistoryPage() {
   const [txns, setTxns] = useState<Txn[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  useSectionLoading(loading || refreshing);
 
   const load = async () => {
+    try {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const { data } = await supabase
@@ -120,7 +122,7 @@ function HistoryPage() {
       .order("created_at", { ascending: false })
       .limit(200);
     setTxns((data ?? []) as Txn[]);
-    setLoading(false);
+    } finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -153,8 +155,7 @@ function HistoryPage() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await load();
-    setTimeout(() => setRefreshing(false), 400);
+    try { await load(); } finally { setRefreshing(false); }
   };
 
   return (
@@ -171,13 +172,7 @@ function HistoryPage() {
         </button>
       </div>
 
-      {loading ? (
-        <div className="space-y-2">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 rounded-xl" />
-          ))}
-        </div>
-      ) : txns.length === 0 ? (
+      {loading ? null : txns.length === 0 ? (
         <div className="text-sm text-slate-500 bg-white rounded-xl border border-slate-200 p-4">
           No transactions yet.
         </div>
