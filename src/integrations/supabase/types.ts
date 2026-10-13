@@ -484,6 +484,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_users_page: {
+        Args: { p_page?: number; p_search?: string }
+        Returns: Json
+      }
       admin_set_api_route: { Args: { p_route: string }; Returns: number }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_notification_banner: {
