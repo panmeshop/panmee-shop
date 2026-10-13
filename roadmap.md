@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Paginate admin users with 10 users per page, numbered navigation and server-side search; leave other features unchanged.
+- [x] Paginate admin users with 10 users per page, numbered navigation and server-side search; leave other features unchanged. Unit tests and real-data page/search reads passed.
 
 - [x] Replace automatic network tracking with actual section loading state and remove replaced placeholders.
 - [x] Make the popup compact and mobile-friendly.
