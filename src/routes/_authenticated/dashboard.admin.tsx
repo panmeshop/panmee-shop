@@ -13,8 +13,19 @@ import {
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
 import { useSectionLoading } from "@/components/SectionLoading";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ADMIN_USERS_PAGE_SIZE, adminPageNumbers } from "@/lib/admin-pagination";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
+  head: () => ({ meta: [
+    { title: "Admin Users & Wallets | PANME" },
+    { name: "description", content: "PANME admin user directory and wallet management." },
+    { property: "og:title", content: "Admin Users & Wallets | PANME" },
+    { property: "og:description", content: "PANME admin user directory and wallet management." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminPage,
 });
 
@@ -40,6 +51,9 @@ function AdminPage() {
   const [allowed, setAllowed] = useState<null | boolean>(null);
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<UserRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [activeSearch, setActiveSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   useSectionLoading(pageLoading || loading);
@@ -51,11 +65,14 @@ function AdminPage() {
   const [savingMin, setSavingMin] = useState(false);
   const [settingTab, setSettingTab] = useState<"charge" | "minTopup">("charge");
 
-  const load = async () => {
+  const load = async (requestedPage = page, requestedSearch = activeSearch) => {
     setLoading(true);
     try {
-      const r = await listFn({ data: { search } });
+      const r = await listFn({ data: { search: requestedSearch, page: requestedPage } });
       setUsers(r.users);
+      setTotal(r.total);
+      setPage(r.page);
+      setActiveSearch(requestedSearch);
     } catch (e: any) {
       Swal.fire({ icon: "error", title: "Error", text: e?.message || "Failed" });
     } finally {
@@ -281,19 +298,19 @@ function AdminPage() {
           <div className="flex items-center gap-2">
             <h2 className="font-bold text-[#104e3d]">Users & Wallets</h2>
             <span className="bg-[#104e3d] text-white text-xs font-semibold px-2 py-0.5 rounded-full">
-              {users.length}
+              {total}
             </span>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && load()}
+              onKeyDown={(e) => e.key === "Enter" && !loading && load(1, search)}
               placeholder="Search name / email / phone"
               className="border rounded-lg px-3 py-2 text-sm flex-1 sm:flex-initial sm:w-72 min-w-0"
             />
             <button
-              onClick={load}
+              onClick={() => load(1, search)}
               disabled={loading}
               className="bg-[#104e3d] text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors disabled:opacity-60 shrink-0"
             >
@@ -335,6 +352,18 @@ function AdminPage() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-muted-foreground">
+            {total === 0 ? "0 users" : `${(page - 1) * ADMIN_USERS_PAGE_SIZE + 1}–${Math.min(page * ADMIN_USERS_PAGE_SIZE, total)} of ${total}`}
+          </span>
+          <nav aria-label="User pages" className="flex items-center gap-1">
+            <Button variant="outline" size="icon" aria-label="Previous page" disabled={loading || page <= 1} onClick={() => load(page - 1)}><ChevronLeft /></Button>
+            {adminPageNumbers(page, total).map((number) => (
+              <Button key={number} size="icon" variant={number === page ? "default" : "outline"} aria-label={`Page ${number}`} aria-current={number === page ? "page" : undefined} disabled={loading} onClick={() => load(number)}>{number}</Button>
+            ))}
+            <Button variant="outline" size="icon" aria-label="Next page" disabled={loading || page >= Math.ceil(total / ADMIN_USERS_PAGE_SIZE)} onClick={() => load(page + 1)}><ChevronRight /></Button>
+          </nav>
         </div>
       </section>
     </div>

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { adminPageRequest } from "@/lib/admin-pagination";
 
 async function assertAdmin(ctx: any) {
   const { data, error } = await ctx.supabase.rpc("has_role", {
@@ -85,67 +86,19 @@ export const adminListFailedToday = createServerFn({ method: "GET" })
 
 export const adminListUsers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { search?: string }) => ({ search: (d?.search ?? "").slice(0, 100) }))
+  .inputValidator(adminPageRequest)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const authUsers: any[] = [];
-    const pageSize = 1000;
-
-    for (let page = 1; ; page += 1) {
-      const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: pageSize });
-      if (error) throw new Error(error.message);
-      const pageUsers = list?.users ?? [];
-      authUsers.push(...pageUsers);
-      if (pageUsers.length < pageSize) break;
-    }
-
-    const userIds = authUsers.map((u) => u.id).filter(Boolean);
-    const profiles = new Map<string, { phone?: string | null; full_name?: string | null }>();
-    const wallets = new Map<string, { balance?: number | null }>();
-
-    for (let i = 0; i < userIds.length; i += 500) {
-      const ids = userIds.slice(i, i + 500);
-
-      const { data: profileRows, error: profileError } = await supabaseAdmin
-        .from("profiles")
-        .select("user_id, phone, full_name")
-        .in("user_id", ids);
-      if (profileError) throw new Error(profileError.message);
-      for (const row of profileRows ?? []) profiles.set(row.user_id, row);
-
-      const { data: walletRows, error: walletError } = await supabaseAdmin
-        .from("wallets")
-        .select("user_id, balance")
-        .in("user_id", ids);
-      if (walletError) throw new Error(walletError.message);
-      for (const row of walletRows ?? []) wallets.set(row.user_id, row);
-    }
-
-    const search = (data.search || "").trim().toLowerCase();
-    const users = authUsers
-      .map((u) => {
-        const profile = profiles.get(u.id);
-        const wallet = wallets.get(u.id);
-        return {
-          user_id: u.id,
-          email: String(u.email ?? ""),
-          phone: String(profile?.phone ?? ""),
-          full_name: String(profile?.full_name ?? ""),
-          balance: Number(wallet?.balance ?? 0),
-          created_at: String(u.created_at ?? ""),
-        };
-      })
-      .filter((u) =>
-        !search ||
-        u.email.toLowerCase().includes(search) ||
-        u.phone.toLowerCase().includes(search) ||
-        u.full_name.toLowerCase().includes(search) ||
-        u.user_id === search,
-      )
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-    return { users };
+    const { data: result, error } = await supabaseAdmin.rpc("admin_list_users_page", {
+      p_search: data.search,
+      p_page: data.page,
+    });
+    if (error) throw new Error(error.message);
+    return result as {
+      users: Array<{ user_id: string; email: string; phone: string; full_name: string; balance: number; created_at: string }>;
+      total: number; page: number; pageSize: number;
+    };
   });
 
 export const adminAdjustWallet = createServerFn({ method: "POST" })
