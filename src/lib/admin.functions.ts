@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminPageRequest } from "@/lib/admin-pagination";
+import { passbookRequest, readPassbook } from "@/lib/admin-passbook";
 
 async function assertAdmin(ctx: any) {
   const { data, error } = await ctx.supabase.rpc("has_role", {
@@ -100,6 +101,15 @@ export const adminListUsers = createServerFn({ method: "POST" })
       total: number; page: number; pageSize: number;
     };
   });
+
+export const adminUserPassbook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(passbookRequest)
+  .handler(async ({ data, context }) => readPassbook(
+    () => assertAdmin(context),
+    async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin,
+    data,
+  ));
 
 export const adminAdjustWallet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
