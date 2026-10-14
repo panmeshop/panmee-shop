@@ -68,9 +68,11 @@ body {
   --color-panme-blue: var(--panme-blue);
   --color-panme-gold: var(--panme-gold);
   --color-panme-rose: var(--panme-rose);
+  --color-wallet-credit: var(--wallet-credit);
 }
 
 :root {
+  --wallet-credit: oklch(0.46 0.1 165);
   --section-loading-surface: oklch(1 0 0);
   --section-loading-text: oklch(0.45 0 0);
   --section-loading-overlay: oklch(0 0 0 / 40%);

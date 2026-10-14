@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   adminCheck,
   adminListUsers,
   adminAdjustWallet,
+  adminUserPassbook,
   adminGetPanCharge,
   adminSetPanCharge,
   adminGetMinTopup,
@@ -16,6 +17,8 @@ import { useSectionLoading } from "@/components/SectionLoading";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ADMIN_USERS_PAGE_SIZE, adminPageNumbers } from "@/lib/admin-pagination";
+import { AdminWalletActions } from "@/components/AdminWalletActions";
+import { AdminPassbook } from "@/components/AdminPassbook";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   head: () => ({ meta: [
@@ -42,6 +45,9 @@ function AdminPage() {
   const checkFn = useServerFn(adminCheck);
   const listFn = useServerFn(adminListUsers);
   const adjustFn = useServerFn(adminAdjustWallet);
+  const passbookFn = useServerFn(adminUserPassbook);
+  const [passbookUser, setPassbookUser] = useState<UserRow | null>(null);
+  const loadPassbook = useCallback((request: { userId: string; page: number }) => passbookFn({ data: request }), [passbookFn]);
   const getChargeFn = useServerFn(adminGetPanCharge);
   const setChargeFn = useServerFn(adminSetPanCharge);
   const getMinTopupFn = useServerFn(adminGetMinTopup);
@@ -102,26 +108,21 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onAdjust = async (u: UserRow) => {
+  const onAdjust = async (u: UserRow, type: "credit" | "debit") => {
     const { value: formValues } = await Swal.fire({
-      title: `Adjust wallet — ${u.email}`,
+      titleText: `${type === "credit" ? "Credit" : "Debit"} wallet — ${u.email}`,
       html: `
         <div style="text-align:left">
           <div>Current balance: <b>₹${Number(u.balance).toFixed(2)}</b></div>
           <br/>
-          <select id="adj-type" class="swal2-input" style="width:90%">
-            <option value="credit">Credit (Add money)</option>
-            <option value="debit">Debit (Deduct money)</option>
-          </select>
           <input id="adj-amount" type="number" min="1" step="0.01" placeholder="Amount in ₹" class="swal2-input" />
           <input id="adj-note" type="text" maxlength="200" placeholder="Note (reason)" class="swal2-input" />
         </div>
       `,
       focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: "Apply",
+      confirmButtonText: type === "credit" ? "Credit" : "Debit",
       preConfirm: () => {
-        const type = (document.getElementById("adj-type") as HTMLSelectElement).value;
         const amount = Number((document.getElementById("adj-amount") as HTMLInputElement).value);
         const note = (document.getElementById("adj-note") as HTMLInputElement).value;
         if (!amount || amount <= 0) {
@@ -327,7 +328,7 @@ function AdminPage() {
                 <th className="py-2 px-2">Email</th>
                 <th className="py-2 px-2">Phone</th>
                 <th className="py-2 px-2 text-right">Balance</th>
-                <th className="py-2 px-2 text-right">Action</th>
+                <th className="py-2 px-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -341,12 +342,7 @@ function AdminPage() {
                   <td className="py-2 px-2">{u.phone || "—"}</td>
                   <td className="py-2 px-2 text-right font-semibold">₹{Number(u.balance).toFixed(2)}</td>
                   <td className="py-2 px-2 text-right">
-                    <button
-                      onClick={() => onAdjust(u)}
-                      className="bg-[#104e3d] text-white px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer hover:bg-[#0d3f31] transition-colors"
-                    >
-                      Adjust
-                    </button>
+                    <AdminWalletActions onCredit={() => onAdjust(u, "credit")} onDebit={() => onAdjust(u, "debit")} onPassbook={() => setPassbookUser(u)} />
                   </td>
                 </tr>
               ))}
@@ -366,6 +362,7 @@ function AdminPage() {
           </nav>
         </div>
       </section>
+      {passbookUser && <AdminPassbook key={passbookUser.user_id} user={passbookUser} onClose={() => setPassbookUser(null)} load={loadPassbook} />}
     </div>
   );
 }
