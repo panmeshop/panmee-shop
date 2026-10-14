@@ -1,6 +1,7 @@
 # Tasks
 
-- [ ] Replace admin Adjust with Actions (Credit, Debit, Passbook) and securely show the selected user's complete wallet history; no unrelated changes.
+- [x] Replace admin Adjust with Actions (Credit, Debit, Passbook) and securely show the selected user's complete wallet history; permission/pagination tests and isolated UI checks passed.
+- [ ] Verify admin Actions and Passbook with a signed-in real account — blocked by externally managed sign-in unavailable to automated checks.
 
 - [x] Paginate admin users with 10 users per page, numbered navigation and server-side search; leave other features unchanged. Unit tests and real-data page/search reads passed.
 
