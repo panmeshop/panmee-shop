@@ -35,6 +35,7 @@ import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardTransactionsRouteImport } from './routes/_authenticated/dashboard.transactions'
 import { Route as AuthenticatedDashboardWalletRouteImport } from './routes/_authenticated/dashboard.wallet'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ApiPublicMobileSplatRouteImport } from './routes/api/public/mobile/$'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
 import { Route as ApiPublicWebhooksPanmanageRouteImport } from './routes/api/public/webhooks/panmanage'
@@ -184,6 +185,11 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMobileSplatRoute = ApiPublicMobileSplatRouteImport.update({
+  id: '/api/public/mobile/$',
+  path: '/api/public/mobile/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTelegramWebhookRoute =
   ApiPublicTelegramWebhookRouteImport.update({
     id: '/api/public/telegram/webhook',
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
@@ -279,6 +286,7 @@ export interface FileRoutesByTo {
   '/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
@@ -314,6 +322,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/wallet': typeof AuthenticatedDashboardWalletRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
@@ -349,6 +358,7 @@ export interface FileRouteTypes {
     | '/dashboard/wallet'
     | '/lovable/email/suppression'
     | '/dashboard/'
+    | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
     | '/api/public/webhooks/panmanage'
@@ -381,6 +391,7 @@ export interface FileRouteTypes {
     | '/dashboard/wallet'
     | '/lovable/email/suppression'
     | '/dashboard'
+    | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
     | '/api/public/webhooks/panmanage'
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/wallet'
     | '/lovable/email/suppression'
     | '/_authenticated/dashboard/'
+    | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
     | '/api/public/webhooks/panmanage'
@@ -436,6 +448,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicMobileSplatRoute: typeof ApiPublicMobileSplatRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicWebhooksAutoupiRoute: typeof ApiPublicWebhooksAutoupiRoute
   ApiPublicWebhooksPanmanageRoute: typeof ApiPublicWebhooksPanmanageRoute
@@ -628,6 +641,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mobile/$': {
+      id: '/api/public/mobile/$'
+      path: '/api/public/mobile/$'
+      fullPath: '/api/public/mobile/$'
+      preLoaderRoute: typeof ApiPublicMobileSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/webhook': {
       id: '/api/public/telegram/webhook'
       path: '/api/public/telegram/webhook'
@@ -738,6 +758,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicMobileSplatRoute: ApiPublicMobileSplatRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicWebhooksAutoupiRoute: ApiPublicWebhooksAutoupiRoute,
   ApiPublicWebhooksPanmanageRoute: ApiPublicWebhooksPanmanageRoute,
