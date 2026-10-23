@@ -63,4 +63,16 @@ export const getSupportNumber = createServerFn({ method: "GET" })
     };
   });
 
+export const getApk = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context as any).supabase.rpc("get_apk");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      url: String(row?.url ?? ""),
+      updatedAt: row?.updated_at ?? null,
+    };
+  });
+
 

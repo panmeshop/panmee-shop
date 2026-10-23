@@ -10,7 +10,11 @@ import {
   adminSetPanCharge,
   adminGetMinTopup,
   adminSetMinTopup,
+  adminGetApk,
+  adminSetApk,
+  adminDeleteApk,
 } from "@/lib/admin.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { swalSuccess } from "@/lib/swal";
 import Swal from "sweetalert2";
 import { useSectionLoading } from "@/components/SectionLoading";
@@ -52,6 +56,9 @@ function AdminPage() {
   const setChargeFn = useServerFn(adminSetPanCharge);
   const getMinTopupFn = useServerFn(adminGetMinTopup);
   const setMinTopupFn = useServerFn(adminSetMinTopup);
+  const getApkFn = useServerFn(adminGetApk);
+  const setApkFn = useServerFn(adminSetApk);
+  const deleteApkFn = useServerFn(adminDeleteApk);
 
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
@@ -69,7 +76,12 @@ function AdminPage() {
   const [minTopup, setMinTopup] = useState<number>(1);
   const [minTopupInput, setMinTopupInput] = useState<string>("1");
   const [savingMin, setSavingMin] = useState(false);
-  const [settingTab, setSettingTab] = useState<"charge" | "minTopup">("charge");
+  const [settingTab, setSettingTab] = useState<"charge" | "minTopup" | "apk">("charge");
+  // APK (Android app) state
+  const [apkUrl, setApkUrl] = useState("");
+  const [apkPath, setApkPath] = useState("");
+  const [apkUpdatedAt, setApkUpdatedAt] = useState<string | null>(null);
+  const [apkBusy, setApkBusy] = useState<"" | "upload" | "delete">("");
 
   const load = async (requestedPage = page, requestedSearch = activeSearch) => {
     setLoading(true);
@@ -92,11 +104,13 @@ function AdminPage() {
         const r = await checkFn();
         setAllowed(r.isAdmin);
         if (r.isAdmin) {
-          const [c, m] = await Promise.all([getChargeFn(), getMinTopupFn()]);
+          const [c, m, a] = await Promise.all([getChargeFn(), getMinTopupFn(), getApkFn()]);
           setCharge(c.amount);
           setChargeInput(String(c.amount));
           setMinTopup(m.amount);
           setMinTopupInput(String(m.amount));
+          setApkUrl(a.url);
+          setApkPath(a.path);
           await load();
         }
       } catch {
