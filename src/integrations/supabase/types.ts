@@ -406,6 +406,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_apk: { Args: never; Returns: boolean }
       admin_failed_searches_today: {
         Args: never
         Returns: {
@@ -422,6 +423,14 @@ export type Database = {
         Returns: {
           route: string
           version: number
+        }[]
+      }
+      admin_get_apk: {
+        Args: never
+        Returns: {
+          path: string
+          updated_at: string
+          url: string
         }[]
       }
       admin_get_notification: {
@@ -489,6 +498,10 @@ export type Database = {
         Returns: Json
       }
       admin_set_api_route: { Args: { p_route: string }; Returns: number }
+      admin_set_apk: {
+        Args: { p_path: string; p_url: string }
+        Returns: string
+      }
       admin_set_min_topup: { Args: { p_amount: number }; Returns: number }
       admin_set_notification_banner: {
         Args: { p_banner: string }
@@ -566,6 +579,13 @@ export type Database = {
         }[]
       }
       get_api_route_auto: { Args: never; Returns: boolean }
+      get_apk: {
+        Args: never
+        Returns: {
+          updated_at: string
+          url: string
+        }[]
+      }
       get_min_topup: { Args: never; Returns: number }
       get_notification: {
         Args: never
