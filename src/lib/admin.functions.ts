@@ -500,3 +500,68 @@ export const adminSetRegistrationFee = createServerFn({ method: "POST" })
     const row = Array.isArray(res) ? res[0] : res;
     return { enabled: !!row?.enabled, amount: Number(row?.amount ?? 99) };
   });
+
+/* ===== Android APK (dashboard app banner) — admin controls ===== */
+
+const APK_BUCKET = "apk";
+const APK_SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 years
+
+export const adminGetApk = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await (context as any).supabase.rpc("admin_get_apk");
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      url: String(row?.url ?? ""),
+      path: String(row?.path ?? ""),
+      updatedAt: row?.updated_at ?? null,
+    };
+  });
+
+/** Called after the admin uploaded the new APK file to storage from the browser. */
+export const adminSetApk = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { path: string }) => {
+    const p = String(d?.path ?? "").trim();
+    if (!p || p.includes("..") || p.startsWith("/")) throw new Error("invalid_path");
+    return { path: p };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // remove older APK files — only the newest upload stays
+    const { data: files } = await supabaseAdmin.storage.from(APK_BUCKET).list("", { limit: 100 });
+    const stale = (files ?? []).map((f: any) => f.name).filter((n: string) => n && n !== data.path);
+    if (stale.length) await supabaseAdmin.storage.from(APK_BUCKET).remove(stale);
+
+    const { data: signed, error: signErr } = await supabaseAdmin.storage
+      .from(APK_BUCKET)
+      .createSignedUrl(data.path, APK_SIGNED_TTL);
+    if (signErr || !signed?.signedUrl) throw new Error(signErr?.message || "sign_failed");
+
+    const { data: url, error } = await (context as any).supabase.rpc("admin_set_apk", {
+      p_path: data.path,
+      p_url: signed.signedUrl,
+    });
+    if (error) throw new Error(error.message);
+    return { url: String(url ?? signed.signedUrl) };
+  });
+
+export const adminDeleteApk = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: files } = await supabaseAdmin.storage.from(APK_BUCKET).list("", { limit: 100 });
+    const names = (files ?? []).map((f: any) => f.name).filter(Boolean);
+    if (names.length) {
+      const { error: rmErr } = await supabaseAdmin.storage.from(APK_BUCKET).remove(names);
+      if (rmErr) throw new Error(rmErr.message);
+    }
+    const { error } = await (context as any).supabase.rpc("admin_delete_apk");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
