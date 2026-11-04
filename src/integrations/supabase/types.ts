@@ -298,6 +298,7 @@ export type Database = {
           amount: number
           created_at: string
           failed_at: string | null
+          gateway: string
           gateway_order_id: string | null
           id: string
           merchant_order_id: string
@@ -313,6 +314,7 @@ export type Database = {
           amount: number
           created_at?: string
           failed_at?: string | null
+          gateway?: string
           gateway_order_id?: string | null
           id?: string
           merchant_order_id: string
@@ -328,6 +330,7 @@ export type Database = {
           amount?: number
           created_at?: string
           failed_at?: string | null
+          gateway?: string
           gateway_order_id?: string | null
           id?: string
           merchant_order_id?: string
@@ -538,6 +541,7 @@ export type Database = {
         Args: { p_key: string; p_value: Json }
         Returns: number
       }
+      admin_set_wallet_gateway: { Args: { p_gateway: string }; Returns: string }
       admin_today_history: {
         Args: never
         Returns: {
@@ -636,6 +640,7 @@ export type Database = {
           version: number
         }[]
       }
+      get_wallet_gateway: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
