@@ -6,6 +6,13 @@ body {
   font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* Blur only behind the provider overlay; the checkout itself stays sharp.
+   Removing the actual popup automatically removes its backdrop blur. */
+body > div:has(> div > iframe[title="Auto Upi checkout"]) {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
