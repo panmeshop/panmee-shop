@@ -1,5 +1,7 @@
 # Project rules
 
+- Wallet orders persist their gateway at creation and settle through that provider after switches; Auto Upi 2 callbacks never authorize credit without matching server-side status, amount and order checks and the existing atomic RPC.
+
 - Admin passbook reads verify the authenticated admin before using the privileged client, filter both wallet and transactions by the selected user ID, and paginate the full ledger; this prevents cross-user leakage and truncated histories.
 
 - Admin user directory reads use the service-only paginated RPC after the authenticated server function verifies the admin role; this avoids downloading the full auth directory for each search or page.

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { orderGateway } from "@/lib/wallet-gateway";
 
 // NOTE: A previous `prepareTopup` server function returned the AutoUPI secret
 // API key to the client (as `publicKey`) so a popup SDK could create orders
@@ -23,12 +24,14 @@ export const createTopup = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const {
-      ACTIVE_GATEWAY,
       AUTOUPI_BASE: GATEWAY_BASE,
       PM_BASE,
       pmHeaders,
       originFromRequest,
     } = await import("@/lib/topup-config.server");
+    const { data: selectedGateway, error: gatewayError } = await context.supabase.rpc("get_wallet_gateway");
+    if (gatewayError || (selectedGateway !== "autoupi" && selectedGateway !== "autoupi2")) throw new Error("gateway_setting_unavailable");
+    const ACTIVE_GATEWAY: string = selectedGateway;
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
       throw new Error("payment_gateway_not_configured");
@@ -62,10 +65,27 @@ export const createTopup = createServerFn({ method: "POST" })
         merchant_order_id: merchantOrderId,
         amount: data.amount,
         status: "pending",
+        gateway: selectedGateway,
       });
     if (insertErr) {
       console.error("[topup] insert failed", insertErr);
       throw new Error("topup_create_failed");
+    }
+
+    if (ACTIVE_GATEWAY === "autoupi2") {
+      try {
+        const { data: profile } = await context.supabase.from("profiles").select("full_name").eq("user_id", context.userId).maybeSingle();
+        const { createAutoUpi2Order } = await import("@/lib/autoupi2.server");
+        const result = await createAutoUpi2Order(data.amount, profile?.full_name || "Customer", `${origin}/api/public/webhooks/autoupi2`);
+        const { error: saveError } = await supabaseAdmin.from("wallet_topups").update({
+          gateway_order_id: result.orderId, payment_url: result.paymentUrl, payable_amount: result.payableAmount,
+        }).eq("merchant_order_id", merchantOrderId).eq("gateway", "autoupi2");
+        if (saveError) throw new Error("topup_create_failed");
+        return { merchantOrderId, ...result, gateway: "autoupi2", expiresAt: undefined as string | undefined, qrBase64: null, upiUri: null };
+      } catch {
+        await supabaseAdmin.from("wallet_topups").update({ status: "failed", failed_at: new Date().toISOString() }).eq("merchant_order_id", merchantOrderId);
+        throw new Error("payment_gateway_order_failed");
+      }
     }
 
     // ---- PanManagerAi UPI Gateway ----
@@ -208,6 +228,7 @@ export const createTopup = createServerFn({ method: "POST" })
       expiresAt: body.expires_at as string | undefined,
       upiUri: (body.upi_uri ?? null) as string | null,
       qrBase64: (body.qr_base64 ?? null) as string | null,
+      gateway: "autoupi",
     };
   });
 
@@ -221,13 +242,10 @@ export const verifyTopup = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { ACTIVE_GATEWAY, AUTOUPI_BASE: GATEWAY_BASE } = await import(
+    const { AUTOUPI_BASE: GATEWAY_BASE } = await import(
       "@/lib/topup-config.server"
     );
     const apiKey = process.env.AUTOUPI_API_KEY;
-    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
-      throw new Error("payment_gateway_not_configured");
-    }
 
 
     const { supabase, userId } = context as any;
@@ -239,10 +257,17 @@ export const verifyTopup = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw error;
     if (!row) throw new Error("topup_not_found");
+    const ACTIVE_GATEWAY = orderGateway(row);
 
     if (row.status === "paid") {
       return { status: "paid", amount: Number(row.amount) };
     }
+
+    if (ACTIVE_GATEWAY === "autoupi2") {
+      const { settleAutoUpi2Topup } = await import("@/lib/autoupi2.server");
+      return settleAutoUpi2Topup(row.merchant_order_id);
+    }
+    if (ACTIVE_GATEWAY === "autoupi" && !apiKey) throw new Error("payment_gateway_not_configured");
 
     if (ACTIVE_GATEWAY === "panmanager") {
       const { settlePanmanagerTopup } = await import("@/lib/topup.server");
