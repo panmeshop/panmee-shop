@@ -102,6 +102,10 @@ export const Route = createFileRoute("/api/public/webhooks/autoupi")({
           return new Response("ok", { status: 200 });
         }
 
+        const { data: walletOrder } = await supabaseAdmin.from("wallet_topups")
+          .select("gateway").eq("merchant_order_id", merchantOrderId).maybeSingle();
+        if (!walletOrder || walletOrder.gateway !== "autoupi") return new Response("ok_unknown_order");
+
         try {
           if (event === "payment.success") {
             const paidAt = evt?.paid_at

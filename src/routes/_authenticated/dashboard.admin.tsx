@@ -23,6 +23,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ADMIN_USERS_PAGE_SIZE, adminPageNumbers } from "@/lib/admin-pagination";
 import { AdminWalletActions } from "@/components/AdminWalletActions";
 import { AdminPassbook } from "@/components/AdminPassbook";
+import { getWalletGateway, setWalletGateway } from "@/lib/wallet-gateway.functions";
+import type { WalletGateway } from "@/lib/wallet-gateway";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   head: () => ({ meta: [
@@ -76,7 +78,12 @@ function AdminPage() {
   const [minTopup, setMinTopup] = useState<number>(1);
   const [minTopupInput, setMinTopupInput] = useState<string>("1");
   const [savingMin, setSavingMin] = useState(false);
-  const [settingTab, setSettingTab] = useState<"charge" | "minTopup" | "apk">("charge");
+  const [settingTab, setSettingTab] = useState<"charge" | "minTopup" | "apk" | "gateway">("charge");
+  const getGatewayFn = useServerFn(getWalletGateway);
+  const saveGatewayFn = useServerFn(setWalletGateway);
+  const [gateway, setGateway] = useState<WalletGateway>("autoupi");
+  const [gatewayChoice, setGatewayChoice] = useState<WalletGateway>("autoupi");
+  const [savingGateway, setSavingGateway] = useState(false);
   // APK (Android app) state
   const [apkUrl, setApkUrl] = useState("");
   const [apkPath, setApkPath] = useState("");
@@ -111,6 +118,9 @@ function AdminPage() {
           setMinTopupInput(String(m.amount));
           setApkUrl(a.url);
           setApkPath(a.path);
+          const g = await getGatewayFn();
+          setGateway(g.gateway);
+          setGatewayChoice(g.gateway);
           await load();
         }
       } catch {
@@ -212,7 +222,7 @@ function AdminPage() {
       {/* Settings — single section with tab toggle */}
       <section className="bg-white rounded-xl shadow-sm border p-5">
         {/* Tab buttons */}
-        <div className="flex gap-2 mb-4">
+        <div className="flex flex-wrap gap-2 mb-4">
           <button
             onClick={() => setSettingTab("charge")}
             className={`px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
@@ -233,7 +243,32 @@ function AdminPage() {
           >
             Minimum Add Money Amount
           </button>
+          <Button variant={settingTab === "gateway" ? "default" : "secondary"} onClick={() => setSettingTab("gateway")}>Gateway</Button>
         </div>
+
+        {settingTab === "gateway" && (
+          <div className="flex flex-wrap items-end gap-4">
+            <fieldset className="flex flex-wrap gap-5" disabled={savingGateway}>
+              <legend className="text-sm font-semibold mb-3">Payment Gateway</legend>
+              {(["autoupi", "autoupi2"] as const).map((value) => (
+                <label key={value} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="radio" name="wallet-gateway" value={value} checked={gatewayChoice === value} onChange={() => setGatewayChoice(value)} />
+                  {value === "autoupi" ? "Auto Upi" : "Auto Upi 2"}
+                  {gateway === value && <span className="text-wallet-credit text-xs font-bold">ACTIVE</span>}
+                </label>
+              ))}
+            </fieldset>
+            <Button disabled={savingGateway || gatewayChoice === gateway} onClick={async () => {
+              setSavingGateway(true);
+              try {
+                const result = await saveGatewayFn({ data: { gateway: gatewayChoice } });
+                setGateway(result.gateway);
+                await swalSuccess("Payment gateway updated");
+              } catch (error: any) { Swal.fire({ icon: "error", title: "Failed", text: error?.message || "Could not switch gateway" }); }
+              finally { setSavingGateway(false); }
+            }}>{savingGateway ? "Saving…" : "Save"}</Button>
+          </div>
+        )}
 
         {settingTab === "charge" && (
           <div className="flex items-end gap-3 flex-wrap">
@@ -299,11 +334,11 @@ function AdminPage() {
           </div>
         )}
 
-        <p className="text-xs text-gray-500 mt-2">
+        {settingTab !== "gateway" && <p className="text-xs text-gray-500 mt-2">
           {settingTab === "charge"
             ? "Next search se naya charge apply hoga."
             : "Users ko wallet me isse kam amount add karne ki ijaazat nahi hogi. Change real-time apply hoga."}
-        </p>
+        </p>}
       </section>
 
 

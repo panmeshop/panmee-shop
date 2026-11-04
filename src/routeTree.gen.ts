@@ -38,6 +38,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as ApiPublicMobileSplatRouteImport } from './routes/api/public/mobile/$'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 import { Route as ApiPublicWebhooksAutoupiRouteImport } from './routes/api/public/webhooks/autoupi'
+import { Route as ApiPublicWebhooksAutoupi2RouteImport } from './routes/api/public/webhooks/autoupi2'
 import { Route as ApiPublicWebhooksPanmanageRouteImport } from './routes/api/public/webhooks/panmanage'
 import { Route as ApiPublicWebhooksPanmanagerRouteImport } from './routes/api/public/webhooks/panmanager'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -202,6 +203,12 @@ const ApiPublicWebhooksAutoupiRoute =
     path: '/api/public/webhooks/autoupi',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksAutoupi2Route =
+  ApiPublicWebhooksAutoupi2RouteImport.update({
+    id: '/api/public/webhooks/autoupi2',
+    path: '/api/public/webhooks/autoupi2',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksPanmanageRoute =
   ApiPublicWebhooksPanmanageRouteImport.update({
     id: '/api/public/webhooks/panmanage',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/autoupi2': typeof ApiPublicWebhooksAutoupi2Route
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -289,6 +297,7 @@ export interface FileRoutesByTo {
   '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/autoupi2': typeof ApiPublicWebhooksAutoupi2Route
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -325,6 +334,7 @@ export interface FileRoutesById {
   '/api/public/mobile/$': typeof ApiPublicMobileSplatRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/webhooks/autoupi': typeof ApiPublicWebhooksAutoupiRoute
+  '/api/public/webhooks/autoupi2': typeof ApiPublicWebhooksAutoupi2Route
   '/api/public/webhooks/panmanage': typeof ApiPublicWebhooksPanmanageRoute
   '/api/public/webhooks/panmanager': typeof ApiPublicWebhooksPanmanagerRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/autoupi2'
     | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/autoupi2'
     | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
@@ -429,6 +441,7 @@ export interface FileRouteTypes {
     | '/api/public/mobile/$'
     | '/api/public/telegram/webhook'
     | '/api/public/webhooks/autoupi'
+    | '/api/public/webhooks/autoupi2'
     | '/api/public/webhooks/panmanage'
     | '/api/public/webhooks/panmanager'
     | '/lovable/email/transactional/preview'
@@ -451,6 +464,7 @@ export interface RootRouteChildren {
   ApiPublicMobileSplatRoute: typeof ApiPublicMobileSplatRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicWebhooksAutoupiRoute: typeof ApiPublicWebhooksAutoupiRoute
+  ApiPublicWebhooksAutoupi2Route: typeof ApiPublicWebhooksAutoupi2Route
   ApiPublicWebhooksPanmanageRoute: typeof ApiPublicWebhooksPanmanageRoute
   ApiPublicWebhooksPanmanagerRoute: typeof ApiPublicWebhooksPanmanagerRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -662,6 +676,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksAutoupiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/autoupi2': {
+      id: '/api/public/webhooks/autoupi2'
+      path: '/api/public/webhooks/autoupi2'
+      fullPath: '/api/public/webhooks/autoupi2'
+      preLoaderRoute: typeof ApiPublicWebhooksAutoupi2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/panmanage': {
       id: '/api/public/webhooks/panmanage'
       path: '/api/public/webhooks/panmanage'
@@ -761,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMobileSplatRoute: ApiPublicMobileSplatRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicWebhooksAutoupiRoute: ApiPublicWebhooksAutoupiRoute,
+  ApiPublicWebhooksAutoupi2Route: ApiPublicWebhooksAutoupi2Route,
   ApiPublicWebhooksPanmanageRoute: ApiPublicWebhooksPanmanageRoute,
   ApiPublicWebhooksPanmanagerRoute: ApiPublicWebhooksPanmanagerRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

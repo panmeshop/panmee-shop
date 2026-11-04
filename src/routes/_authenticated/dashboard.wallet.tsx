@@ -6,6 +6,10 @@ import { IndianRupee, QrCode, Zap } from "lucide-react";
 import { swalSuccess, swalError, swalInfo } from "@/lib/swal";
 import { useSectionLoading } from "@/components/SectionLoading";
 import { createTopup, verifyTopup } from "@/lib/topup.functions";
+import { getWalletGateway } from "@/lib/wallet-gateway.functions";
+import type { WalletGateway } from "@/lib/wallet-gateway";
+import { loadAutoUpi2Checkout, openAutoUpi2Checkout } from "@/lib/autoupi2-checkout";
+import { Button } from "@/components/ui/button";
 
 type WalletSearch = { topup?: "success" | "failed"; mid?: string };
 
@@ -15,6 +19,13 @@ export const Route = createFileRoute("/_authenticated/dashboard/wallet")({
     mid: typeof s.mid === "string" ? s.mid : undefined,
   }),
   component: WalletPage,
+  head: () => ({ meta: [
+    { title: "Wallet | PANME" },
+    { name: "description", content: "Manage your PANME wallet balance and secure UPI top-ups." },
+    { property: "og:title", content: "Wallet | PANME" },
+    { property: "og:description", content: "Manage your PANME wallet balance and secure UPI top-ups." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 const BRAND = "#0f5d4a";
@@ -171,14 +182,14 @@ function WalletPage() {
 
 
   useEffect(() => {
-    if (!search.mid) return;
-    const key = `redirect:${search.mid}`;
+    const mid = search.mid;
+    if (!mid) return;
+    const key = `redirect:${mid}`;
     if (verifiedRef.current.has(key)) return;
     verifiedRef.current.add(key);
     (async () => {
       try {
-        const res: any = await runVerify({ data: { merchantOrderId: search.mid! } });
-        const mid = search.mid!;
+        const res: any = await runVerify({ data: { merchantOrderId: mid } });
         if (res.status === "paid") {
           payToastOnce(`order:${mid}`, () =>
             swalSuccess(`₹${res.amount} added to your wallet!`),
@@ -227,13 +238,17 @@ function AddMoneyPanel({
   const [loading, setLoading] = useState(false);
   const [minAmt, setMinAmt] = useState<number>(1);
   const [minLoading, setMinLoading] = useState(true);
-  useSectionLoading(minLoading);
+  const getGatewayFn = useServerFn(getWalletGateway);
+  const [gateway, setGateway] = useState<WalletGateway>("autoupi");
+  const [gatewayLoading, setGatewayLoading] = useState(true);
+  useSectionLoading(minLoading || gatewayLoading);
   const [order, setOrder] = useState<{
     merchantOrderId: string;
     payableAmount: number;
     qrBase64: string | null;
     upiUri: string | null;
     paymentUrl: string;
+    gateway: WalletGateway;
   } | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(300);
   const allPresets = [100, 300, 500, 1000];
@@ -242,6 +257,25 @@ function AddMoneyPanel({
   const runCreate = useServerFn(createTopup);
   const runVerify = useServerFn(verifyTopup);
   const settledRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const result = await getGatewayFn();
+        if (active) {
+          setGateway(result.gateway);
+          if (result.gateway === "autoupi2") loadAutoUpi2Checkout().catch(() => {});
+        }
+      } finally { if (active) setGatewayLoading(false); }
+    };
+    const safelyRefresh = () => { refresh().catch(() => {}); };
+    safelyRefresh();
+    const interval = setInterval(safelyRefresh, 5000);
+    const channel = supabase.channel(`wallet-gateway-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings", filter: "key=eq.wallet_gateway" }, safelyRefresh).subscribe();
+    return () => { active = false; clearInterval(interval); supabase.removeChannel(channel); };
+  }, [getGatewayFn]);
 
   useEffect(() => {
     let active = true;
@@ -332,7 +366,9 @@ function AddMoneyPanel({
         qrBase64: res.qrBase64 ?? null,
         upiUri: res.upiUri ?? null,
         paymentUrl: res.paymentUrl,
+        gateway: res.gateway === "autoupi2" ? "autoupi2" : "autoupi",
       });
+      if (res.gateway === "autoupi2") await openAutoUpi2Checkout(res.paymentUrl, onPaid);
       onPaid();
     } catch (e: any) {
       const msg = String(e?.message ?? "Failed to start payment");
@@ -367,7 +403,7 @@ function AddMoneyPanel({
       </div>
 
 
-      <div className="p-4 sm:p-5 grid gap-5 md:grid-cols-2">
+      <div className={`p-4 sm:p-5 grid gap-5 ${(order?.gateway ?? gateway) === "autoupi2" ? "max-w-xl mx-auto w-full" : "md:grid-cols-2"}`}>
         {/* Left: amount */}
         <div>
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
@@ -411,7 +447,7 @@ function AddMoneyPanel({
           {!order ? (
             <button
               onClick={createOrder}
-              disabled={loading || !amount}
+              disabled={loading || gatewayLoading || !amount}
               className="mt-4 w-full h-12 rounded-lg font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               style={{ background: BRAND }}
             >
@@ -425,6 +461,7 @@ function AddMoneyPanel({
             </button>
           ) : (
             <div className="mt-4">
+              {order.gateway === "autoupi2" && <Button className="w-full mb-2" onClick={() => openAutoUpi2Checkout(order.paymentUrl, onPaid).catch(() => swalError("Could not open payment checkout"))}>Open payment page</Button>}
               <button
                 onClick={() => {
                   setOrder(null);
@@ -440,7 +477,7 @@ function AddMoneyPanel({
 
 
         {/* Right: QR */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
+        {(order?.gateway ?? gateway) !== "autoupi2" && <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
           {order ? (
             <>
               <div className="mb-2 text-[10px] font-mono text-slate-400">
@@ -492,7 +529,7 @@ function AddMoneyPanel({
               </div>
             </>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   );
