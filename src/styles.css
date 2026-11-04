@@ -13,6 +13,26 @@ body > div:has(> div > iframe[title="Auto Upi checkout"]) {
   backdrop-filter: blur(5px);
 }
 
+/* Keep the desktop sidebar sharp without changing the provider's dimming
+   or moving its checkout. Mobile and non-dashboard popups retain full blur. */
+@media (min-width: 768px) {
+  body:has(.dashboard-desktop-sidebar) > div:has(> div > iframe[title="Auto Upi checkout"]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body:has(.dashboard-desktop-sidebar) > div:has(> div > iframe[title="Auto Upi checkout"])::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 16rem;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+  body:has(.dashboard-desktop-sidebar) > div:has(> div > iframe[title="Auto Upi checkout"]) > div {
+    z-index: 1;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
