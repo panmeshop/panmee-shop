@@ -25,6 +25,7 @@ import { AdminWalletActions } from "@/components/AdminWalletActions";
 import { AdminPassbook } from "@/components/AdminPassbook";
 import { getWalletGateway, setWalletGateway } from "@/lib/wallet-gateway.functions";
 import type { WalletGateway } from "@/lib/wallet-gateway";
+import { initializeAdminPage } from "@/lib/admin-initialization";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   head: () => ({ meta: [
@@ -64,6 +65,7 @@ function AdminPage() {
 
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState<null | boolean>(null);
+  const [accessError, setAccessError] = useState(false);
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<UserRow[]>([]);
   const [page, setPage] = useState(1);
@@ -108,23 +110,25 @@ function AdminPage() {
   useEffect(() => {
     (async () => {
       try {
-        const r = await checkFn();
-        setAllowed(r.isAdmin);
-        if (r.isAdmin) {
-          const [c, m, a] = await Promise.all([getChargeFn(), getMinTopupFn(), getApkFn()]);
-          setCharge(c.amount);
-          setChargeInput(String(c.amount));
-          setMinTopup(m.amount);
-          setMinTopupInput(String(m.amount));
-          setApkUrl(a.url);
-          setApkPath(a.path);
-          const g = await getGatewayFn();
-          setGateway(g.gateway);
-          setGatewayChoice(g.gateway);
-          await load();
-        }
-      } catch {
-        setAllowed(false);
+        await initializeAdminPage({
+          check: checkFn,
+          onAccess: setAllowed,
+          load: async () => {
+            const results = await Promise.allSettled([
+              getChargeFn().then(c => { setCharge(c.amount); setChargeInput(String(c.amount)); }),
+              getMinTopupFn().then(m => { setMinTopup(m.amount); setMinTopupInput(String(m.amount)); }),
+              getApkFn().then(a => { setApkUrl(a.url); setApkPath(a.path); }),
+              getGatewayFn().then(g => { setGateway(g.gateway); setGatewayChoice(g.gateway); }),
+              load(),
+            ]);
+            const failure = results.find(result => result.status === "rejected");
+            if (failure?.status === "rejected") throw failure.reason;
+          },
+          onError: (error) => {
+            setAccessError(true);
+            Swal.fire({ icon: "error", title: "Could not load Admin", text: error instanceof Error ? error.message : "Please try again" });
+          },
+        });
       } finally {
         setPageLoading(false);
       }
@@ -209,6 +213,7 @@ function AdminPage() {
   }, [allowed, navigate]);
 
   if (allowed !== true) {
+    if (accessError) return <div className="p-6"><Button onClick={() => window.location.reload()}>Retry</Button></div>;
     return null;
   }
 
