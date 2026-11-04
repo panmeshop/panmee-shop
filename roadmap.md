@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Fix Admin page unexpectedly redirecting to Dashboard; keep other behavior unchanged.
+- [x] Fix Admin page redirecting on settings-loading errors; authorization remains separate. Eight targeted tests passed; signed-in live verification unavailable with externally managed sign-in.
 
 - [x] Add admin Auto Upi / Auto Upi 2 switching, preserve per-order verification, and show hosted checkout only for Auto Upi 2.
 - [x] Verify gateway selection, payment amount/order matching, webhook signatures, exactly-once settlement and terminal-state safety (18 tests); desktop/mobile wallet and hosted popup fixture checks passed.
