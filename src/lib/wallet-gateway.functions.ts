@@ -14,7 +14,7 @@ export const setWalletGateway = createServerFn({ method: "POST" }).middleware([r
   .handler(async ({ data, context }) => {
     const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (roleError || !allowed) throw new Error("forbidden");
-    if (data.gateway === "autoupi2" && !process.env.AUTOUPI2_API_KEY) throw new Error("payment_gateway_not_configured");
+    if (data.gateway === "autoupi2" && (!process.env.AUTOUPI2_API_KEY || !process.env.AUTOUPI2_WEBHOOK_SECRET)) throw new Error("payment_gateway_not_configured");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.rpc("admin_set_wallet_gateway", { p_gateway: data.gateway });
     if (error) throw new Error("gateway_setting_save_failed");
