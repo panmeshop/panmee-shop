@@ -1,5 +1,9 @@
 export type WalletGateway = "autoupi" | "autoupi2";
 
+export function orderGateway(row: { gateway?: string | null }): string {
+  return row.gateway ?? "autoupi";
+}
+
 export function walletGateway(value: unknown): WalletGateway {
   if (value !== "autoupi" && value !== "autoupi2") throw new Error("invalid_gateway");
   return value;

@@ -43,6 +43,12 @@ export async function settleAutoUpi2Topup(merchantOrderId: string) {
       p_response: { gateway: "autoupi2", status: "paid", order_id: order.order_id },
     });
     if (creditError) throw new Error("wallet_credit_failed");
+    if (!data?.[0]?.credited) {
+      const { data: current, error: readError } = await supabaseAdmin.from("wallet_topups").select("status")
+        .eq("merchant_order_id", row.merchant_order_id).eq("gateway", "autoupi2").single();
+      if (readError || !current) throw new Error("payment_status_unavailable");
+      return { status: current.status, amount: Number(row.amount) };
+    }
     return { status: "paid", amount: Number(row.amount), balance: data?.[0]?.balance == null ? undefined : Number(data[0].balance) };
   }
   if (order.status === "expired" || order.status === "failed") {

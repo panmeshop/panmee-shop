@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { orderGateway } from "@/lib/wallet-gateway";
 
 // NOTE: A previous `prepareTopup` server function returned the AutoUPI secret
 // API key to the client (as `publicKey`) so a popup SDK could create orders
@@ -256,7 +257,7 @@ export const verifyTopup = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw error;
     if (!row) throw new Error("topup_not_found");
-    const ACTIVE_GATEWAY = row.gateway ?? "autoupi";
+    const ACTIVE_GATEWAY = orderGateway(row);
 
     if (row.status === "paid") {
       return { status: "paid", amount: Number(row.amount) };
