@@ -32,6 +32,7 @@ export async function settleAutoUpi2Topup(merchantOrderId: string) {
   if (error) throw error;
   if (!row) throw new Error("topup_not_found");
   if (row.status === "paid") return { status: "paid", amount: Number(row.amount) };
+  if (row.status === "failed" || row.status === "expired") return { status: row.status, amount: Number(row.amount) };
   if (!row.gateway_order_id) return { status: String(row.status), amount: Number(row.amount) };
   const response = await fetch(`${BASE}/api/public/v1/order-status?order_id=${encodeURIComponent(row.gateway_order_id)}`, { headers: headers() });
   if (!response.ok) throw new Error("payment_gateway_unreachable");
