@@ -1,5 +1,8 @@
 # Tasks
 
+- [ ] Add admin Auto Upi / Auto Upi 2 switching, preserve per-order verification, and show hosted checkout only for Auto Upi 2.
+- [ ] Verify gateway switching and duplicate-confirmation safety; live Auto Upi 2 checks need its credentials.
+
 - [x] Replace admin Adjust with Actions (Credit, Debit, Passbook) and securely show the selected user's complete wallet history; permission/pagination tests and isolated UI checks passed.
 - [ ] Verify admin Actions and Passbook with a signed-in real account — blocked by externally managed sign-in unavailable to automated checks.
 
