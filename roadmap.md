@@ -1,5 +1,7 @@
 # Tasks
 
+- [ ] Fix Admin settings “updated_at is ambiguous” error only.
+
 - [x] Fix Admin page redirecting on settings-loading errors; authorization remains separate. Eight targeted tests passed; signed-in live verification unavailable with externally managed sign-in.
 
 - [x] Add admin Auto Upi / Auto Upi 2 switching, preserve per-order verification, and show hosted checkout only for Auto Upi 2.
