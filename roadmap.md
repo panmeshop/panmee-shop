@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Fix Admin settings “updated_at is ambiguous” error only.
+- [x] Fix Admin settings “updated_at is ambiguous” error only; qualified the APK reader’s date column, migration regression check passed, and deployed definition verified.
 
 - [x] Fix Admin page redirecting on settings-loading errors; authorization remains separate. Eight targeted tests passed; signed-in live verification unavailable with externally managed sign-in.
 
