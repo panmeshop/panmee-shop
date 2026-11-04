@@ -74,7 +74,7 @@ function DashboardLayout() {
 
     ...(pfVisible ? [{ to: "/dashboard/pan-finder", label: "PANME", icon: Search }] : []),
     { to: "/dashboard/pan-services", label: "Pan Services", icon: FileText },
-    { to: "https://www.panmeai.in/dashboard/gst", label: "GST Create", icon: FileSpreadsheet, external: true, badge: "New", glow: true },
+    { to: "https://www.panmeai.in/dashboard/gst", label: "GST Create", icon: FileSpreadsheet, external: true, badge: "New" },
     { to: "/dashboard/pan-list", label: "PAN List", icon: List, mobileHidden: true },
     { to: "/dashboard/transactions", label: "History", icon: Clock },
     { to: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
@@ -119,7 +119,6 @@ function DashboardLayout() {
                 className="absolute inset-0 -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out"
                 style={{ background: "rgba(255,255,255,0.08)", opacity: active ? 0 : 1 }}
               />
-              {"glow" in n && n.glow ? <span aria-hidden className="nav-lighting" /> : null}
               <Icon className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
               <span className="relative z-10">{n.label}</span>
               {"badge" in n && n.badge ? (
@@ -161,7 +160,7 @@ function DashboardLayout() {
   return (
     <div className="h-screen w-screen flex bg-[#e3f1ea] overflow-hidden">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 h-full border-r border-white/10 flex-col">
+      <aside className="dashboard-desktop-sidebar hidden md:flex w-64 shrink-0 h-full border-r border-white/10 flex-col">
         <SidebarInner />
       </aside>
 

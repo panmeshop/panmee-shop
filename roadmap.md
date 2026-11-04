@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Remove GST Create lighting and exclude only the desktop sidebar from checkout blur; desktop/mobile blur-region and popup-removal checks passed in an isolated browser fixture.
+
 - [x] Fix Admin settings “updated_at is ambiguous” error only; qualified the APK reader’s date column, migration regression check passed, and deployed definition verified.
 
 - [x] Fix Admin page redirecting on settings-loading errors; authorization remains separate. Eight targeted tests passed; signed-in live verification unavailable with externally managed sign-in.
