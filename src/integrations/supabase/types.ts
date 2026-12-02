@@ -19,19 +19,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -44,6 +45,7 @@ export type Database = {
           updated_at: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -72,6 +74,7 @@ export type Database = {
           id: string
           purpose: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           consumed?: boolean
@@ -112,6 +115,7 @@ export type Database = {
           txn_ref: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aadhaar_last4: string
           amount?: number | null
@@ -161,6 +165,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_search_at?: string | null
@@ -198,6 +203,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           consumed_at?: string | null
@@ -248,6 +254,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id?: number | null
           created_at?: string
@@ -279,6 +286,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -310,6 +318,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -356,6 +365,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -388,6 +398,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -409,9 +420,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_delete_apk: { Args: never; Returns: boolean }
+      admin_delete_apk: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_failed_searches_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aadhaar_last4: string
           created_at: string
@@ -422,14 +433,14 @@ export type Database = {
         }[]
       }
       admin_get_api_route: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           route: string
           version: number
         }[]
       }
       admin_get_apk: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           path: string
           updated_at: string
@@ -437,7 +448,7 @@ export type Database = {
         }[]
       }
       admin_get_notification: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           banner: string
           enabled: boolean
@@ -445,7 +456,7 @@ export type Database = {
         }[]
       }
       admin_get_panfinder: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           enabled: boolean
           message: string
@@ -453,30 +464,33 @@ export type Database = {
         }[]
       }
       admin_get_panfinder_visible: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           version: number
           visible: boolean
         }[]
       }
       admin_get_registration_fee: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           enabled: boolean
           version: number
         }[]
       }
-      admin_get_route_auto: { Args: never; Returns: boolean }
+      admin_get_route_auto: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       admin_get_support_number: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           number: string
           version: number
         }[]
       }
       admin_get_sweet_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           flag_enabled: boolean
           flowers_enabled: boolean
@@ -543,7 +557,7 @@ export type Database = {
       }
       admin_set_wallet_gateway: { Args: { p_gateway: string }; Returns: string }
       admin_today_history: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aadhaar_last4: string
           api_route: string
@@ -557,7 +571,7 @@ export type Database = {
         }[]
       }
       admin_today_provider_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           api_route: string
           success_count: number
@@ -576,32 +590,32 @@ export type Database = {
         }[]
       }
       get_api_route: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           route: string
           version: number
         }[]
       }
-      get_api_route_auto: { Args: never; Returns: boolean }
+      get_api_route_auto: { Args: Record<PropertyKey, never>; Returns: boolean }
       get_apk: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           updated_at: string
           url: string
         }[]
       }
-      get_min_topup: { Args: never; Returns: number }
+      get_min_topup: { Args: Record<PropertyKey, never>; Returns: number }
       get_notification: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           banner: string
           enabled: boolean
           version: number
         }[]
       }
-      get_pan_charge: { Args: never; Returns: number }
+      get_pan_charge: { Args: Record<PropertyKey, never>; Returns: number }
       get_panfinder_gate: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           enabled: boolean
           message: string
@@ -609,14 +623,14 @@ export type Database = {
         }[]
       }
       get_panfinder_visible: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           version: number
           visible: boolean
         }[]
       }
       get_registration_fee: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           enabled: boolean
@@ -624,14 +638,14 @@ export type Database = {
         }[]
       }
       get_support_number: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           number: string
           version: number
         }[]
       }
       get_sweet_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           flag_enabled: boolean
           flowers_enabled: boolean
@@ -640,7 +654,7 @@ export type Database = {
           version: number
         }[]
       }
-      get_wallet_gateway: { Args: never; Returns: string }
+      get_wallet_gateway: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
