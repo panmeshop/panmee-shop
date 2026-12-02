@@ -265,7 +265,7 @@ function AddMoneyPanel({
         const result = await getGatewayFn();
         if (active) {
           setGateway(result.gateway);
-          if (result.gateway === "autoupi2") loadAutoUpi2Checkout().catch(() => {});
+          if (result.gateway !== "autoupi") loadAutoUpi2Checkout(result.gateway).catch(() => {});
         }
       } finally { if (active) setGatewayLoading(false); }
     };
@@ -366,9 +366,9 @@ function AddMoneyPanel({
         qrBase64: res.qrBase64 ?? null,
         upiUri: res.upiUri ?? null,
         paymentUrl: res.paymentUrl,
-        gateway: res.gateway === "autoupi2" ? "autoupi2" : "autoupi",
+        gateway: res.gateway === "autoupi2" || res.gateway === "autoupi3" ? res.gateway : "autoupi",
       });
-      if (res.gateway === "autoupi2") await openAutoUpi2Checkout(res.paymentUrl, onPaid);
+      if (res.gateway === "autoupi2" || res.gateway === "autoupi3") await openAutoUpi2Checkout(res.paymentUrl, onPaid, res.gateway);
       onPaid();
     } catch (e: any) {
       const msg = String(e?.message ?? "Failed to start payment");
@@ -403,7 +403,7 @@ function AddMoneyPanel({
       </div>
 
 
-      <div className={`p-4 sm:p-5 grid gap-5 ${(order?.gateway ?? gateway) === "autoupi2" ? "max-w-xl mx-auto w-full" : "md:grid-cols-2"}`}>
+      <div className={`p-4 sm:p-5 grid gap-5 ${(order?.gateway ?? gateway) !== "autoupi" ? "max-w-xl mx-auto w-full" : "md:grid-cols-2"}`}>
         {/* Left: amount */}
         <div>
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
@@ -461,7 +461,7 @@ function AddMoneyPanel({
             </button>
           ) : (
             <div className="mt-4">
-              {order.gateway === "autoupi2" && <Button className="w-full mb-2" onClick={() => openAutoUpi2Checkout(order.paymentUrl, onPaid).catch(() => swalError("Could not open payment checkout"))}>Open payment page</Button>}
+              {order.gateway !== "autoupi" && <Button className="w-full mb-2" onClick={() => openAutoUpi2Checkout(order.paymentUrl, onPaid, order.gateway as "autoupi2" | "autoupi3").catch(() => swalError("Could not open payment checkout"))}>Open payment page</Button>}
               <button
                 onClick={() => {
                   setOrder(null);
@@ -477,7 +477,7 @@ function AddMoneyPanel({
 
 
         {/* Right: QR */}
-        {(order?.gateway ?? gateway) !== "autoupi2" && <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
+        {(order?.gateway ?? gateway) === "autoupi" && <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[210px]">
           {order ? (
             <>
               <div className="mb-2 text-[10px] font-mono text-slate-400">

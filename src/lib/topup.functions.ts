@@ -30,7 +30,7 @@ export const createTopup = createServerFn({ method: "POST" })
       originFromRequest,
     } = await import("@/lib/topup-config.server");
     const { data: selectedGateway, error: gatewayError } = await context.supabase.rpc("get_wallet_gateway");
-    if (gatewayError || (selectedGateway !== "autoupi" && selectedGateway !== "autoupi2")) throw new Error("gateway_setting_unavailable");
+    if (gatewayError || (selectedGateway !== "autoupi" && selectedGateway !== "autoupi2" && selectedGateway !== "autoupi3")) throw new Error("gateway_setting_unavailable");
     const ACTIVE_GATEWAY: string = selectedGateway;
     const apiKey = process.env.AUTOUPI_API_KEY;
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) {
@@ -72,16 +72,17 @@ export const createTopup = createServerFn({ method: "POST" })
       throw new Error("topup_create_failed");
     }
 
-    if (ACTIVE_GATEWAY === "autoupi2") {
+    if (ACTIVE_GATEWAY === "autoupi2" || ACTIVE_GATEWAY === "autoupi3") {
+      const hosted = ACTIVE_GATEWAY as "autoupi2" | "autoupi3";
       try {
         const { data: profile } = await context.supabase.from("profiles").select("full_name").eq("user_id", context.userId).maybeSingle();
         const { createAutoUpi2Order } = await import("@/lib/autoupi2.server");
-        const result = await createAutoUpi2Order(data.amount, profile?.full_name || "Customer", `${origin}/api/public/webhooks/autoupi2`);
+        const result = await createAutoUpi2Order(data.amount, profile?.full_name || "Customer", `${origin}/api/public/webhooks/${hosted}`, hosted);
         const { error: saveError } = await supabaseAdmin.from("wallet_topups").update({
           gateway_order_id: result.orderId, payment_url: result.paymentUrl, payable_amount: result.payableAmount,
-        }).eq("merchant_order_id", merchantOrderId).eq("gateway", "autoupi2");
+        }).eq("merchant_order_id", merchantOrderId).eq("gateway", hosted);
         if (saveError) throw new Error("topup_create_failed");
-        return { merchantOrderId, ...result, gateway: "autoupi2", expiresAt: undefined as string | undefined, qrBase64: null, upiUri: null };
+        return { merchantOrderId, ...result, gateway: hosted, expiresAt: undefined as string | undefined, qrBase64: null, upiUri: null };
       } catch {
         await supabaseAdmin.from("wallet_topups").update({ status: "failed", failed_at: new Date().toISOString() }).eq("merchant_order_id", merchantOrderId);
         throw new Error("payment_gateway_order_failed");
@@ -263,9 +264,9 @@ export const verifyTopup = createServerFn({ method: "POST" })
       return { status: "paid", amount: Number(row.amount) };
     }
 
-    if (ACTIVE_GATEWAY === "autoupi2") {
+    if (ACTIVE_GATEWAY === "autoupi2" || ACTIVE_GATEWAY === "autoupi3") {
       const { settleAutoUpi2Topup } = await import("@/lib/autoupi2.server");
-      return settleAutoUpi2Topup(row.merchant_order_id);
+      return settleAutoUpi2Topup(row.merchant_order_id, ACTIVE_GATEWAY);
     }
     if (ACTIVE_GATEWAY === "autoupi" && !apiKey) throw new Error("payment_gateway_not_configured");
 

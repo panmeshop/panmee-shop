@@ -255,10 +255,10 @@ function AdminPage() {
           <div className="flex flex-wrap items-end gap-4">
             <fieldset className="flex flex-wrap gap-5" disabled={savingGateway}>
               <legend className="text-sm font-semibold mb-3">Payment Gateway</legend>
-              {(["autoupi", "autoupi2"] as const).map((value) => (
+              {(["autoupi", "autoupi2", "autoupi3"] as const).map((value) => (
                 <label key={value} className="flex items-center gap-2 text-sm cursor-pointer">
                   <input type="radio" name="wallet-gateway" value={value} checked={gatewayChoice === value} onChange={() => setGatewayChoice(value)} />
-                  {value === "autoupi" ? "Auto Upi" : "Auto Upi 2"}
+                  {value === "autoupi" ? "Auto Upi" : value === "autoupi2" ? "Auto Upi 2" : "Auto Upi 3"}
                   {gateway === value && <span className="text-wallet-credit text-xs font-bold">ACTIVE</span>}
                 </label>
               ))}
