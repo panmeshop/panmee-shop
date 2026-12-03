@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Prevent hidden PANME sidebar/Home options flashing before visibility loads; preserve real-time hide/show. Nine visibility/loading tests passed; signed-in UI check unavailable with externally managed sign-in.
+
 - [x] Remove GST Create lighting and exclude only the desktop sidebar from checkout blur; desktop/mobile blur-region and popup-removal checks passed in an isolated browser fixture.
 
 - [x] Fix Admin settings “updated_at is ambiguous” error only; qualified the APK reader’s date column, migration regression check passed, and deployed definition verified.

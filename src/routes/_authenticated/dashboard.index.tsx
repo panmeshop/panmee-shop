@@ -69,7 +69,7 @@ function Home() {
   const [closingNotif, setClosingNotif] = useState(false);
   const getNotifFn = useServerFn(getNotification);
   const pfVisibleFn = useServerFn(getPanFinderVisible);
-  const [pfVisible, setPfVisible] = useState(true);
+  const [pfVisible, setPfVisible] = useState(false);
   const [visibilityLoading, setVisibilityLoading] = useState(true);
   const [notificationLoading, setNotificationLoading] = useState(true);
   useSectionLoading(loading);
@@ -81,7 +81,7 @@ function Home() {
     const load = () => {
       pfVisibleFn()
         .then((r) => setPfVisible(r.visible !== false))
-        .catch(() => setPfVisible(true))
+        .catch(() => {})
         .finally(() => setVisibilityLoading(false));
     };
     load();

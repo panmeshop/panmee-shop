@@ -21,7 +21,7 @@ function DashboardLayout() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pfVisibleFn = useServerFn(getPanFinderVisible);
-  const [pfVisible, setPfVisible] = useState(true);
+  const [pfVisible, setPfVisible] = useState(false);
   const [adminLoading, setAdminLoading] = useState(true);
   const [visibilityLoading, setVisibilityLoading] = useState(true);
   useSectionLoading(adminLoading);
@@ -36,7 +36,7 @@ function DashboardLayout() {
     const load = () => {
       pfVisibleFn()
         .then((r) => setPfVisible(r.visible !== false))
-        .catch(() => setPfVisible(true))
+        .catch(() => {})
         .finally(() => setVisibilityLoading(false));
     };
     load();
