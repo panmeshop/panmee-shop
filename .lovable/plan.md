@@ -1,25 +1,25 @@
-# Self-hosting handover guide (website code unchanged)
+# Lovable dependency hatao — website Supabase + apne server par chale
 
-## Goal
-Aapko ek guide file milegi, jisse aap ya aapka developer website ko khud host kar sakein. Website ka koi bhi feature nahi badlega. Users ka data (accounts, wallet, history) aapke Supabase mein jaise hai waise hi rahega, isliye kisi user ka nuksaan nahi hoga.
+## Kya hoga
+Website ka code aisa banega ki usse Lovable ki koi service na chahiye. Users ka saara data (accounts, wallet, history) pehle se aapke Supabase mein hai, isliye usmein koi change ya nuksaan nahi hoga. Website ke features, payment aur PAN logic jaise hain waise hi rahenge.
 
-## Guide mein kya hoga
-1. Code GitHub se kaise lena hai aur server par kaise chalana hai (build aur start commands).
-2. Saari zaroori keys ki list, jo naye server par daalni hongi (sirf naam, values nahi):
-   - Supabase: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY
-   - Payment: AUTOUPI_API_KEY / WEBHOOK_SECRET, AUTOUPI2_*, AUTOUPI3_*
-   - PAN providers: PANMANAGER_API_KEY / SECRET, APIZONE_API_KEY, FINPAYULTRA_API_KEY, RCVERIFICATION_API_KEY
-   - Others: TURNSTILE_SECRET_KEY, SANJANA_WA_API_KEY, TELEGRAM_BOT_TOKEN / WEBHOOK_SECRET, STRIPE_SECRET_KEY
-3. Webhook URLs jo gateways mein same rahenge (panme.in/api/public/webhooks/autoupi, autoupi2, autoupi3, panmanager) — domain same rahega to kuch badalna nahi padega.
-4. Switch karne ka safe order, taaki koi payment miss na ho:
-   naya server ready → keys daalo → test → panme.in ka DNS naye server par → Lovable se domain hatao.
-5. Supabase Auth mein Site URL / redirect URLs check karna.
+## Kya main nahi kar sakta
+- Main website ko Cloudflare par deploy nahi kar sakta, aur na hi Cloudflare Workers ka setup bana sakta hoon. GitHub key dene par bhi nahi.
+- Aapka developer code GitHub se lekar khud deploy karega: Node.js server (Hostinger/VPS) par, ya apni marzi se Cloudflare par.
+- Cloudflare DNS aur proxy ke liye use ho sakta hai.
 
-## Dhyan dene wali baat
-- "Forgot password" OTP email aur email suppression abhi Lovable ki email service se chalte hain. Lovable ke bahar yeh kaam nahi karenge; developer ko koi doosri email service (jaise Resend ya SMTP) lagani padegi. Is guide mein iska clear note hoga.
-- Cloudflare Workers par yeh setup seedha nahi chalta. Guide Node.js server (jaise Hostinger/VPS) ke liye hogi, jo pehle se configured hai. Cloudflare sirf DNS/proxy ke liye use ho sakta hai.
+## Steps
+1. **Forgot password email:** abhi OTP email Lovable ki email service se jaata hai. Ise Supabase ke apne password-reset email se badal denge, taaki email Lovable ke bina bhi chale.
+2. **Lovable ke email/webhook routes:** inhe aur inke packages ko hata denge.
+3. **Build setup:** Lovable ke build helper ki jagah normal setup laga denge, jo Node.js server ke liye output banaye.
+4. **Guide file:** saari keys ke naam, webhook URLs, build/start commands, aur domain switch karne ka safe order (naya server ready → keys daalo → test → DNS badlo).
+
+## Dhyan dein
+- Step 3 ke baad Lovable editor ka live preview kaam karna band kar sakta hai. Isliye yeh kaam tabhi karein jab aap Lovable chhodne ke liye ready hon.
+- Jab tak panme.in ka DNS naye server par nahi jaata, tab tak website Lovable par hi chalti rahegi.
 
 ## Technical details
-- Deliverable: /mnt/documents/PANME_Self_Hosting_Guide.md. Isme koi project file change nahi hogi.
-- Build: `bun install && bun run build`, start: the existing Node start script (Nitro node-server output).
-- Env var list `process.env.*` usages se li gayi hai; LOVABLE_API_KEY sirf otp/email routes mein use hota hai.
+- Remove `@lovable.dev/email-js`, `@lovable.dev/webhooks-js`, `src/routes/lovable/email/*`; rewrite `src/lib/otp.functions.ts` to use `supabase.auth.resetPasswordForEmail` (Supabase SMTP).
+- Replace `@lovable.dev/vite-tanstack-config` with an explicit `vite.config.ts` (tanstackStart, viteReact, tailwindcss, tsconfigPaths, nitro preset `node-server`).
+- Server env vars needed: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY, AUTOUPI*/AUTOUPI2*/AUTOUPI3* keys and webhook secrets, PANMANAGER_*, APIZONE_API_KEY, FINPAYULTRA_API_KEY, RCVERIFICATION_API_KEY, TURNSTILE_SECRET_KEY, SANJANA_WA_API_KEY, TELEGRAM_*, STRIPE_SECRET_KEY.
+- Guide saved as /mnt/documents/PANME_Self_Hosting_Guide.md.
