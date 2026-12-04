@@ -208,6 +208,7 @@ function AdminPage() {
 
   useEffect(() => {
     if (allowed === false) {
+      if (window.location.hostname.startsWith("admin.")) sessionStorage.setItem("admin-host-denied", "1");
       navigate({ to: "/dashboard", replace: true }).catch(() => {});
     }
   }, [allowed, navigate]);

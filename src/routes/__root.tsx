@@ -142,6 +142,16 @@ function RootComponent() {
     return () => document.removeEventListener("contextmenu", handler);
   }, []);
 
+  // admin.* subdomain opens the Admin panel directly.
+  useEffect(() => {
+    const { hostname, pathname } = window.location;
+    if (!hostname.startsWith("admin.")) return;
+    if (sessionStorage.getItem("admin-host-denied") === "1") return;
+    if (pathname === "/" || pathname === "/dashboard" || pathname === "/dashboard/") {
+      window.location.replace("/dashboard/admin");
+    }
+  });
+
   return (
     <QueryClientProvider client={queryClient}>
       <SectionLoadingProvider>
