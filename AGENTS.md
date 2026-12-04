@@ -10,3 +10,4 @@
 
 - Use TanStack Router `Link` with `reloadDocument` for dashboard section navigation, including sidebar entries and internal quick links, so each click opens a fresh document and reloads section data.
 - Keep one section loading provider at the root; register actual page loading booleans with useSectionLoading and replace data placeholders, without intercepting global fetch or showing timed/simulated progress. Background polling and payment confirmation logic remain independent.
+- Outgoing app email goes through `src/lib/email-sender.server.ts` (Resend when RESEND_API_KEY is set, Lovable Email fallback); keep `vite.config.selfhost.ts` free of @lovable.dev packages so the app can be self-hosted.
