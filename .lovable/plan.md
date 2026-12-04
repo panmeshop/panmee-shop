@@ -1,23 +1,25 @@
-# admin.panme.in — sirf Admin ke liye alag address
+# Self-hosting handover guide (website code unchanged)
 
-## Cloudflare Worker hosting
-Lovable app ko Cloudflare Worker par deploy karna supported nahi hai. Website Lovable Publish se hi live rahegi (panme.in). Backend (Supabase) same rahega. Is part mein koi change nahi hoga.
+## Goal
+Aapko ek guide file milegi, jisse aap ya aapka developer website ko khud host kar sakein. Website ka koi bhi feature nahi badlega. Users ka data (accounts, wallet, history) aapke Supabase mein jaise hai waise hi rahega, isliye kisi user ka nuksaan nahi hoga.
 
-## Kya banega
-- admin.panme.in naya address, same website se juda hua.
-- admin.panme.in kholne par sirf Admin login dikhega (same email/password).
-- Login ke baad sirf Admin panel dikhega — user dashboard, wallet, PANME, sidebar ke user options nahi.
-- Agar non-admin login kare to "Access denied" dikhega aur sign-out ho jayega.
-- panme.in par sab kuch pehle jaisa rahega (admin option bhi abhi jaisa — chahein to baad mein hata sakte hain).
+## Guide mein kya hoga
+1. Code GitHub se kaise lena hai aur server par kaise chalana hai (build aur start commands).
+2. Saari zaroori keys ki list, jo naye server par daalni hongi (sirf naam, values nahi):
+   - Supabase: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY
+   - Payment: AUTOUPI_API_KEY / WEBHOOK_SECRET, AUTOUPI2_*, AUTOUPI3_*
+   - PAN providers: PANMANAGER_API_KEY / SECRET, APIZONE_API_KEY, FINPAYULTRA_API_KEY, RCVERIFICATION_API_KEY
+   - Others: TURNSTILE_SECRET_KEY, SANJANA_WA_API_KEY, TELEGRAM_BOT_TOKEN / WEBHOOK_SECRET, STRIPE_SECRET_KEY
+3. Webhook URLs jo gateways mein same rahenge (panme.in/api/public/webhooks/autoupi, autoupi2, autoupi3, panmanager) — domain same rahega to kuch badalna nahi padega.
+4. Switch karne ka safe order, taaki koi payment miss na ho:
+   naya server ready → keys daalo → test → panme.in ka DNS naye server par → Lovable se domain hatao.
+5. Supabase Auth mein Site URL / redirect URLs check karna.
 
-## Steps
-1. Project settings mein admin.panme.in custom domain add karna, DNS record lagana (Cloudflare DNS mein A record 185.158.133.1, proxy off).
-2. Website address check: agar host admin.panme.in hai to `/` → admin login, login ke baad seedha admin panel.
-3. admin.panme.in par admin ke alawa saare user pages block (admin panel par redirect).
-4. Admin ki pehchaan wahi existing role check se hogi — koi naya password ya account nahi.
+## Dhyan dene wali baat
+- "Forgot password" OTP email aur email suppression abhi Lovable ki email service se chalte hain. Lovable ke bahar yeh kaam nahi karenge; developer ko koi doosri email service (jaise Resend ya SMTP) lagani padegi. Is guide mein iska clear note hoga.
+- Cloudflare Workers par yeh setup seedha nahi chalta. Guide Node.js server (jaise Hostinger/VPS) ke liye hogi, jo pehle se configured hai. Cloudflare sirf DNS/proxy ke liye use ho sakta hai.
 
 ## Technical details
-- Host check `window.location.hostname === "admin.panme.in"` root layout / dashboard guard mein; existing `has_role` server check unchanged.
-- admin host par `dashboard.tsx` layout sidebar sirf Admin entries dikhaye; `dashboard.admin.tsx` logic unchanged.
-- Supabase Auth redirect URLs mein `https://admin.panme.in` add karna.
-- Koi payment, PAN, wallet ya database logic change nahi.
+- Deliverable: /mnt/documents/PANME_Self_Hosting_Guide.md. Isme koi project file change nahi hogi.
+- Build: `bun install && bun run build`, start: the existing Node start script (Nitro node-server output).
+- Env var list `process.env.*` usages se li gayi hai; LOVABLE_API_KEY sirf otp/email routes mein use hota hai.
