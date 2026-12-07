@@ -13,3 +13,4 @@
 - Outgoing app email goes through `src/lib/email-sender.server.ts` (Resend when RESEND_API_KEY is set, Lovable Email fallback); keep `vite.config.selfhost.ts` free of @lovable.dev packages so the app can be self-hosted.
 - On an `admin.` host, `/` and `/dashboard` redirect client-side to `/dashboard/admin`; a non-admin denial sets sessionStorage `admin-host-denied` to stop redirect loops.
 - App images live as real files in `public/images/` (asset pointers point there) so self-hosted builds do not depend on Lovable CDN paths.
+- Resolve Supabase settings through shared configuration: server-only reads prefer Nitro request-scoped Cloudflare bindings, then process settings and public VITE build fallbacks; browser reads use only VITE build settings, so self-hosting does not rely on process-env injection or expose service-role keys.

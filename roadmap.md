@@ -1,5 +1,9 @@
 # Tasks
 
+- [x] Fix self-hosted Supabase settings across authenticated reads, password verification, browser access, privileged clients and email handlers; read Cloudflare request bindings without modifying stored data.
+- [x] Verify configuration/binding regression tests (21 passed), clean preview build and rendered auth page without a Supabase configuration error.
+- [ ] Verify updated Cloudflare signed-in flows — hosting owner must redeploy this code; automated sign-in is unavailable for the user-managed Supabase backend.
+
 - [x] Prevent hidden PANME sidebar/Home options flashing before visibility loads; preserve real-time hide/show. Nine visibility/loading tests passed; signed-in UI check unavailable with externally managed sign-in.
 
 - [x] Remove GST Create lighting and exclude only the desktop sidebar from checkout blur; desktop/mobile blur-region and popup-removal checks passed in an isolated browser fixture.

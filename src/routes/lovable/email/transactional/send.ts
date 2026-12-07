@@ -33,8 +33,9 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+        const { getServerSupabaseVariable } = await import('@/integrations/supabase/config.server')
+        const supabaseUrl = getServerSupabaseVariable('SUPABASE_URL', request) || import.meta.env.VITE_SUPABASE_URL
+        const supabaseServiceKey = getServerSupabaseVariable('SUPABASE_SERVICE_ROLE_KEY', request) || getServerSupabaseVariable('SERVICE_ROLE_KEY', request)
 
         if (!supabaseUrl || !supabaseServiceKey) {
           console.error('Missing required environment variables')

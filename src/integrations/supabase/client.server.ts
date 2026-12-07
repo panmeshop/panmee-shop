@@ -4,18 +4,19 @@
 // For user-authenticated queries (with RLS), use the auth middleware instead.
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
+import { getServerSupabaseConfig, getServerSupabaseVariable } from './config.server';
 
 function createSupabaseAdminClient() {
-  const SUPABASE_URL = process.env.SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
+  const { url: SUPABASE_URL } = getServerSupabaseConfig();
   const SUPABASE_SERVICE_ROLE_KEY =
-    process.env.SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    getServerSupabaseVariable('SERVICE_ROLE_KEY') || getServerSupabaseVariable('SUPABASE_SERVICE_ROLE_KEY');
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     const missing = [
       ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
       ...(!SUPABASE_SERVICE_ROLE_KEY ? ['SERVICE_ROLE_KEY'] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Add it in Project Settings → Secrets.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Add the service-role key as a server-only secret in your hosting settings and redeploy; never use a VITE_ prefix for this key.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }

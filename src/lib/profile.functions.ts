@@ -21,9 +21,11 @@ export const changePassword = createServerFn({ method: "POST" })
     if (!email) throw new Error("Account has no email on file");
 
     // Verify current password via a fresh sign-in (uses publishable key, no session persistence)
+    const { getServerSupabaseConfig } = await import('@/integrations/supabase/config.server');
+    const { url, key } = getServerSupabaseConfig();
     const verifier = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_PUBLISHABLE_KEY!,
+      url,
+      key,
       { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
     );
     const { error: verifyErr } = await verifier.auth.signInWithPassword({
