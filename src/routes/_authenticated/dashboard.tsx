@@ -28,7 +28,30 @@ function DashboardLayout() {
   useSectionLoading(visibilityLoading);
 
   useEffect(() => {
-    checkFn().then((r) => setIsAdmin(!!r.isAdmin)).catch(() => setIsAdmin(false)).finally(() => setAdminLoading(false));
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = (attempt: number) => {
+      checkFn()
+        .then((r) => {
+          if (cancelled) return;
+          setIsAdmin(!!r.isAdmin);
+          setAdminLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          if (attempt < 4) timer = setTimeout(() => run(attempt + 1), 1500 * (attempt + 1));
+          else setAdminLoading(false);
+        });
+    };
+    run(0);
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") run(0);
+    });
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      sub.subscription.unsubscribe();
+    };
   }, [checkFn]);
 
   // PAN Finder sidebar visibility (admin controlled, real-time)
@@ -36,10 +59,17 @@ function DashboardLayout() {
     const load = () => {
       pfVisibleFn()
         .then((r) => setPfVisible(r.visible !== false))
-        .catch(() => {})
+        .catch(() => {
+          setTimeout(() => {
+            pfVisibleFn().then((r) => setPfVisible(r.visible !== false)).catch(() => {});
+          }, 2000);
+        })
         .finally(() => setVisibilityLoading(false));
     };
     load();
+    const { data: authSub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") load();
+    });
     const channel = supabase
       .channel("app_settings_panfinder_visible")
       .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, (payload: any) => {
@@ -50,6 +80,7 @@ function DashboardLayout() {
     const t = setInterval(load, 20000);
     return () => {
       clearInterval(t);
+      authSub.subscription.unsubscribe();
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
