@@ -60,6 +60,7 @@ export function AdminPassbook({ user, onClose, load }: {
                   </div>
                   <div className="shrink-0 text-right">
                     <p className={`font-bold text-sm ${credit ? "text-wallet-credit" : "text-destructive"}`}>{credit ? "+" : "−"}₹{Number(tx.amount).toFixed(2)}</p>
+                    {tx.balance_after != null && <p className="text-[11px] text-muted-foreground">Balance: ₹{Number(tx.balance_after).toFixed(2)}</p>}
                     <p className="text-xs text-muted-foreground capitalize">{tx.status}</p>
                   </div>
                 </div>;

@@ -8,6 +8,7 @@ export type PassbookTransaction = {
   note: string | null;
   ref_txn_id: string | null;
   created_at: string;
+  balance_after?: number | null;
 };
 
 export function passbookRequest(input: { userId: string; page?: number }) {
@@ -29,7 +30,7 @@ export async function readPassbook(
   const offset = (request.page - 1) * PASSBOOK_PAGE_SIZE;
   const [transactions, wallet] = await Promise.all([
     client.from("wallet_transactions")
-      .select("id,type,amount,status,note,ref_txn_id,created_at", { count: "exact" })
+      .select("id,type,amount,status,note,ref_txn_id,created_at,balance_after", { count: "exact" })
       .eq("user_id", request.userId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })

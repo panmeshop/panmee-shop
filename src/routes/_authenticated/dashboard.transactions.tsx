@@ -38,6 +38,7 @@ type Txn = {
   status: string;
   note: string | null;
   created_at: string;
+  balance_after?: number | null;
 };
 
 function describeTxn(tx: Txn) {
@@ -97,6 +98,9 @@ function TxnRow({ tx }: { tx: Txn }) {
         <div className={`font-extrabold ${color}`}>
           {sign}₹{Number(tx.amount).toFixed(2)}
         </div>
+        {tx.balance_after != null && (
+          <div className="text-[11px] text-slate-500">Balance: ₹{Number(tx.balance_after).toFixed(2)}</div>
+        )}
         {(tx.status === "pending" || tx.status === "failed") && (
           <div className="text-[10px] uppercase font-bold text-slate-400">{tx.status}</div>
         )}
@@ -117,7 +121,7 @@ function HistoryPage() {
     if (!u.user) return;
     const { data } = await supabase
       .from("wallet_transactions")
-      .select("id, type, amount, status, note, created_at")
+      .select("id, type, amount, status, note, created_at, balance_after")
       .eq("user_id", u.user.id)
       .order("created_at", { ascending: false })
       .limit(200);
