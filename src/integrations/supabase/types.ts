@@ -356,6 +356,7 @@ export type Database = {
       wallet_transactions: {
         Row: {
           amount: number
+          balance_after: number | null
           created_at: string
           id: string
           note: string | null
@@ -368,6 +369,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          balance_after?: number | null
           created_at?: string
           id?: string
           note?: string | null
@@ -379,6 +381,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          balance_after?: number | null
           created_at?: string
           id?: string
           note?: string | null
