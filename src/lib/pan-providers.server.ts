@@ -10,6 +10,13 @@ export type ProviderResult = {
   configured: boolean;
 };
 
+export const AUTO_PAN_ROUTES = ["C", "D"] as const;
+type AutoPanRoute = (typeof AUTO_PAN_ROUTES)[number];
+
+export function getAutoPanRouteOrder(randomValue: number): [AutoPanRoute, AutoPanRoute] {
+  return randomValue < 0.5 ? ["C", "D"] : ["D", "C"];
+}
+
 export const normalizeReason = (r: unknown) => {
   const msg = String(r ?? "").replace(
     /Sanjana Digital Service Tech Team/g,

@@ -98,7 +98,7 @@ function ApiRoutePage() {
       setAuto(r.enabled);
       await swalSuccess(
         r.enabled
-          ? "Auto Route enabled — searches will run on Route B / C automatically"
+          ? "Auto Route enabled — searches will run on Route C / D automatically"
           : "Auto Route disabled — manual route is active again",
       );
     } catch (e: any) {
@@ -120,7 +120,7 @@ function ApiRoutePage() {
           <>
             <div className="rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
               <div className="min-w-0">
-                <p className="font-bold text-slate-900 text-sm">Auto Route (B + C)</p>
+                <p className="font-bold text-slate-900 text-sm">Auto Route (C + D)</p>
               </div>
               <button
                 onClick={toggleAuto}
@@ -191,7 +191,7 @@ function ApiRoutePage() {
             <p className="mt-3 text-xs text-slate-500 text-center">
               Currently active:{" "}
               <span className="font-bold text-slate-800">
-                {auto ? "Auto (B + C)" : `Route ${active}`}
+                {auto ? "Auto (C + D)" : `Route ${active}`}
               </span>
             </p>
           </>

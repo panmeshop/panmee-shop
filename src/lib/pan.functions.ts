@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+type AutoPanRoute = "C" | "D";
+
 // Charge per PAN Finder search (INR).
 export const PAN_FINDER_CHARGE = 100;
 
@@ -92,7 +94,7 @@ export const panSearch = createServerFn({ method: "POST" })
       activeRoute = "A";
     }
 
-    // Auto Route (B + C) — random pick with silent failover to the other one.
+    // Auto Route (C + D) — random pick with silent failover to the other one.
     let autoRoute = false;
     try {
       const { data: autoVal } = await supabase.rpc("get_api_route_auto");
@@ -101,15 +103,23 @@ export const panSearch = createServerFn({ method: "POST" })
       autoRoute = false;
     }
 
-    const { recordApiRoute, callApizone, callFinpayultra, normalizeReason } = await import("@/lib/pan-providers.server");
+    const {
+      recordApiRoute,
+      callFinpayultra,
+      callRcverification,
+      getAutoPanRouteOrder,
+      normalizeReason,
+    } = await import("@/lib/pan-providers.server");
 
     if (autoRoute) {
-      const order: Array<"B" | "C"> = Math.random() < 0.5 ? ["B", "C"] : ["C", "B"];
-      const run = (r: "B" | "C") =>
-        r === "B" ? callApizone(data.aadhaar, effectiveTxnRef) : callFinpayultra(data.aadhaar, effectiveTxnRef);
+      const order = getAutoPanRouteOrder(Math.random());
+      const run = (r: AutoPanRoute) =>
+        r === "C"
+          ? callFinpayultra(data.aadhaar, effectiveTxnRef)
+          : callRcverification(data.aadhaar, effectiveTxnRef);
 
-      let last: Awaited<ReturnType<typeof callApizone>> | null = null;
-      let lastRoute: "B" | "C" = order[0];
+      let last: Awaited<ReturnType<typeof callFinpayultra>> | null = null;
+      let lastRoute: AutoPanRoute = order[0];
       let anyConfigured = false;
 
       for (const r of order) {
